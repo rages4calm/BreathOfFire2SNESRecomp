@@ -14,6 +14,10 @@ struct SnesConfigBinding;
 int Bof2LangBindings(struct SnesConfigBinding *out);
 
 const char *Bof2LangCode(void);   /* "en", "es", ... as playing now */
+/* The languages with a save folder of their own, 0 and up: saves/<code>. NULL after the last one. */
+const char *Bof2LangFolder(int i, const char **name);
+/* 1 when the chosen patch is missing or wrong, so English plays instead. The player has been told. */
+int Bof2LangFailed(void);
 
 /* THE QUESTION FOR EVERY FEATURE: is this the game's own code? 1 in English and in translations that only change text
  * and pictures. 0 in one with its own program parts: assume nothing about code, tables or memory there. */

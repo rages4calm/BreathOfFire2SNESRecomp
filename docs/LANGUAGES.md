@@ -37,7 +37,7 @@ file, and set **Language** on the Language page. The other translations are adde
 | "The game does not know this patch" or "This zip holds no translation patch the game knows" | It is another version, or made for the Japanese ROM. Get the version in the table below |
 | "Choose your Breath of Fire II (USA) ROM…" | The chosen ROM is missing, already patched, or not the USA one |
 | The game is still in the old English | The language was not switched, or the game was still running. Close it, set **Language** on the Language page, then start it again |
-| Your save is gone | It is safe. Each language has its own saves; a game started in the old English stays there |
+| Your save is gone | It is safe. Each language has its own saves; a game started in the old English stays there. The game says so when it starts |
 | A setting is greyed out in the Companion | It does not work in the language you chose. The row says why, and your setting is kept |
 | It stands on a black screen with text | That is the first-start check. Wait for *Press Start Button*, then press Start |
 

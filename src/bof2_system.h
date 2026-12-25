@@ -13,6 +13,10 @@ void Bof2SystemOnStateLoaded(int source);
 /* The battery memory holds at least one save of the game: loading a slot then keeps the saves the player has now. */
 bool Bof2SystemHasSave(const uint8_t *sram, size_t size);
 
+/* After the last one that picks a save folder (language, Archipelago, randomizer): says so when this folder has no save and
+ * another one has. Each has its own, and a save in another folder looks lost. */
+void Bof2SystemSaveNotice(void);
+
 /* The ROM file being played. */
 const char *Bof2RomPath(void);
 

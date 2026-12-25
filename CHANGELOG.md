@@ -1,5 +1,17 @@
 # Changes
 
+## 0.5.3
+
+Windows only. Android and Linux stay on 0.5.2.
+
+- **Fixed: Save states in the Esc menu loaded slot 1 by itself.** The button that chose the row was still held when the list opened, so it also chose the
+  slot. Now the list opens and waits for you. Reported by a player.
+- **The game says when your save is somewhere else.** Each language, randomizer game and Archipelago room has its own saves, so after a switch a save can
+  look lost. At the start you now read, for example, "No save here. You have one in English".
+
+If a save went missing in 0.4.4 or older, in Ryusui's English, Portuguese, German or the Definitive Edition: loading a save state could put an older save
+over a newer one there. That was fixed in 0.5.0. The README says how to look for the save from before.
+
 ## 0.5.2
 
 - **New option: Cursor memory**, on **Battles and menus**. In battle, each member's menu opens on the command, spell or item that member chose last, also in

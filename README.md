@@ -82,13 +82,14 @@ You need Windows 10 or 11, 64-bit. The Companion also needs Microsoft's free
 [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (x64); Windows offers the download if it is
 missing. The game itself does not need it: `BreathOfFire2SNESRecomp.exe` asks for the ROM when you start it alone.
 
-Updates come from the Companion's **Updates** page and keep your saves and settings.
+Updates come from the Companion's **Updates** page and keep your saves and settings. New versions come out for Windows first; Linux and Android
+get one when something there needs fixing.
 
-**Linux and Steam Deck:** open `BreathOfFire2-x.y.z-Linux-x64.AppImage` from the same page, or unzip
-`breathoffire2-x.y.z-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
+**Linux and Steam Deck:** open `BreathOfFire2-0.5.2-Linux-x64.AppImage` from [**0.5.2**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.2), or unzip
+`breathoffire2-0.5.2-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-x.y.z-android-arm64.apk` from the same page (64-bit ARM, Android 8 or newer). It has
+**Android:** install `breathoffire2-0.5.2-android-arm64.apk` from [**0.5.2**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.2) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new and has not
 been run on a real phone or tablet yet, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
@@ -489,6 +490,14 @@ release page.
 
 **Where are my saves?** In the `saves` folder beside the game, with your settings. If you start it from RecompLauncher,
 they are in RecompLauncher's data folder.
+
+**My save is gone!** Three things to check:
+1. **Did you switch the language, or turn the randomizer or Archipelago on or off?** Each has its own saves. Switch back and your save is there. The game
+   says so when it starts.
+2. **Did you unzip a new version into a new folder?** Your saves are in the `saves` folder of the old one. Copy that folder over.
+3. **Did you play 0.4.4 or older in Ryusui's English, Portuguese, German or the Definitive Edition?** There, loading a save state could put an older save
+   over a newer one. Close the game and look in `saves/en-ryusui`, `saves/pt-BR`, `saves/de` or `saves/en-definitive`: `save.srm.bak` is the save from
+   before. Make a copy of both files, then rename `save.srm.bak` to `save.srm`.
 
 **Can I use my old emulator save?** Yes, a normal battery save (`.srm`). Close the game, copy it into the `saves` folder and name it
 `save.srm`. Keep a copy of the original. Save states from emulators do not work.

@@ -285,6 +285,15 @@ void Bof2LangOnMachineReady(void)
     SnesRa_SetBlocked(reason);
 }
 
+const char *Bof2LangFolder(int i, const char **name)
+{
+    if (i < 0 || i >= kLangCount) return NULL;
+    *name = kLangs[i].name;
+    return kLangs[i].code;
+}
+
+int Bof2LangFailed(void) { return s_problem[0] != 0; }
+
 static const char *s_choices[1 + kLangCount];
 static int Get(void *ud) { (void)ud; return Wanted(); }
 static int Running(void *ud) { (void)ud; return s_lang ? (int)(s_lang - kLangs) + 1 : 0; }

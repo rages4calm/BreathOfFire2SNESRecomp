@@ -11,9 +11,13 @@
  * so it is not written until the game itself saves again or closes, as before.
  */
 #include "bof2_system.h"
+#include "bof2_ap.h"
 #include "bof2_jukebox.h"
+#include "bof2_lang.h"
 #include "bof2_options.h"
+#include "bof2_rando.h"
 
+#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -77,6 +81,55 @@ bool Bof2SystemHasSave(const uint8_t *sram, size_t size)
     for (size_t i = 0; i + 8 <= size; i++)
         if (!memcmp(sram + i, "SAN!BOF2", 8) || !memcmp(sram + i, "D4S!BOF2", 8) /* translations with their own code */) return true;
     return false;
+}
+
+static int file_has_save(const char *folder)
+{
+    static uint8_t data[kSramMax];
+    char path[600];
+    snprintf(path, sizeof path, "%s/save.srm", folder);
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    const size_t n = fread(data, 1, sizeof data, f);
+    fclose(f);
+    return Bof2SystemHasSave(data, n);
+}
+
+/* A folder with one folder for each seed or room. */
+static int any_has_save(const char *folder)
+{
+    DIR *d = opendir(folder);
+    int found = 0;
+    for (struct dirent *e; d && !found && (e = readdir(d)) != NULL;) {
+        char path[500];
+        if (e->d_name[0] == '.' || snprintf(path, sizeof path, "%s/%s", folder, e->d_name) >= (int)sizeof path) continue;
+        found = file_has_save(path);
+    }
+    if (d) closedir(d);
+    return found;
+}
+
+void Bof2SystemSaveNotice(void)
+{
+    const char *const here = RtlSaveBaseRoot(), *code = Bof2LangCode(), *name, *where = NULL;
+    const int special = Bof2ApOn() || Bof2RandoOn();
+    char own[80], path[100];
+    if (Bof2LangFailed() || file_has_save(here)) return;
+    snprintf(own, sizeof own, strcmp(code, "en") ? "saves/%s" : "saves", code);
+    if (special && file_has_save(own)) where = "the normal game";
+    snprintf(path, sizeof path, "%s/rando", own);
+    if (!where && any_has_save(path)) where = special && !Bof2ApOn() ? "another randomizer game" : "the randomizer";
+    snprintf(path, sizeof path, "%s/ap", own);
+    if (!where && any_has_save(path)) where = Bof2ApOn() ? "another Archipelago room" : "Archipelago";
+    if (!where && strcmp(own, "saves") && file_has_save("saves")) where = "English";
+    for (int i = 0; !where && (code = Bof2LangFolder(i, &name)) != NULL; i++) {
+        snprintf(path, sizeof path, "saves/%s", code);
+        if (strcmp(path, own) && file_has_save(path)) where = name;
+    }
+    if (!where) return;
+    snprintf(path, sizeof path, "No save here. You have one in %s", where);   /* 63 letters fit */
+    snes_osd_push(path, 10000);
+    fprintf(stderr, "[saves] %s has no save yet; there is one in %s\n", here, where);
 }
 
 /* ---- rows -------------------------------------------------------------------------------------------------------- */
