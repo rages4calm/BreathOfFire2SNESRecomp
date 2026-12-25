@@ -63,7 +63,7 @@ static const char *const kProven[] = {
     "TextSpeed", "RandomBattles", "ScarfCollar", "ExpRate", "ZennyRate", "MaxStats", "GodMode", "EndlessItems", "SkipQueen", "ConfirmButton", "ReduceFlashing", "WaveEffects", "Widescreen",
     "SmoothBattles", "FixCrashes", "FixAgilityUp", "FixShamanLuck", "FixKuwadora", "FixBabaruku", "FixEnemyMagic",
     "OriginalMusic", "PackVolume", "AfterBattle", "FastForwardMusic",
-    "BattleSpeed", "SharedExp", "PartyChange", "UncapDamage", "UncapStats", "EnemyHp", "SortBag", "Stats", "Timer", "TimerStart", "TimerSplits", "TimerCorner", "SmoothMotion",
+    "BattleSpeed", "SharedExp", "PartyChange", "UncapDamage", "UncapStats", "EnemyHp", "CursorMemory", "SortBag", "Stats", "Timer", "TimerStart", "TimerSplits", "TimerCorner", "SmoothMotion",
     "FieldGuide", "GuideKey", "GuideMonsters", "GuideSpoilers", "MissableNotices", "GuideWindow",
     "DeEnemies", "DeItems", "DeSpells", "DeLearn", "DeStart", "DeLevels", "DeDrops", "DeShops", "DeWisdom",
     "DeStatus", "DeElements", "DeGear", "DeSkills", "DeFusion", "DeSmoke", "DeWarp", "DeBoombada", "DeEnding",
@@ -95,7 +95,7 @@ int Bof2LangSameBytes(uint32_t pc24)
     if (pc24 == 0xC3279E && !strcmp(s_lang->code, "en-definitive")) return 1;
     /* Looked at one by one: the translations changed something just beside these (a table's address, a call), nothing the
      * hooks use. The bytes at the hook itself still have to be the original's. */
-    static const uint32_t kBeside[] = { 0xC399FA, 0xC3A5CA, 0xC3B496, 0xC024A3 };
+    static const uint32_t kBeside[] = { 0xC399FA, 0xC3A5CA, 0xC3B496, 0xC024A3, 0xC201F8, 0xC23C80 };
     for (unsigned i = 0; i < sizeof kBeside / sizeof kBeside[0]; i++)
         if (pc24 == kBeside[i] && g_snes && g_snes->cart) return !memcmp(s_stock + at, g_snes->cart->rom + at, 8);
     if (at < AROUND || at + AROUND > s_stock_size || !g_snes || !g_snes->cart) return 0;

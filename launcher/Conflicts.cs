@@ -18,7 +18,7 @@ public static class Conflicts
         "TextSpeed", "RandomBattles", "ScarfCollar", "ExpRate", "ZennyRate", "MaxStats", "GodMode", "EndlessItems", "SkipQueen", "ConfirmButton", "ReduceFlashing", "WaveEffects", "Widescreen",
         "SmoothBattles", "FixCrashes", "FixAgilityUp", "FixShamanLuck", "FixKuwadora", "FixBabaruku", "FixEnemyMagic",
         "OriginalMusic", "PackVolume", "AfterBattle", "FastForwardMusic",
-        "BattleSpeed", "SharedExp", "PartyChange", "UncapDamage", "UncapStats", "EnemyHp", "SortBag", "Stats", "Timer", "TimerStart", "TimerSplits", "TimerCorner", "SmoothMotion",
+        "BattleSpeed", "SharedExp", "PartyChange", "UncapDamage", "UncapStats", "EnemyHp", "CursorMemory", "SortBag", "Stats", "Timer", "TimerStart", "TimerSplits", "TimerCorner", "SmoothMotion",
         "FieldGuide", "GuideKey", "GuideMonsters", "GuideSpoilers", "MissableNotices", "GuideWindow",
         "DeEnemies", "DeItems", "DeSpells", "DeLearn", "DeStart", "DeLevels", "DeDrops", "DeShops", "DeWisdom",
         "DeStatus", "DeElements", "DeGear", "DeSkills", "DeFusion", "DeSmoke", "DeWarp", "DeBoombada", "DeEnding",

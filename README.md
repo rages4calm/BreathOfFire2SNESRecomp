@@ -160,7 +160,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 | **Picture** | [Widescreen 16:9, 21:9, 32:9](#picture) · 14 shaders (8 on Android) · smooth motion for 75 to 240 Hz · no sprite flicker · palette packs · colour-blind filters |
 | **Play** | [Sprint](#play) · instant text · battle speed to 4x · random battles off to 16x · experience to the maximum · zenny to 16x |
 | **Saving and time** | [Save states with pictures](#saving-and-time) · rewind · fast-forward · resume where you quit · speedrun timer · lifetime stats |
-| **Battles and menus** | [Enemy HP](#battles-and-menus) · shop comparison · clearer descriptions · sorted bag · mouse · GBA look from your own copy |
+| **Battles and menus** | [Enemy HP](#battles-and-menus) · cursor memory · shop comparison · clearer descriptions · sorted bag · mouse · GBA look from your own copy |
 | **Field Guide** | [Maps with chests](#field-guide) · world map · monsters · shamans · Township · your notes |
 | **Definitive Edition and party** | [21 switches for its rules](#definitive-edition-and-party) · change party while you walk · shared experience · damage to 9999 · play on after the ending |
 | **New games** | [Randomizer](#randomizer-and-archipelago) · Archipelago multiworld |
@@ -232,6 +232,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 ### Battles and menus
 
 - **Enemy HP** as a bar, with or without numbers.
+- **Cursor memory**: in battle, each member's menu opens on the command, spell or item used last.
 - **Shops** show how each member's stats would change and how many of the item you own.
 - **Clearer descriptions** with the numbers behind items and spells, and a **bag** that keeps itself in order
   ([docs/BATTLES_AND_MENUS.md](docs/BATTLES_AND_MENUS.md)).

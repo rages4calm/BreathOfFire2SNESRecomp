@@ -123,6 +123,8 @@ static const Option kOptions[OPT_COUNT] = {
     /* battle and menu extras */
     [OPT_ENEMY_HP] = { "EnemyHp", "ENEMY HP", kEnemyHp, 3, 0, PAGE_BATTLES, NULL,
         "In battle, a gauge under each enemy you can see. BARS + NUMBERS adds the HP it has left." },
+    [OPT_CURSOR] = { "CursorMemory", "CURSOR MEMORY", kOnOff, 2, 0, PAGE_BATTLES, Bof2CursorApply,
+        "In battle, each member's menu opens on the command, spell or item that member chose last, also in the next battle." },
     [OPT_COMPARE] = { "ShopCompare", "COMPARE GEAR IN SHOPS", kOnOff, 2, 0, PAGE_BATTLES, NULL,
         "When you buy gear, shows on each portrait what it would change. E: wears it now. V before the number: vigor. "
         "A wide picture also lists everyone who has joined. The equip page says \"same\" when nothing changes." },

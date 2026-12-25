@@ -49,6 +49,7 @@ in the environment sets options for a run, such as the whole route.
 | `check_charms` | Scarf and Collar, and Smoke; from a late save state with four members |
 | `check_battlespeed.py` (beside this file) | battle speed: the same battle at 1x and 4x in real time, memory and music compared |
 | `check_rewards` | experience and zenny |
+| `check_cursor` | cursor memory: the next round, the next battle, a save state, spells and items that are gone; from a late save state |
 | `check_enemyhp` | a gauge under every enemy: all 256 random formations and the scripted battles |
 | `check_gba` | GBA portraits; needs `GBA_ROM` and `PORTRAIT_PATCH` set to the tester's own files |
 | `check_gbaui` | the GBA battle screen: every window, a whole fight, the random battles; needs `GBA_ROM` |

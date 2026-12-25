@@ -151,6 +151,8 @@ public static partial class NativeConfig
         Choice("extra.enemy_hp", "Battles and menus", "Enemy HP", "Gameplay", "EnemyHp", "0",
             "In battle, shows a gauge under each enemy you can see. Bars and numbers also shows how many HP it has left.",
             ("0", "Off"), ("1", "Bars"), ("2", "Bars and numbers")),
+        Bool("extra.cursor_memory", "Battles and menus", "Cursor memory", "Gameplay", "CursorMemory", false,
+            "In battle, each member's menu opens on the command, spell or item that member chose last, also in the next battle. Handy for spellcasters: press the button a few times to cast the same spell again."),
         Bool("extra.shop_compare", "Battles and menus", "Compare gear in shops", "Gameplay", "ShopCompare", false,
             "When you buy gear, each portrait shows how it would change attack or defense, and V how it would change vigor. E means that member wears it now. In widescreen, a list beside the picture shows everyone who has joined. The equip page says \"same\" when a thing changes nothing."),
         Bool("extra.shop_owned", "Battles and menus", "Show what you own in shops", "Gameplay", "ShopOwned", false,

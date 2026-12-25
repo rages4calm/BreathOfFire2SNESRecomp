@@ -36,6 +36,7 @@
 #include "game_rtl.h"
 
 #include "beam_frame_driver.h"
+#include "bof2_cursor.h"
 #include "bof2_fieldguide.h"
 #include "bof2_picture.h"
 #include "bof2_playtest.h"
@@ -83,7 +84,12 @@ void GameSessionReset(void)
      * been fine" is the usual desync culprit, because single-player never
      * re-enters the boot path twice in one process. */
     snes_beam_frame_driver_reset();
+    Bof2CursorForget();
 }
+
+static void StateSave(struct SaveLoadInfo *sli) { Bof2GuideStateSave(sli); Bof2CursorStateSave(sli); }
+static void StateLoad(struct SaveLoadInfo *sli, uint32_t version) { Bof2GuideStateLoad(sli, version); Bof2CursorStateLoad(sli); }
+static bool StatePreflight(const void *data, size_t size) { return Bof2GuideStatePreflight(data, size - Bof2CursorStateSize(data, size)); }
 
 const RtlGameInfo kGameInfo = {
     .title = "breathoffire2",
@@ -93,11 +99,11 @@ const RtlGameInfo kGameInfo = {
     .save_name_prefix = "save",
     .session_reset = &GameSessionReset,
     .hardware_reset = &GameSessionReset,
-    /* The beam driver's chunk, then the Field Guide's when it is on (src/bof2_fieldguide.c). */
-    .state_save_extra = &Bof2GuideStateSave,
-    .state_load_extra = &Bof2GuideStateLoad,
+    /* The beam driver's chunk, the Field Guide's when it is on (src/bof2_fieldguide.c), cursor memory's when that is. */
+    .state_save_extra = &StateSave,
+    .state_load_extra = &StateLoad,
     .on_state_loaded = &snes_beam_frame_driver_state_loaded,
     .snapshot_guard_identity = &snes_beam_frame_driver_state_identity,
-    .snapshot_preflight = &Bof2GuideStatePreflight,
+    .snapshot_preflight = &StatePreflight,
     .battery_has_save = &Bof2SystemHasSave,
 };

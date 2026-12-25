@@ -1,6 +1,6 @@
 # Every setting
 
-All 141 settings of the Breath of Fire II Companion, page by page, with what they are set to on a fresh install. Nearly all of them are also in
+All 142 settings of the Breath of Fire II Companion, page by page, with what they are set to on a fresh install. Nearly all of them are also in
 the in-game menu (**Esc**, or **Select+L** on a controller), under the same names. You never have to edit a file.
 
 The randomizer and Archipelago have pages of their own: [RANDOMIZER.md](RANDOMIZER.md), [ARCHIPELAGO.md](ARCHIPELAGO.md).
@@ -48,6 +48,7 @@ What a page's features do in detail is in the other documents of this folder.
 | Setting | Starts as | Choices | What it does |
 |---|---|---|---|
 | **Enemy HP** | Off | Off, Bars, Bars and numbers | In battle, shows a gauge under each enemy you can see. Bars and numbers also shows how many HP it has left. |
+| **Cursor memory** | Off | Off, On | In battle, each member's menu opens on the command, spell or item that member chose last, also in the next battle. Handy for spellcasters: press the button a few times to cast the same spell again. |
 | **Compare gear in shops** | Off | Off, On | When you buy gear, each portrait shows how it would change attack or defense, and V how it would change vigor. E means that member wears it now. In widescreen, a list beside the picture shows everyone who has joined. The equip page says "same" when a thing changes nothing. |
 | **Show what you own in shops** | Off | Off, On | When you buy, shows how many you have in the bag and in storage, and how many are worn. |
 | **Clearer descriptions** | Off | Off, On | Attack spells tell their element, power and target. Accessories and gear with a hidden bonus tell what it is. |

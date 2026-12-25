@@ -1,5 +1,10 @@
 # Changes
 
+## 0.5.2
+
+- **New option: Cursor memory**, on **Battles and menus**. In battle, each member's menu opens on the command, spell or item that member chose last, also in
+  the next battle. So a spellcaster casts the same spell again with a few presses of one button. Off by default. Asked for by a player.
+
 ## 0.5.1
 
 - **French.** The translation by Final Translation (beta 4) now works. Download it from [TRAF](https://traf.romhack.org/?p=patchs&pid=652), add the zip on

@@ -31,6 +31,7 @@ settings menu gives an `ERROR` line instead of losing rows silently.
 | `SmoothMotion` | docs/SMOOTH_MOTION.md | 0 |
 | `PalettePack` | docs/PALETTE_PACKS.md | off |
 | `EnemyHp` | 0 off, 1 bars, 2 bars and numbers | 0 |
+| `CursorMemory` | 0 off, 1 on | 0 |
 | `ShopCompare`, `ShopOwned`, `ClearNotes`, `SortBag` | 0, 1 | 0 |
 | `Portraits` | 0 SNES, 1 GBA (docs/GBA.md) | 0 |
 | `BattleUi` | battle screen: 0 SNES, 1 GBA (docs/GBA.md) | 0 |

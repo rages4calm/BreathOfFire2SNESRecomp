@@ -91,7 +91,7 @@ data waits until that check is over (`Bof2LangCheckingRom`): it stops for good a
 | Better Holy Scarf and Collar | yes. Not in the Definitive Edition, which has its own code there |
 | Fixes | yes, all of them. The Definitive Edition repairs Ag-Up and the shamans' luck itself, so those two are dimmed there |
 | Definitive page | yes, but for "Definitive names": a translation keeps its own. In the Definitive Edition it is dimmed because the hack has all of it |
-| Enemy HP, sorted bag, Field Guide, battle speed, lifetime stats, speedrun timer, smooth motion | yes |
+| Enemy HP, cursor memory, sorted bag, Field Guide, battle speed, lifetime stats, speedrun timer, smooth motion | yes |
 | Widescreen | yes. The German world map is a tilted picture of its own and stays 4:3 |
 | Reduce flashing, wave effects, picture, shaders, rewind, save states, fast-forward | yes |
 | Music packs, fast-forward music, jukebox | yes |

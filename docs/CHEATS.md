@@ -24,6 +24,7 @@ the Companion and in the in-game menu (**Esc**, or **Select+L**).
 | take back a mistake | **Rewind:** **F8** or **Select+R3**, up to 24 seconds, also out of a lost battle | Game |
 | skip the waiting | **Fast-forward:** hold **Tab**. **Battle speed:** 2x to 4x. **Text speed:** Instant | Game, Gameplay |
 | run | **Run:** hold **B**, or always | Gameplay |
+| cast the same spell again without looking for it | **Cursor memory** | Battles and menus |
 | see enemy HP | **Enemy HP:** bars, or bars and numbers | Battles and menus |
 | find every chest and hidden item | **Field Guide** with **Spoilers** on, then press **M** or **R3** | Field Guide |
 | know what a monster drops | **Field Guide**, page Monsters. **Monster details:** Once met | Field Guide |

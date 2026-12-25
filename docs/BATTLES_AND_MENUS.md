@@ -5,7 +5,7 @@ and menus", Esc menu page BATTLES AND MENUS, `[Gameplay]` in `config.ini`.
 
 They are drawn into the finished picture at the game's own resolution (`src/bof2_panel.c`), with the letters, window
 pieces and colours the game has loaded at that moment. Shaders, fades, screenshots and widescreen treat them as part
-of the picture. Nothing in the game's memory is changed.
+of the picture. Nothing in the game's memory is changed, but for the cursors that cursor memory sets.
 
 ## Enemy HP (`src/bof2_enemyhp.c`)
 
@@ -14,6 +14,18 @@ enemy stands on. It is not drawn while the enemy is hidden, under a window, or w
 with 65535 HP cannot be beaten; they show an empty gauge and `???`.
 
 The original hides the HP of some enemies on purpose (a `?` in the target window). This option shows it for them too.
+
+## Cursor memory (`src/bof2_cursor.c`)
+
+The original puts the cursor back to the top for every order. With the option on, each member's command window opens on the
+command that member chose last (Attack, the own skill, Spell or Item), and the spell list and the bag open on the spell and
+the item used last, scrolled to where they are. It carries over to the next battle.
+
+- A spell or item is remembered by what it is, not by its place, so a new spell or a sorted bag does not matter. When it is
+  gone, the list opens at the top.
+- A silenced member whose last command was a spell starts on Attack.
+- Running away, the automatic battle and defending are not remembered, and the target is the game's own choice as always.
+- Save states and rewind carry the memory. Your saves do not: it starts empty each time you start the game.
 
 ## Compare gear in shops (`src/bof2_menuinfo.c`)
 
