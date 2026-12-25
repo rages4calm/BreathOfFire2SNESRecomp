@@ -206,7 +206,7 @@ final class TouchOverlay extends View {
 
     /** A finger on the picture reaches SDL as an ordinary touch, in the picture's own coordinates. */
     private void pointer(Finger f, int action, float pressure) {
-        if (!tapMenus && state != TouchLayout.PANEL && state != TouchLayout.GUIDE) return;
+        if (!tapMenus && state != TouchLayout.PANEL && state != TouchLayout.STATES && state != TouchLayout.GUIDE) return;
         final View s = game.picture();
         if (s == null || s.getWidth() == 0 || s.getHeight() == 0) return;
         SDLActivity.onNativeTouch(f.device, f.id, action, (f.x - s.getLeft()) / s.getWidth(), (f.y - s.getTop()) / s.getHeight(), Math.min(1, pressure));
@@ -521,6 +521,10 @@ final class TouchOverlay extends View {
         stroke.setColor(color); stroke.setStrokeWidth(Math.max(1.8f * dp, s * 0.2f)); fill.setColor(color); path.reset();
         switch (id) {
             case TouchLayout.A:
+                if (state == TouchLayout.STATES) {                      // out of the tray
+                    c.drawLine(x, y + s * 0.3f, x, y - s, stroke); path.moveTo(x - s * 0.45f, y - s * 0.55f); path.lineTo(x, y - s); path.lineTo(x + s * 0.45f, y - s * 0.55f);
+                    path.moveTo(x - s * 0.95f, y + s * 0.2f); path.lineTo(x - s * 0.95f, y + s * 0.9f); path.lineTo(x + s * 0.95f, y + s * 0.9f); path.lineTo(x + s * 0.95f, y + s * 0.2f); c.drawPath(path, stroke); break;
+                }
                 if (state == TouchLayout.FIELD) {                       // speech
                     rect.set(x - s, y - s * 0.85f, x + s, y + s * 0.45f); c.drawRoundRect(rect, s * 0.35f, s * 0.35f, stroke);
                     path.moveTo(x - s * 0.45f, y + s * 0.45f); path.lineTo(x - s * 0.5f, y + s); path.lineTo(x + s * 0.1f, y + s * 0.45f); c.drawPath(path, stroke);
@@ -537,6 +541,10 @@ final class TouchOverlay extends View {
                 }
                 break;
             case TouchLayout.X:
+                if (state == TouchLayout.STATES) {                      // an arrow into a tray, the way back out is A's
+                    c.drawLine(x, y - s, x, y + s * 0.3f, stroke); path.moveTo(x - s * 0.45f, y - s * 0.15f); path.lineTo(x, y + s * 0.3f); path.lineTo(x + s * 0.45f, y - s * 0.15f);
+                    path.moveTo(x - s * 0.95f, y + s * 0.2f); path.lineTo(x - s * 0.95f, y + s * 0.9f); path.lineTo(x + s * 0.95f, y + s * 0.9f); path.lineTo(x + s * 0.95f, y + s * 0.2f); c.drawPath(path, stroke); break;
+                }
                 for (int k = -1; k <= 1; k++) { c.drawLine(x - s * 0.3f, y + k * s * 0.65f, x + s * 0.95f, y + k * s * 0.65f, stroke); c.drawCircle(x - s * 0.85f, y + k * s * 0.65f, s * 0.15f, fill); }
                 break;
             case TouchLayout.Y:

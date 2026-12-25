@@ -9,7 +9,7 @@ final class TouchLayout {
     /** SNES pad word, as the game reads it: B Y Select Start Up Down Left Right A X L R from bit 0. */
     static final int SNES_B = 1, SNES_Y = 2, SNES_SELECT = 4, SNES_START = 8, UP = 0x10, DOWN = 0x20, LEFT = 0x40, RIGHT = 0x80,
             SNES_A = 0x100, SNES_X = 0x200, SNES_L = 0x400, SNES_R = 0x800;
-    static final int UNKNOWN = 0, FIELD = 1, DIALOGUE = 2, MENU = 3, BATTLE = 4, PANEL = 5, GUIDE = 6;
+    static final int UNKNOWN = 0, FIELD = 1, DIALOGUE = 2, MENU = 3, BATTLE = 4, PANEL = 5, GUIDE = 6, STATES = 7;
     /** The port's Run setting (src/bof2_run.c): off, hold B to run, or always running with B held to walk. */
     static final int RUN_OFF = 0, RUN_HOLD = 1, RUN_ALWAYS = 2;
     static final int LANDSCAPE = 0, PORTRAIT = 1, TABLET = 2, UNFOLDED = 3;
@@ -130,7 +130,7 @@ final class TouchLayout {
             case DIALOGUE: return id == PAD || id == A || id == B || id == FAST || id == SYSTEM;
             case MENU: return id == PAD || id == A || id == B || id == X || id == SYSTEM;
             case BATTLE: return id != Y && id != MAP;
-            case PANEL: return id == PAD || id == A || id == B || id == X;          // X saves in the save-state menu
+            case PANEL: case STATES: return id == PAD || id == A || id == B || id == X;
             case GUIDE: return id != MAP && id != FAST && id != SYSTEM;
             default: return true;
         }
@@ -140,9 +140,9 @@ final class TouchLayout {
     static String label(int id, int state, int run) {
         if (state == UNKNOWN) return id == A ? "OK" : id == B ? "Back" : isFace(id) || id == MAP ? letters(id, state) : "";
         switch (id) {
-            case A: return state == DIALOGUE ? "OK" : state == FIELD ? "Talk" : "Select";
+            case A: return state == DIALOGUE ? "OK" : state == FIELD ? "Talk" : state == STATES ? "Load" : "Select";
             case B: return state != FIELD ? "Back" : run == RUN_HOLD ? "Run" : run == RUN_ALWAYS ? "Walk" : "B";
-            case X: return state == FIELD ? "Menu" : state == MENU ? "Close" : state == BATTLE ? "Status" : state == GUIDE ? "Note" : "X";
+            case X: return state == FIELD ? "Menu" : state == MENU ? "Close" : state == BATTLE ? "Status" : state == GUIDE ? "Note" : state == STATES ? "Save" : "X";
             case Y: return state == FIELD ? "Action" : state == GUIDE ? "Zoom" : "Y";
             case L: return state == BATTLE ? "Formation" : state == GUIDE ? "Page" : "";
             case R: return state == BATTLE ? "Defend" : state == GUIDE ? "Page" : "";

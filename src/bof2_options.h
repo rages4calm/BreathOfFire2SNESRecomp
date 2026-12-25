@@ -3,7 +3,7 @@
 /* The game's own options (docs/OPTIONS.md): one table for config.ini [Gameplay], the Esc menu and the features. */
 #include "mod_hook.h"
 
-enum { OPT_TEXT, OPT_RUN, OPT_BATTLES, OPT_CHARMS, OPT_BATTLE_SPEED, OPT_EXP, OPT_ZENNY, OPT_MAX_STATS, OPT_FLASH, OPT_WAVES, OPT_SLOWDOWN, OPT_CRASHES,
+enum { OPT_TEXT, OPT_RUN, OPT_BATTLES, OPT_CHARMS, OPT_BATTLE_SPEED, OPT_EXP, OPT_ZENNY, OPT_MAX_STATS, OPT_GOD, OPT_ITEMS, OPT_SKIP_QUEEN, OPT_FLASH, OPT_WAVES, OPT_SLOWDOWN, OPT_CRASHES,
        OPT_AGILITY_UP, OPT_SHAMAN_LUCK, OPT_KUWADORA, OPT_BABARUKU, OPT_ENEMY_MAGIC, OPT_CONFIRM,
        /* bof2_lifetime.c, bof2_timer.c */
        OPT_STATS, OPT_TIMER, OPT_TIMER_START, OPT_TIMER_LIST, OPT_TIMER_CORNER,
@@ -39,6 +39,9 @@ void Bof2TextApply(void);
 void Bof2RunApply(void);
 void Bof2BattlesApply(void);
 void Bof2RewardsApply(void);
+void Bof2QueenApply(void);
+void Bof2CheatsApply(void);
+void Bof2CheatsAfterFrame(void);
 void Bof2FlashReset(void);
 void Bof2FixesApply(void);
 void Bof2ConfirmApply(void);
@@ -57,6 +60,9 @@ uint32 Bof2BattlesCheck(CpuState *cpu, uint32 pc24);
 uint32 Bof2BattlesCount(CpuState *cpu, uint32 pc24);
 uint32 Bof2BattlesAgain(CpuState *cpu, uint32 pc24);
 uint32 Bof2RewardsTotal(CpuState *cpu, uint32 pc24);
+uint32 Bof2GodBlow(CpuState *cpu, uint32 pc24);
+uint32 Bof2ItemKept(CpuState *cpu, uint32 pc24);
+uint32 Bof2ItemBack(CpuState *cpu, uint32 pc24);
 uint32 Bof2FixTradeIn(CpuState *cpu, uint32 pc24);
 uint32 Bof2FixAgilityUp(CpuState *cpu, uint32 pc24);
 uint32 Bof2FixShamanLuck(CpuState *cpu, uint32 pc24);

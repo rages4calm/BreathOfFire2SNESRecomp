@@ -19,8 +19,9 @@ settings menu gives an `ERROR` line instead of losing rows silently.
 | `RandomBattles` | 0 off, 1 1/4, 2 1/2, 3 normal, 4 2x, 5 3x, 6 4x, 7 8x, 8 16x | 3 |
 | `ScarfCollar` | 0 off, 1 on | 0 |
 | `BattleSpeed` | 0 normal, 1 2x, 2 3x, 3 4x | 0 |
-| `ExpRate`, `ZennyRate` | 0 to 7 for 1x to 8x, 8 for 16x | 0 |
+| `ExpRate`, `ZennyRate` | 0 to 7 for 1x to 8x, 8 for 16x. `ExpRate` also 9 for 32x, 10 for 64x, 11 for the maximum | 0 |
 | `MaxStats` | 0 off, 1 on | 0 |
+| `GodMode`, `EndlessItems`, `SkipQueen` | 0 off, 1 on | 0 |
 | `ConfirmButton` | 0 right button (Nintendo), 1 bottom button (Xbox) | 0 |
 | `ReduceFlashing` | 0, 1 | 0 |
 | `WaveEffects` | 0 hold still, 1 on | 1 |
@@ -102,6 +103,13 @@ own pace. A screen recording or a network game is never sped up. It works in eve
 Hook at `$C2:0DFF`, before the reward is shown and shared. It multiplies the totals (EXP `$0F34`, zenny `$0F32`), so
 the message, the shares and the level-ups all come from the game's own code. A battle gives at most 160000 EXP to
 each member (before the game's bonus for low levels), because the results screen has six digits, and 65535 zenny.
+Max puts 160000 in place of the total, whoever was beaten.
+
+## Skip the dungeon inside the queen (`bof2_rewards.c`)
+
+`$7E:5621` to `$562E` count the fights left in each of the fourteen rooms, with bit 7 set. A loop at `$C4:9348` adds them up all the time
+and the story goes on when nothing is left. The option gives its `AND #$7F` (`$C4:934C`) the operand 0. No memory is written, and the
+program behind it is the original's. The idea is an old cheat code (C4934D00), asked for by a player.
 
 ## Reduce flashing (`bof2_flash.c`)
 

@@ -9,10 +9,13 @@ the Companion and in the in-game menu (**Esc**, or **Select+L**).
 | walk in peace | **Random battles:** Off. Story and boss battles still happen | Gameplay |
 | make the Holy Scarf and the Collar worth wearing | **Better Holy Scarf and Collar:** half or twice as many battles, whoever wears them | Gameplay |
 | meet enemies faster to level up | **Random battles:** 2x to 16x | Gameplay |
-| level up faster | **Experience:** 2x to 8x, or 16x | Gameplay |
+| level up faster | **Experience:** 2x to 64x, or **Max**: every battle gives everyone in it 160,000, so a new character is around level 29 after one and at 99 after about fifty | Gameplay |
 | get rich | **Zenny:** 2x to 8x, or 16x, up to 65535 a battle | Gameplay |
 | be as strong as can be | **Max stats:** everyone has the highest attack, defence, agility, wisdom and luck. HP and AP stay. Off gives your own stats back | Gameplay |
+| never lose a fight | **God mode:** nothing hurts the party, and HP and AP are always full. Sleep and the like still work, and in the few fights the story needs you to lose it does nothing | Gameplay |
+| never run out of herbs | **Endless items:** what you use is not used up, in battle and in the menu | Gameplay |
 | level everybody at once | **Shared experience:** Half, Full or Equal. Equal also lifts everyone to the most experience anyone has | Definitive |
+| get the queen of Tunlan over with | **Skip the dungeon inside the queen:** all the fat in there counts as beaten. Turn it on before you go in or while you are inside | Gameplay |
 | hit harder than 999 | **Uncapped damage:** up to 9999 | Definitive |
 | grow past the limit | **Uncapped stats:** attack, defence, agility and AP up to 999 instead of 511 | Definitive |
 | change my party anywhere | **Change party:** press **E** or **L3** while you walk. Needs five members and a home in Township | Definitive |

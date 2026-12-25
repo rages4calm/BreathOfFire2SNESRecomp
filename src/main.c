@@ -114,6 +114,7 @@ static void Bof2AfterRunFrame(const SnesDesktopHostFrameStats *stats)
     Bof2TimerAfterFrame();
     Bof2RunAfterFrame();
     Bof2BagAfterFrame();
+    Bof2CheatsAfterFrame();
     Bof2GuideAfterFrame();
     Bof2SystemAfterFrame();
     Bof2MusicAfterFrame();

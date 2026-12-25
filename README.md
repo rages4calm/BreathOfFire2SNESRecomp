@@ -158,7 +158,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 | | |
 |---|---|
 | **Picture** | [Widescreen 16:9, 21:9, 32:9](#picture) · 14 shaders (8 on Android) · smooth motion for 75 to 240 Hz · no sprite flicker · palette packs · colour-blind filters |
-| **Play** | [Sprint](#play) · instant text · battle speed to 4x · random battles off to 16x · experience and zenny to 16x |
+| **Play** | [Sprint](#play) · instant text · battle speed to 4x · random battles off to 16x · experience to the maximum · zenny to 16x |
 | **Saving and time** | [Save states with pictures](#saving-and-time) · rewind · fast-forward · resume where you quit · speedrun timer · lifetime stats |
 | **Battles and menus** | [Enemy HP](#battles-and-menus) · shop comparison · clearer descriptions · sorted bag · mouse · GBA look from your own copy |
 | **Field Guide** | [Maps with chests](#field-guide) · world map · monsters · shamans · Township · your notes |
@@ -204,7 +204,9 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 - **Random battles:** none, 1/4, 1/2, normal, or up to 16 times as many.
 - **Better Holy Scarf and Collar:** they really halve or double random battles, whoever in the party wears them. **Smoke stops battles** does
   what its name says for 128 steps. In the original all three do so little that they seem broken.
-- **Experience and zenny** up to 16x.
+- **Experience** up to 64x, or **Max**: 160,000 for everyone, every battle. **Zenny** up to 16x.
+- **God mode**: nothing hurts the party, and HP and AP are always full. **Endless items**: what you use is not used up.
+- **Skip the dungeon inside the queen** of Tunlan, if you have seen enough of it.
 - **Fixes for the original:** a crash at the weapon shop is fixed from the start. Slowdown in busy battles can be removed. Bugs
   that change battles each have a switch: the Ag-Up spell doing nothing, the shamans' luck bonus, Kuwadora,
   Babaruku, and enemies that ignore their own HP and AP ([docs/FIXES.md](docs/FIXES.md)).
@@ -353,9 +355,12 @@ There are no Game Genie codes; settings do the same jobs. All are off until you 
 | I want to... | Setting |
 |---|---|
 | walk in peace | **Random battles: Off** |
-| level up faster, get rich | **Experience** and **Zenny** up to **16x** |
+| level up faster, get rich | **Experience** up to **64x** or **Max**, **Zenny** up to **16x** |
 | be as strong as can be | **Max stats** for the whole party |
 | level everybody at once | **Shared experience** |
+| never lose a fight | **God mode** |
+| never run out of herbs | **Endless items** |
+| get the queen of Tunlan over with | **Skip the dungeon inside the queen** |
 | hit harder, grow further | **Uncapped damage** (9999) and **Uncapped stats** (999) |
 | never lose progress | **Save states** (Shift+F1 to F4, load with F1 to F4), **Rewind** (F8) |
 | skip the waiting | **Fast-forward** (hold Tab), **Battle speed**, **Instant text** |
@@ -625,7 +630,7 @@ packs below only Ryusui's translation is included, with its readme, as the readm
 
 **Contributors to this port**
 - [**g8x0**](https://github.com/g8x0): the translations' first start with changed game data, playing on without a sound device, gamepads that lost their place, complete logs, the reason when the game cannot start on
-  Android, and the layout for unfolded phones.
+  Android, the layout for unfolded phones, in-game saves kept when a translation loads a save state, records of their own for randomizer games, and more.
 
 **Framework and tools**
 - [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) by **mstan** and contributors, the static recompilation

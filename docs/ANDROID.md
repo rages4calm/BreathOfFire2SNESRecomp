@@ -12,7 +12,8 @@ It can stand beside the first game's app; they share nothing.
 
 ## Touch controls
 
-The buttons say what they do and change with the situation: **Talk** on the field becomes **Select** in menus. The stick
+The buttons say what they do and change with the situation: **Talk** on the field becomes **Select** in menus, and in the save state list the two
+are **Load** and **Save**. The stick
 is a floating one: put your thumb down near it and push. Hold the phone upright for the game on top and the controls
 below, or sideways for the whole screen. An unfolded phone held upright has a layout of its own: the game over the whole
 width, and lower, wider controls.

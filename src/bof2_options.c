@@ -36,6 +36,7 @@ static const char *const kText[] = { "ORIGINAL", "FAST", "INSTANT" };
 static const char *const kRun[] = { "OFF", "HOLD B", "ALWAYS" };
 static const char *const kBattles[] = { "OFF", "1/4", "1/2", "NORMAL", "2X", "3X", "4X", "8X", "16X" };
 static const char *const kTimes[] = { "1X", "2X", "3X", "4X", "5X", "6X", "7X", "8X", "16X" };
+static const char *const kExp[] = { "1X", "2X", "3X", "4X", "5X", "6X", "7X", "8X", "16X", "32X", "64X", "MAX" };
 static const char *const kBattleSpeed[] = { "NORMAL", "2X", "3X", "4X" };
 static const char *const kOnOff[] = { "OFF", "ON" };
 static const char *const kTimer[] = { "OFF", "REAL TIME", "GAME TIME", "BOTH" };
@@ -72,12 +73,18 @@ static const Option kOptions[OPT_COUNT] = {
         "How fast attacks, spells and enemy turns play out. Battle menus and messages keep their speed, and so does the music." },
     [OPT_CONFIRM] = { "ConfirmButton", "CONFIRM BUTTON", kConfirm, 2, 0, 0, Bof2ConfirmApply,
         "On a controller. B: the right button confirms, the bottom one cancels. A: the other way round." },
-    [OPT_EXP] = { "ExpRate", "EXPERIENCE", kTimes, 9, 0, 0, Bof2RewardsApply,
-        "Multiplies the experience each battle gives." },
+    [OPT_EXP] = { "ExpRate", "EXPERIENCE", kExp, 12, 0, 0, Bof2RewardsApply,
+        "Multiplies the experience each battle gives. MAX: every battle gives everyone in it 160,000, the most the results can show." },
     [OPT_ZENNY] = { "ZennyRate", "ZENNY", kTimes, 9, 0, 0, Bof2RewardsApply,
         "Multiplies the money each battle gives, up to 65535 a battle." },
     [OPT_MAX_STATS] = { "MaxStats", "MAX STATS", kOnOff, 2, 0, 0, NULL,
         "A cheat: everyone has the highest attack, defence, agility, wisdom and luck. HP and AP stay. OFF gives your own stats back." },
+    [OPT_GOD] = { "GodMode", "GOD MODE", kOnOff, 2, 0, 0, Bof2CheatsApply,
+        "A cheat: nothing hurts the party, and HP and AP are always full. Sleep, poison and the like still work. It does nothing in the few fights the story needs you to lose." },
+    [OPT_ITEMS] = { "EndlessItems", "ENDLESS ITEMS", kOnOff, 2, 0, 0, Bof2CheatsApply,
+        "A cheat: items you use are not used up, in battle and in the menu. What you sell, drop or give away is gone." },
+    [OPT_SKIP_QUEEN] = { "SkipQueen", "SKIP INSIDE THE QUEEN", kOnOff, 2, 0, 0, Bof2QueenApply,
+        "A cheat for Tunlan: the fat inside the queen counts as beaten, so you are done as soon as you are in there." },
     [OPT_FLASH] = { "ReduceFlashing", "REDUCE FLASHING", kOnOff, 2, 0, 1, Bof2FlashReset,
         "Dims the picture when it flashes, so it brightens slowly. Lowers the risk for photosensitive players but "
         "cannot promise the game is safe." },

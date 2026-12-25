@@ -35,7 +35,7 @@
 #include "desktop/sdl_compat.h"
 #include "desktop/host_api.h"
 
-enum { kUnknown = 0, kField = 1, kDialogue = 2, kMenu = 3, kBattle = 4, kPanel = 5, kGuide = 6 };
+enum { kUnknown = 0, kField = 1, kDialogue = 2, kMenu = 3, kBattle = 4, kPanel = 5, kGuide = 6, kStates = 7 };
 enum { kStateMask = 0xFF, kController = 0x100, kReady = 0x200, kRunShift = 10 };   /* 2 bits: the Run setting, for B's label */
 enum { kCmdSettings = 0, kCmdTurbo, kCmdRewind, kCmdStates, kCmdCount, kCmdGuide = kCmdCount, kCmdParty, kCmdSave, kCmdLoad, kCmdPad, kCmdLast = kCmdPad + 12 };   /* kCmdPad: the twelve SNES buttons, by bit */
 enum { MODE = 0x0C80, MAP = 0x0C99, TITLE = 0x26C, ACTION1 = 0x1000, ACTION2 = 0x2000 };
@@ -178,7 +178,7 @@ JAVA(jint, nativeState)(JNIEnv *env, jclass cls)
     (void)env; (void)cls;
     uint32_t s = atomic_load(&s_state);
     if (!(s & kReady)) return (jint)s;
-    const int panel = snes_settings_menu_is_open() || snes_savestate_menu_is_open() || snes_rewind_is_open() || Bof2SignInIsOpen() ? kPanel : FgUiIsOpen() ? kGuide : 0;
+    const int panel = snes_savestate_menu_is_open() ? kStates : snes_settings_menu_is_open() || snes_rewind_is_open() || Bof2SignInIsOpen() ? kPanel : FgUiIsOpen() ? kGuide : 0;
     return (jint)(panel ? (s & ~(uint32_t)kStateMask) | (uint32_t)panel : s);
 }
 

@@ -1,6 +1,6 @@
 # Every setting
 
-All 137 settings of the Breath of Fire II Companion, page by page, with what they are set to on a fresh install. Nearly all of them are also in
+All 141 settings of the Breath of Fire II Companion, page by page, with what they are set to on a fresh install. Nearly all of them are also in
 the in-game menu (**Esc**, or **Select+L** on a controller), under the same names. You never have to edit a file.
 
 The randomizer and Archipelago have pages of their own: [RANDOMIZER.md](RANDOMIZER.md), [ARCHIPELAGO.md](ARCHIPELAGO.md).
@@ -29,9 +29,12 @@ What a page's features do in detail is in the other documents of this folder.
 | **Random battles** | Normal | Off, 1/4 as many, Half as many, Normal, 2x, 3x, 4x, 8x, 16x | How often enemies attack while you walk. Story and boss battles always happen. |
 | **Better Holy Scarf and Collar** | Off | Off, On | The Holy Scarf (HolySF) halves random battles and the Collar doubles them, on anyone in the party. In the original they change little, about a quarter, and only on the member in front. |
 | **Battle speed** | Normal | Normal, 2x, 3x, 4x | How fast attacks, spells and enemy turns play out. Battle menus and messages keep their speed, and so does the music. |
-| **Experience** | 1x | 1x, 2x, 3x, 4x, 5x, 6x, 7x, 8x, 16x | Multiplies the experience each battle gives. |
+| **Experience** | 1x | 1x, 2x, 3x, 4x, 5x, 6x, 7x, 8x, 16x, 32x, 64x, Max | Multiplies the experience each battle gives. Max: every battle gives everyone in it 160,000, the most the results can show. That is level 29 or so after the first one. |
 | **Zenny** | 1x | 1x, 2x, 3x, 4x, 5x, 6x, 7x, 8x, 16x | Multiplies the money each battle gives, up to 65535 a battle. |
 | **Max stats** | Off | Off, On | A cheat: everyone in the party has the highest attack, defence, agility, wisdom and luck. HP and AP stay as they are. Off gives your own stats back. |
+| **God mode** | Off | Off, On | A cheat: nothing hurts the party, and HP and AP are always full. Sleep, poison and the like still work. In the few fights the story needs you to lose it does nothing. |
+| **Endless items** | Off | Off, On | A cheat: items you use are not used up, in battle and in the menu. One herb is enough. What you sell, drop or give away is gone. |
+| **Skip the dungeon inside the queen** | Off | Off, On | A cheat for Tunlan: the fat inside the queen counts as beaten, so you are done as soon as you are in there. Turn it on before or while you are inside. |
 | **Smooth battles** | Off | Off, On | Removes the slowdown the original has in busy battles. New, and tested less than the rest. |
 | **Fix crashes in the original game** | On | Off, On | Stops crashes the original game has, like trading in a priceless item at a shop. Changes nothing else. |
 | **The Ag-Up spell works** | Off | Off, On | In the original, the spell Ag-Up does nothing. On, it doubles the fighter's agility until the battle ends. |

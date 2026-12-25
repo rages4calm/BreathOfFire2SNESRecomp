@@ -58,6 +58,7 @@ public static partial class NativeConfig
     private const string ReportKeyId = "key.report", ReportKey = "F9";
 
     private static readonly (string Value, string Label)[] Times = Enumerable.Range(0, 8).Select(n => ($"{n}", $"{n + 1}x")).Append(("8", "16x")).ToArray();
+    private static readonly (string Value, string Label)[] ExpTimes = Times.Concat(new[] { ("9", "32x"), ("10", "64x"), ("11", "Max") }).ToArray();
 
     /// <summary>Every row of the Definitive page.</summary>
     public static IEnumerable<string> DefinitiveIds => Fields.Where(f => f.Option.Section == "Definitive").Select(f => f.Option.Id);
@@ -94,11 +95,20 @@ public static partial class NativeConfig
             "How fast attacks, spells and enemy turns play out. Battle menus and messages keep their speed, and so does the music.",
             ("0", "Normal"), ("1", "2x"), ("2", "3x"), ("3", "4x")),
         Choice("play.exp", "Gameplay", "Experience", "Gameplay", "ExpRate", "0",
-            "Multiplies the experience each battle gives.", Times),
+            "Multiplies the experience each battle gives. Max: every battle gives everyone in it 160,000, the most the results can show. That is level 29 or so after the first one.", ExpTimes),
         Choice("play.zenny", "Gameplay", "Zenny", "Gameplay", "ZennyRate", "0",
             "Multiplies the money each battle gives, up to 65535 a battle.", Times),
         Choice("play.max_stats", "Gameplay", "Max stats", "Gameplay", "MaxStats", "0",
             "A cheat: everyone in the party has the highest attack, defence, agility, wisdom and luck. HP and AP stay as they are. Off gives your own stats back.",
+            ("0", "Off"), ("1", "On")),
+        Choice("play.god_mode", "Gameplay", "God mode", "Gameplay", "GodMode", "0",
+            "A cheat: nothing hurts the party, and HP and AP are always full. Sleep, poison and the like still work. In the few fights the story needs you to lose it does nothing.",
+            ("0", "Off"), ("1", "On")),
+        Choice("play.endless_items", "Gameplay", "Endless items", "Gameplay", "EndlessItems", "0",
+            "A cheat: items you use are not used up, in battle and in the menu. One herb is enough. What you sell, drop or give away is gone.",
+            ("0", "Off"), ("1", "On")),
+        Choice("play.skip_queen", "Gameplay", "Skip the dungeon inside the queen", "Gameplay", "SkipQueen", "0",
+            "A cheat for Tunlan: the fat inside the queen counts as beaten, so you are done as soon as you are in there. Turn it on before or while you are inside.",
             ("0", "Off"), ("1", "On")),
         Choice("comfort.flash", "Comfort", "Reduce flashing", "Gameplay", "ReduceFlashing", "0",
             "Dims the picture when it flashes, so it brightens slowly. Lowers the risk for photosensitive players but cannot promise the game is safe.",

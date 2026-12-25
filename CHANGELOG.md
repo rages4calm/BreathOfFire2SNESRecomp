@@ -1,5 +1,24 @@
 # Changes
 
+## 0.5.0
+
+- **Experience: 32x, 64x and Max.** Max gives everyone in the fight 160,000 for every battle, the most the results can show. A new character is
+  around level 29 after the first one.
+- **New cheat: God mode.** Nothing hurts the party, and HP and AP are always full. In the few fights the story needs you to lose it does nothing.
+- **New cheat: Endless items.** What you use is not used up, in battle and in the menu.
+- **New cheat: Skip the dungeon inside the queen** of Tunlan, on the Gameplay page. All the fat in there counts as beaten.
+- **Android: the save state list says Load and Save** on its buttons, with pictures to match, instead of Select and X.
+
+These fixes are by [g8x0](https://github.com/g8x0). Thank you!
+
+- **Fixed: a save state could undo your in-game saves** in Ryusui's English, Portuguese, German and the Definitive Edition. Loading a state now keeps the
+  newer statue saves there too, as it does in English and Spanish.
+- **Fixed: randomizer games and normal games shared one Field Guide record and one set of lifetime stats.** Each seed now has its own.
+- **Speedrun timer:** your own split list has its own best run.
+- **Companion:** a comma as the key of a save slot moved the other slots' keys; now it is refused and says so. Music packs that have the game's name in front
+  of the song names are recognised.
+- **Jukebox:** no short gap where a song starts to fade.
+
 ## 0.4.4
 
 Every fix here is by [g8x0](https://github.com/g8x0). Thank you!
