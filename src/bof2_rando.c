@@ -21,6 +21,7 @@
 #include <string.h>
 
 #include "achievements/snes_ra.h"
+#include "bof2_toast.h"
 #include "common_cpu_infra.h"
 #include "common_rtl.h"
 #include "desktop/sdl_compat.h"
@@ -248,7 +249,8 @@ void Bof2RandoOnMachineReady(void)
     if (Bof2ApOn()) { fprintf(stderr, "[rando] off: Archipelago places the items\n"); return; }
     if (Bof2LangDefinitive()) {   /* the translations keep the places, shops and drops where the original has them */
         fprintf(stderr, "[rando] off: the Definitive Edition has shops and treasure of its own\n");
-        snes_osd_push("Randomizer is off: the Definitive Edition has its own shops and treasure", 8000);
+        Bof2Toast("Randomizer is off: the Definitive Edition has its own shops and treasure");
+        Bof2ToastHold(8000);
         return;
     }
     const uint8 *rom = g_snes->cart->rom;
@@ -256,7 +258,8 @@ void Bof2RandoOnMachineReady(void)
     s_n = Bof2RandoLocate(rom, size, s_locs, kBof2MostLocs);
     if (s_n < 0) {
         fprintf(stderr, "[rando] off: this game keeps its items elsewhere\n");
-        snes_osd_push("Randomizer is off: it needs the original English game or a translation of it", 8000);
+        Bof2Toast("Randomizer is off: it needs the original English game or a translation of it");
+        Bof2ToastHold(8000);
         return;
     }
     s_opt = (Bof2RandoOptions){ .hidden = s_set[PRESET] == 3 ? s_set[HIDDEN] : s_set[PRESET] != 1,

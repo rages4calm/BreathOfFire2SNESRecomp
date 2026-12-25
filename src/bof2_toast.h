@@ -9,5 +9,6 @@
 
 void Bof2ToastStart(void);              /* once, at machine ready; before it, messages only reach the log */
 void Bof2Toast(const char *fmt, ...);
+void Bof2ToastHold(int ms);             /* the newest one stays this long from now */
 
 #endif

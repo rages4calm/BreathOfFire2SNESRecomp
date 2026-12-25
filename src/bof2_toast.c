@@ -34,6 +34,8 @@ void Bof2Toast(const char *fmt, ...)
     s_toast[TOASTS - 1].until = SDL_GetTicks() + SHOWN_MS;
 }
 
+void Bof2ToastHold(int ms) { s_toast[TOASTS - 1].until = SDL_GetTicks() + (uint64_t)ms; }
+
 /* The game's message window: a light line between two dim ones, corners cut, deep violet inside. */
 static void Window(uint32_t *px, int stride, int h, int x, int y, int w, int bh)
 {

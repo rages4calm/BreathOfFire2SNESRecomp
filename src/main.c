@@ -86,6 +86,7 @@ static int Bof2PrepareRom(uint8_t **rom, size_t *size, const char *path)
 
 static void Bof2OnMachineReady(void)
 {
+    Bof2ToastStart();             /* the ones below may have something to say */
     Bof2GuideOnMachineReady();
     Bof2LangOnMachineReady();     /* first: which game this is, and its save folder */
     Bof2OptionsOnMachineReady();
@@ -96,7 +97,6 @@ static void Bof2OnMachineReady(void)
     Bof2SystemSaveNotice();       /* the save folder is settled now */
     Bof2OldStatesConvert();       /* before the host resumes or loads one */
     Bof2RomEditStart();           /* the data edits of all of the above */
-    Bof2ToastStart();
     Bof2WideOnMachineReady();
     Bof2StatsOnMachineReady();
     Bof2PaletteOnMachineReady();

@@ -27,6 +27,7 @@
 #endif
 
 #include "achievements/snes_ra.h"
+#include "bof2_toast.h"
 #include "common_cpu_infra.h"
 #include "common_rtl.h"
 #include "content_pack.h"
@@ -270,7 +271,7 @@ extern void MkDir(const char *path);   /* desktop host */
 
 void Bof2LangOnMachineReady(void)
 {
-    if (s_problem[0]) snes_osd_push(s_problem, 10000);
+    if (s_problem[0]) { Bof2Toast("%s", s_problem); Bof2ToastHold(10000); }
     if (!s_lang) return;
     /* A translation has its own letters, so names in a save only read right in the language they were made in. English
      * stays in saves/. The host reads the battery save after this. */

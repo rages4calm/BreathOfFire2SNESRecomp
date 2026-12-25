@@ -16,6 +16,7 @@
 #include "bof2_lang.h"
 #include "bof2_options.h"
 #include "bof2_rando.h"
+#include "bof2_toast.h"
 
 #include <dirent.h>
 #include <stdio.h>
@@ -127,8 +128,8 @@ void Bof2SystemSaveNotice(void)
         if (strcmp(path, own) && file_has_save(path)) where = name;
     }
     if (!where) return;
-    snprintf(path, sizeof path, "No save here. You have one in %s", where);   /* 63 letters fit */
-    snes_osd_push(path, 10000);
+    Bof2Toast("No save here. You have one in " TOAST_ITEM "%s", where);
+    Bof2ToastHold(10000);
     fprintf(stderr, "[saves] %s has no save yet; there is one in %s\n", here, where);
 }
 

@@ -8,6 +8,7 @@ Windows only. Android and Linux stay on 0.5.2.
   slot. Now the list opens and waits for you. Reported by a player.
 - **The game says when your save is somewhere else.** Each language, randomizer game and Archipelago room has its own saves, so after a switch a save can
   look lost. At the start you now read, for example, "No save here. You have one in English".
+- **Messages at the start are no longer cut off**, such as the one for a language without its patch.
 
 If a save went missing in 0.4.4 or older, in Ryusui's English, Portuguese, German or the Definitive Edition: loading a save state could put an older save
 over a newer one there. That was fixed in 0.5.0. The README says how to look for the save from before.
