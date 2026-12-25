@@ -44,13 +44,17 @@ TEST_ONLY = [b"SNESRECOMP_LUA_PORT", b"BOF2_HASH_LOG", b"BOF2_SIGNIN_TYPE", b"BO
 ROM_SIZE = 3145728
 
 
+# A translator of Final Translation (French) in the credits, who may be called what a builder's account is: only between two others of the team.
+CREDIT = re.compile(rb"(Bitos33[^A-Za-z]{1,8})Crono([^A-Za-z]{1,8}Fei)")
+
+
 def personal(data, user):
     """Paths of a person's folder, and the builder's user name, in 8-bit or UTF-16 text. GitHub's build machines are
     nobody (librashader.dll has their path)."""
     found = set()
     for text in (data, data.replace(b"\0", b"")):
         found.update(re.findall(rb"(?i)(?:[a-z]:[\\/]+|/[a-z]/)users[\\/]+[\w.-]+", text))
-        if user and re.search(rb"(?i)(?<![a-z])" + re.escape(user) + rb"(?![a-z])", text):
+        if user and re.search(rb"(?i)(?<![a-z])" + re.escape(user) + rb"(?![a-z])", CREDIT.sub(rb"\1\2", text)):
             found.add(user)
     return sorted(f.decode("latin-1") for f in found if not f.lower().endswith((b"runneradmin", b"runner")))
 
