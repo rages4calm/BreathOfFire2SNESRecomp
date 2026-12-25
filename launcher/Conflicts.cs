@@ -26,7 +26,7 @@ public static class Conflicts
     /// <summary>What the Definitive Edition does itself, besides every key that starts with "De" (kIn in src/bof2_lang.c).</summary>
     public static readonly IReadOnlySet<string> BuiltIn = new HashSet<string> { "FixAgilityUp", "FixShamanLuck", "SharedExp", "PartyChange", "UncapDamage", "UncapStats" };
 
-    private const string Originals = "the original English and Spanish";
+    private const string Originals = "the original English, Spanish and French";
 
     private static string Word(IReadOnlyDictionary<string, JsonElement> values, string id) => values.TryGetValue(id, out var value)
         ? value.ValueKind switch { JsonValueKind.True => "on", JsonValueKind.False => "off", JsonValueKind.String => value.GetString() ?? "", _ => value.GetRawText() } : "";
@@ -56,6 +56,7 @@ public static class Conflicts
         if (definitive && section == "Gameplay" && (BuiltIn.Contains(key) || key.StartsWith("De", StringComparison.Ordinal)))
             return "Already built into the Definitive Edition.";
         if (definitive && id == "play.charms") return $"Off in the Definitive Edition, which has its own code for them. It works in {Originals} and the other translations.";
+        if (id == "de.names" && language is not null) return $"Off in {language.Name}: a translation keeps its own names.";
         if (own is not null && id == "play.run") return $"{own.Name} has its own running: hold B.";
         if (own is not null && (id is NativeConfig.PalettePackId || section == "Gameplay" && key is not ("GbaRom" or "PortraitPatch")) && !Proven.Contains(key))
             return $"Off in {own.Name}. It works in {Originals}.";
@@ -124,11 +125,11 @@ public static class Conflicts
         "All of these are supported. Use one at a time. Never patch your ROM: the game does it in memory.";
 
     public const string Together =
-        "ONE AT A TIME: the original English, one translation (Ryusui's, Spanish, Portuguese or German), or the Definitive Edition. Each has its own saves.\n\n"
+        "ONE AT A TIME: the original English, one translation (Ryusui's, Spanish, French, Portuguese or German), or the Definitive Edition. Each has its own saves.\n\n"
         + "WORKS WITH ALL OF THEM: widescreen, save states, rewind, text speed, battle speed, random battles, experience, zenny, Field Guide, enemy HP, stats and timer, smooth motion, reduced flashing and music packs.\n\n"
         + "ALL BUT THE DEFINITIVE EDITION: the randomizer and the switches on the Definitive page (the hack has those already).\n\n"
-        + "ORIGINAL ENGLISH OR SPANISH ONLY: Archipelago, Run, shop comparison, the mouse in menus, the GBA look and palette packs.\n\n"
-        + "ORIGINAL ENGLISH ONLY: RetroAchievements and reading aloud.\n\n"
+        + "ORIGINAL ENGLISH, SPANISH OR FRENCH ONLY: Archipelago, Run, shop comparison, the mouse in menus, the GBA look and palette packs.\n\n"
+        + "ORIGINAL ENGLISH ONLY: RetroAchievements, reading aloud and the Definitive names.\n\n"
         + "NOT TOGETHER: the randomizer and Archipelago (Archipelago wins). Both turn RetroAchievements off.\n\n"
         + "Anything that does not fit your choice is greyed out on its page and says why.";
 }

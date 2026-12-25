@@ -25,6 +25,7 @@ public sealed partial class GameAdapter : IOptionAvailability, IGameCredits
             CreditGroup.WithRoles("English translation (included)", ("Ryusui", "translation"), ("d4s", "programming")),
             CreditGroup.WithRoles("Definitive Edition", ("ThegreatBen", "author"), ("chillyfeez", "ASM"), ("Nitrodon", "data"), ("Colmines92", "hacking"), ("Ryusui", "retranslation")),
             CreditGroup.Of("Spanish translation", "Vegetal Gibber", "CHRoNo") with { Note = "Vegetal Translations" },
+            CreditGroup.Of("French translation", "Elfe Noire", "Lag", "Meradrin", "Baudry", "Bitos33", "Crono", "Fei", "Hroþgar SCRB", "Magus", "Noble Bahamut", "Aurette", "Jonath Lé Là", "S.O.R.") with { Note = "Final Translation" },
             CreditGroup.Of("Brazilian Portuguese translation", "Dindo", "denim", "Taihen", "Saty", "Venom Snake"),
             CreditGroup.Of("German translation", "d4s", "Bredator", "Reaper84", "Flobo", "Hydr0x") with { Note = "Team BOF2" },
             CreditGroup.WithRoles("GBA portraits", ("GoodLuckTrying", "author"), ("Zarby89", "compression"), ("abyssonym", "palettes")),

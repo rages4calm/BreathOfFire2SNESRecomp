@@ -33,7 +33,8 @@ the [Archipelago](https://github.com/ArchipelagoMW/Archipelago) team.
 it however you like." It is not covered by this project's licence, and it is not in the source repository.
 
 **Other translations** are not in the download; the game reads the patch you add. Thank you to their authors: Vegetal Gibber and
-CHRoNo of Vegetal Translations (Spanish), Dindo, denim, Taihen, Saty and Venom Snake (Brazilian
+CHRoNo of Vegetal Translations (Spanish), Elfe Noire, Lag, Meradrin, Baudry, Bitos33, Crono, Fei, Hroþgar SCRB, Magus and Noble
+Bahamut of Final Translation (French, tested by Aurette, Jonath Lé Là and S.O.R.), Dindo, denim, Taihen, Saty and Venom Snake (Brazilian
 Portuguese), and d4s, Bredator, Reaper84, Flobo and Hydr0x of Team BOF2 (German).
 
 **[BreathOfFire2-Disassembly](https://github.com/rages4calm/BreathOfFire2-Disassembly)** (GPL 3.0) is not in the download. It was the

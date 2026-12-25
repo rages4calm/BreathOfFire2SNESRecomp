@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.1
+
+- **French.** The translation by Final Translation (beta 4) now works. Download it from [TRAF](https://traf.romhack.org/?p=patchs&pid=652), add the zip on
+  **Translations and mods** and choose **Français** on the Language page. The options work as in the original English, but for
+  RetroAchievements, reading aloud and the Definitive names.
+- **Definitive names** stay off in Spanish and French: a translation keeps its own names.
+
 ## 0.5.0
 
 - **Experience: 32x, 64x and Max.** Max gives everyone in the fight 160,000 for every battle, the most the results can show. A new character is

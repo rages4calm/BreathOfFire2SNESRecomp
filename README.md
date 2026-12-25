@@ -35,7 +35,7 @@ Guide, a randomizer, Archipelago, music packs, translations and more than a hund
 | **Ryusui's English translation** (v1.2b) | **Yes, already installed** | Translations and mods: **Turn on** |
 | **Definitive Edition** (v2.3), the whole hack | **Yes** | Translations and mods: **Get or add it**. One free download, left packed |
 | **The Definitive Edition's rules** with the original story | **Yes, built in** | 21 switches on the **Definitive** page |
-| **Spanish, Portuguese and German translations** | **Yes** | Your own download, added on Translations and mods |
+| **Spanish, French, Portuguese and German translations** | **Yes** | Your own download, added on Translations and mods |
 | **Music packs (MSU-1)** | **Yes** | Your own pack, on the **Music** page |
 | **Faces and battle screen of the GBA version** | **Yes** | From your own GBA ROM, on **GBA version** |
 | **Randomizer, Archipelago, RetroAchievements** | **Yes, built in** | Their own pages |
@@ -46,7 +46,7 @@ Guide, a randomizer, Archipelago, music packs, translations and more than a hund
 
 Pick **one** of the columns to play. Each has its own saves, and you can switch at any time.
 
-| | Original English | Spanish | Ryusui's English, Portuguese, German | Definitive Edition |
+| | Original English | Spanish, French | Ryusui's English, Portuguese, German | Definitive Edition |
 |---|---|---|---|---|
 | Widescreen, save states, rewind, shaders | ✅ | ✅ | ✅ ¹ | ✅ |
 | Text speed, random battles, experience, zenny | ✅ | ✅ | ✅ | ✅ |
@@ -56,9 +56,9 @@ Pick **one** of the columns to play. Each has its own saves, and you can switch 
 | Randomizer | ✅ | ✅ | ✅ | ❌ |
 | Archipelago, shop comparison, mouse in menus, GBA look, palette packs | ✅ | ✅ | ❌ | ❌ |
 | Run | ✅ | ✅ | their own: hold B | its own: hold B |
-| RetroAchievements, reading aloud | ✅ | ❌ | ❌ | ❌ |
+| RetroAchievements, reading aloud, Definitive names | ✅ | ❌ | ❌ | ❌ ² |
 
-¹ The German world map stays 4:3.
+¹ The German world map stays 4:3. ² It has names of its own.
 
 **Not together:** the randomizer and Archipelago (Archipelago wins), and achievements with either of them. **You don't have to remember
 this:** what does not fit your choice is **greyed out in the launcher and says why**, and your setting is kept for later.
@@ -165,7 +165,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 | **Definitive Edition and party** | [21 switches for its rules](#definitive-edition-and-party) · change party while you walk · shared experience · damage to 9999 · play on after the ending |
 | **New games** | [Randomizer](#randomizer-and-archipelago) · Archipelago multiworld |
 | **Sound** | [MSU-1 music packs](#sound-and-reading) · jukebox with all 47 songs · text read aloud · captions |
-| **Languages** | [Ryusui's new English](#how-to-play-in-ryusuis-english-translation), installed already · the whole [Definitive Edition](#how-to-play-the-definitive-edition), Spanish, Brazilian Portuguese and German, from your own download |
+| **Languages** | [Ryusui's new English](#how-to-play-in-ryusuis-english-translation), installed already · the whole [Definitive Edition](#how-to-play-the-definitive-edition), Spanish, French, Brazilian Portuguese and German, from your own download |
 | **Services** | [RetroAchievements](#services) · controllers of every kind · one-button updates · save backups |
 
 ### Picture
@@ -313,7 +313,7 @@ Press **M** or **R3** while you walk. It fills in as you play.
 
 ### Languages
 
-- **Ryusui's new English is installed already,** one press switches it on. The **whole Definitive Edition**, Spanish, Brazilian
+- **Ryusui's new English is installed already,** one press switches it on. The **whole Definitive Edition**, Spanish, French, Brazilian
   Portuguese and German work from your own download.
 - Each language keeps its own saves. [What works together](#what-works-together) is at the top; who made each is in [docs/LANGUAGES.md](docs/LANGUAGES.md).
 
@@ -621,7 +621,8 @@ packs below only Ryusui's translation is included, with its readme, as the readm
   **chillyfeez** (ASM), **Nitrodon** (data), **Colmines92** (hacking) and **Ryusui** (retranslation). Its rules, numbers, item and
   enemy names are what the Definitive switches bring to the original game. The code here was written new.
 - Translations: **Ryusui** and **d4s** (English, included), and from your own patch file **Vegetal Gibber** and **CHRoNo** of Vegetal
-  Translations (Spanish), **Dindo**, **denim**, **Taihen**, **Saty** and **Venom Snake** (Brazilian Portuguese), and
+  Translations (Spanish), **Elfe Noire**, **Lag**, **Meradrin**, **Baudry**, **Bitos33**, **Crono**, **Fei**, **Hroþgar SCRB**, **Magus**
+  and **Noble Bahamut** of Final Translation (French), **Dindo**, **denim**, **Taihen**, **Saty** and **Venom Snake** (Brazilian Portuguese), and
   **d4s**, **Bredator**, **Reaper84**, **Flobo** and **Hydr0x** of Team BOF2 (German). Links: [docs/LANGUAGES.md](docs/LANGUAGES.md).
 - GBA Portraits by **GoodLuckTrying**, with **Zarby89** (compression) and **abyssonym** (palettes): the patch can be used directly, and it
   showed which pictures belong where ([docs/GBA.md](docs/GBA.md)).

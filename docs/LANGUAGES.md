@@ -64,6 +64,7 @@ game plays in English and says so.
 | Code | Language | Translation | Where its authors or the community publish it |
 |---|---|---|---|
 | `es` | Spanish | Vegetal Translations (Vegetal Gibber and CHRoNo), v1.2 | [romhacking.net 3241](https://www.romhacking.net/translations/3241/) |
+| `fr` | French | Final Translation, beta 4 (`bof2_ft.zip`). About 95% done, by its authors' count | [TRAF](https://traf.romhack.org/?p=patchs&pid=652) |
 | `en-ryusui` | English, a new translation: **English (Ryusui)** | Ryusui (Watercrown Productions) and d4s, v1.2b | [watercrown.info](https://watercrown.info/category/breath-of-fire-2/), [romhacking.net 1384](https://www.romhacking.net/translations/1384/) |
 | `en-definitive` | English, a whole hack: **English (Definitive Edition)** | ThegreatBen with chillyfeez, Nitrodon, Colmines92 and Ryusui, v2.3, on Ryusui and d4s's translation | [romhacking.net 9157](https://www.romhacking.net/hacks/9157/) |
 | `pt-BR` | Portuguese (Brazil) | Dindo, denim, Taihen, Saty and Venom Snake, v1.01, based on Ryusui and d4s | [romhacking.net.br](https://www.romhacking.net.br/index.php?topic=2636.0) |
@@ -76,7 +77,8 @@ without and with a 512-byte copier header. Read the readme that comes with each 
 
 The Companion greys out what does not work and says why (`launcher/Conflicts.cs`, checked against `src/bof2_lang.c` by the launcher's tests).
 
-Spanish changes only text, tables and the font. Every option works as in English, but for reading aloud and captions: those
+Spanish and French keep the game's own program. Every option works as in English, but for the Definitive names (a translation keeps
+its own) and for reading aloud and captions: those
 know only the letters of the English font, so they are off in every other language.
 
 The other four have their own text engine, start-up and pictures. They check the ROM once at the first start (the
@@ -97,7 +99,7 @@ data waits until that check is over (`Bof2LangCheckingRom`): it stops for good a
 | Run | no: the translation's own dash is there. The row is dimmed and says so |
 | Smooth battles | yes |
 | Randomizer | yes. Not in the Definitive Edition, which has shops and treasure of its own |
-| Archipelago | no: off there, with a message. In a text-only translation (Spanish) it is allowed |
+| Archipelago | no: off there, with a message. In a text-only translation (Spanish, French) it is allowed |
 | Shop comparison, what you own, clearer descriptions, mouse in menus, palette packs, GBA portraits and battle screen | no: they need the original's menus and pictures |
 | Options newer than this table | off and dimmed until they are checked there |
 
@@ -109,6 +111,9 @@ the SHA-256 pinned in `kLangs`; anything else is ignored.
 - **Text only (Spanish).** 200,737 bytes differ and none of them is code, so nothing had to be left out and the compiled
   code stays in use. 25 of 7,555 compiled bodies go to the interpreter with any changed image, because they were generated
   with a check of the whole ROM.
+- **Text only, with a new letter lookup (French).** A 4 MB image: the script is moved to the new megabyte. The start and interrupt
+  addresses and the battle bank ($C2) are the original's. 436 compiled bodies hold a changed byte and go to the interpreter; the rest stays
+  compiled. No changed byte is within 16 bytes of a hook.
 - **Own code (the other four).** 4 MB images with other start and interrupt addresses. The whole game runs in
   snesrecomp's interpreter, never as compiled code: we do not compile a translation's code.
 
@@ -139,6 +144,10 @@ What was run on 22 December 2026:
 | `check_magic`: frames over the flash limit, off and on | same code as English | 267, 0 | not run | 309, 0 |
 | `tools/widescreen/check.py` | not run | 315 maps, 64 grounds | 9 maps, 5 grounds | 9 maps, 5 grounds |
 | `check_music.py`, `check_fastforward.py` | pass | pass | not run | pass |
+
+French, 25 December 2026: route from power-on to a save, pass; sixteen saves from chapter 1 to 9 loaded; `text_pages` 28, 0 differ;
+`check_text`, `check_text_town`, `check_run`, `check_rando`, `check_cheats`, `check_mouse`, `check_mouse_shop`, `check_switches`, `check_guide`,
+`check_menuinfo`, `check_party`, `check_uncap`, `check_timer`, pass; `check_balance`, every switch but the names, which are off there.
 
 The Definitive Edition, 23 December 2026: route from power-on to a save and loading it, pass; two late saves (levels 23 and 45)
 loaded, menus and a fight looked at; `text_pages` 20, 0 differ; `check_rewards`, `check_battles`, `check_fixes`, pass;

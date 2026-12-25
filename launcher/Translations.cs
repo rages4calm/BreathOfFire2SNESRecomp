@@ -18,6 +18,7 @@ public static class Translations
     public static readonly IReadOnlyList<Entry> All = new Entry[]
     {
         new("es", "Español", "Vegetal Translations, v1.2", true, false, "d03323f1f496d62a29c4e9a71b2779ebe92d736df2bdef067d6681424270665e"),
+        new("fr", "Français", "Final Translation, beta 4", true, false, "98c3695ca16125b2ffd499be59518ee4b35e76335d3a3394eafe4eb490d43757"),
         new("en-ryusui", "English (Ryusui)", "Ryusui and d4s, v1.2b", false, true, "30e2983cc3c53780009793ca69ef7ba03160e2240cfd012895c8794f747c36e5"),
         new("en-definitive", "English (Definitive Edition)", "ThegreatBen, v2.3, with Ryusui and d4s's script", false, true, "405c0dbd1b0f4e1be89995367cef763f79b2891affac8d1f4ba35a7f1a94e377"),
         new("pt-BR", "Português (Brasil)", "Dindo, denim, Taihen, Saty and Venom Snake, v1.01", false, true, "257624e3263acbebd9ac9980b26bebc77fd7aa2e6f7809bdac01aff3ab436167"),

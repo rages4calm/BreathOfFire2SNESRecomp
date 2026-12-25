@@ -11,7 +11,7 @@ public sealed partial class GameAdapter : ILanguageGame
 
     private static readonly OptionDefinition PatchZip = OptionDefinition.FilePath(PatchZipId, ModsPage, "Add a translation you downloaded (.zip or .7z)", "",
         PathPicker.File("ZIP and 7z archives", "zip", "7z"),
-        "Spanish, Portuguese or German, still packed. It is checked and added; then choose it on the Language page.");
+        "Spanish, French, Portuguese or German, still packed. It is checked and added; then choose it on the Language page.");
 
     public string LanguageOptionId => NativeConfig.LanguageId;
     public string? PatchDirectory(ProfileDescriptor profile) => Path.Combine(CurrentFolder(profile), Translations.Folder);

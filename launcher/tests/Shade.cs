@@ -48,8 +48,11 @@ internal static class Shade
             check(off.Contains("play.charms") == (code == "en-definitive"), code + ": the scarf and the collar, but in the hack");
             check(off.Contains("fixes.agility_up") == (code == "en-definitive"), code + ": a fix the hack has itself");
         }
-        var spanish = Off(("language", "es"));
-        check(new[] { "retroachievements.enabled", "read.aloud" }.All(spanish.Contains) && !spanish.Intersect(new[] { "rando.enabled", "ap.enabled", "extra.enemy_hp", "guide.enabled", "de.enemies", "gba.battle", "play.run" }).Any(), "a text-only translation keeps the rest");
+        foreach (var code in new[] { "es", "fr" })
+        {
+        var spanish = Off(("language", code));
+        check(new[] { "retroachievements.enabled", "read.aloud", "de.names" }.All(spanish.Contains) && !spanish.Intersect(new[] { "rando.enabled", "ap.enabled", "extra.enemy_hp", "guide.enabled", "de.enemies", "gba.battle", "play.run" }).Any(), code + ": a text-only translation keeps the rest");
+        }
         check(Why("de.enemies", ("language", "en-definitive")) == "Already built into the Definitive Edition." && Why("rando.enabled", ("ap.enabled", "on"))!.Contains("Archipelago") && Why("ap.enabled", ("rando.enabled", "on")) is null
             && Why("retroachievements.enabled", ("rando.enabled", "on")) is not null && Why("de.shops", ("rando.enabled", "on"), ("rando.shops", "on")) is not null && Why("de.shops", ("rando.enabled", "on")) is null, "randomizer, Archipelago and achievements");
         check(Why("video.stretch", ("video.integer", "on")) is not null && Why("video.borders", ("video.stretch", "on")) is not null && Why("music.volume", ("music.original", "on")) is not null && Why("rando.hidden", ("rando.preset", "custom")) is null, "picture and sound");
@@ -107,7 +110,7 @@ internal static class Shade
                     check(Row("de.enemies").Enabled == (code != "en-definitive"), code + ": the Definitive rules");
                     if (code != "en") continue;
                     Page("credits", "credits");
-                    check(adapter.Credits.Validated().Groups.Count == 10 && Says(form, "ThegreatBen") && Says(form, "Ryusui"), "the Credits page names the people");
+                    check(adapter.Credits.Validated().Groups.Count == 11 && Says(form, "ThegreatBen") && Says(form, "Ryusui"), "the Credits page names the people");
                 }
             }
             catch (Exception error) { failure = error; }

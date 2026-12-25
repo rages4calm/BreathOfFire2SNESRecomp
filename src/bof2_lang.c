@@ -6,7 +6,8 @@
  * recognised by what it makes, never by its name.
  *
  * Two kinds:
- *   text only   Spanish. Every changed byte is text, a table or the font, so the compiled code all stays in use and every
+ *   text only   Spanish and French. The bytes changed are text, tables and the font; in French also the letters' lookup and
+ *               a few menus, which no hook is near. The compiled code stays in use but for what was changed, and every
  *               option works as in English.
  *   own code    Translations with their own text engine, on a 4 MB image. They change the start and interrupt addresses,
  *               so the whole game runs in snesrecomp's interpreter. A hook is armed only where the bytes around it are
@@ -46,6 +47,7 @@ typedef struct Lang {
 
 static const Lang kLangs[] = {
     { "es", "Spanish", "ESPANOL", "d03323f1f496d62a29c4e9a71b2779ebe92d736df2bdef067d6681424270665e", 1, 0 },
+    { "fr", "French", "FRANCAIS", "98c3695ca16125b2ffd499be59518ee4b35e76335d3a3394eafe4eb490d43757", 1, 0 },
     { "en-ryusui", "English (Ryusui)", "ENGLISH (RYUSUI)",
       "30e2983cc3c53780009793ca69ef7ba03160e2240cfd012895c8794f747c36e5", 0, 1 },
     { "en-definitive", "English (Definitive Edition)", "ENGLISH (DEFINITIVE)",
@@ -120,6 +122,7 @@ int Bof2LangOptionWorks(const char *key)
     if (Bof2LangBuiltIn(key)) return 0;
     /* The letters read aloud are those of the English font; no other language's font is mapped yet. */
     if (s_lang && (!strcmp(key, "ReadAloud") || !strcmp(key, "Captions"))) return 0;
+    if (s_lang && !strcmp(key, "DeNames")) return 0;   /* a translation keeps its own names */
     if (Bof2StockCode()) return 1;
 #if BOF2_TEST_TOOLS
     if (getenv("BOF2_LANG_ALL")) return 1;   /* to try the ones that are not proven yet */

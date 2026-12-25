@@ -29,6 +29,7 @@ SETUPS = {   # environment of the test build
     "ryusui-plain": {"BOF2_LANG": "en-ryusui", "BOF2_OPTIONS": "", "BOF2_WS": "0"},   # the patch alone, to see whose a fault is
     "definitive": {"BOF2_LANG": "en-definitive", "BOF2_OPTIONS": OWN, "BOF2_WS": "16:9"},
     "spanish": {"BOF2_LANG": "es", "BOF2_OPTIONS": QOL, "BOF2_WS": "16:9"},
+    "french": {"BOF2_LANG": "fr", "BOF2_OPTIONS": QOL, "BOF2_WS": "16:9"},
     "portuguese": {"BOF2_LANG": "pt-BR", "BOF2_OPTIONS": OWN, "BOF2_WS": "16:9"},
     "german": {"BOF2_LANG": "de", "BOF2_OPTIONS": OWN, "BOF2_WS": "16:9"},
     "gba": {"BOF2_OPTIONS": "TextSpeed=2,Portraits=1,BattleUi=1", "BOF2_WS": "16:9"},
