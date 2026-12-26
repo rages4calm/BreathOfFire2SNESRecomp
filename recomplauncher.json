@@ -86,7 +86,8 @@
         "GamepadMap/EnableGamepad1": "true",
         "GamepadMap/EnableGamepad2": "true",
         "GamepadMap/Controls": "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb",
-        "GamepadMap/ControlsP2": "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb"
+        "GamepadMap/ControlsP2": "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb",
+        "Gameplay/KeysShown": "1"
       }
     }
   ],
@@ -108,7 +109,7 @@
       "id": "window",
       "label": "Window or fullscreen",
       "group": "Display",
-      "help": "How the game opens. Alt+Enter switches while you play. Press Esc in the game for all the other options.",
+      "help": "How the game opens. Alt+Enter switches while you play. Press Esc in the game for all the other options, and for Controls to change keys and buttons.",
       "choices": [
         {
           "label": "Window",
