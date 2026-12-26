@@ -28,11 +28,14 @@
 #include "host_main.h"
 #include "snes_osd.h"
 #include "snes_rewind.h"
+#include "snes/snes.h"
 #include "snes_settings_menu.h"
 
 #ifndef SNES_GAME_VERSION
 #define SNES_GAME_VERSION "dev"
 #endif
+
+extern Snes *g_snes;
 
 static char s_rom_path[1024];
 
@@ -43,6 +46,34 @@ int Bof2SystemPrepareRom(uint8_t **rom, size_t *size, const char *path)
     Bof2JukeboxOnRomLoaded(*rom, *size);   /* played as read; the jukebox keeps a copy */
     snprintf(s_rom_path, sizeof s_rom_path, "%s", path ? path : "");
     return 1;
+}
+
+/* ---- the opening of a new game ----------------------------------------------------------------------------------- */
+
+/* A new game opens on an eye that takes 31 seconds to come out of the black, and its text then stands still with no sign
+ * that it waits for a button. That is the original's own scene, but it is easily taken for a freeze. One message for
+ * each, once, and only right after the title: the dark part on its way, the text when nobody has pressed for a while. */
+static void opening_hints(void)
+{
+    enum { kTitle = 0x26C, kEye = 0x260, kText = 4, kDarkFrames = 240, kWaitFrames = 600 };
+    static int map = -1, from, on_map, idle, told;
+    const int now = g_ram[0x0C99] | g_ram[0x0C9A] << 8;
+    if (now != map) { from = map; map = now; on_map = idle = 0; }
+    if (map != kEye || from != kTitle || told == 3) return;
+    on_map++;
+    if (g_ram[0x0C80] != kText) {
+        if (on_map < kDarkFrames || told & 1) return;
+        told |= 1;
+        Bof2Toast("The story begins in the dark. The first words come after half a minute");
+        Bof2ToastHold(8000);
+        return;
+    }
+    told |= 1;
+    idle = g_snes->input1_currentState || g_snes->input2_currentState ? 0 : idle + 1;
+    if (idle < kWaitFrames) return;
+    told |= 2;
+    Bof2Toast("Press a button to read on");
+    Bof2ToastHold(10000);
 }
 
 /* ---- battery save ------------------------------------------------------------------------------------------------ */
@@ -63,6 +94,7 @@ static void sram_baseline(void)
 
 void Bof2SystemAfterFrame(void)
 {
+    if (!RtlSpeculativeFrame()) opening_hints();
     if (!s_sram || RtlSpeculativeFrame()) return;   /* run-ahead frames are taken back */
     if (memcmp(s_seen, g_sram, s_sram) != 0) {
         memcpy(s_seen, g_sram, s_sram);

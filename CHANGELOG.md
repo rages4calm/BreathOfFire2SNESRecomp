@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.4
+
+Windows only. Android and Linux stay on 0.5.2.
+
+- **The start of a new game no longer looks frozen.** The story opens with about half a minute of black, and then its first text stands still with no sign
+  that it waits for a button. The original does the same, but it looks like a freeze. Now a short message says so in the dark, and another one says
+  "Press a button to read on" when nothing has been pressed for ten seconds. Each comes once per start.
+
 ## 0.5.3
 
 Windows only. Android and Linux stay on 0.5.2.

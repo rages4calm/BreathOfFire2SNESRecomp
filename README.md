@@ -477,6 +477,10 @@ Companion check it and refuse any other file. Please don't ask where to find one
 Parts that could not be translated safely still run in a built-in interpreter, and the console's picture and sound chips
 are recreated in software. How much is native: [docs/NATIVE_CODE.md](docs/NATIVE_CODE.md).
 
+**It freezes at the start of a new game!** It most likely waits. The story begins with about half a minute of black, in the original too. Then an eye
+opens and text appears; press **A** to read on, there is no arrow that asks for it. If it still stands after that, please
+use **Report a problem**.
+
 **The Companion does not start.** Install the .NET 8 Desktop Runtime ([link](https://dotnet.microsoft.com/download/dotnet/8.0), x64).
 
 **Windows warns about an unknown publisher.** The programs are not signed. Compare the zip with the `.sha256` file on the

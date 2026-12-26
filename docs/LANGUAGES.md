@@ -40,6 +40,7 @@ file, and set **Language** on the Language page. The other translations are adde
 | Your save is gone | It is safe. Each language has its own saves; a game started in the old English stays there. The game says so when it starts |
 | A setting is greyed out in the Companion | It does not work in the language you chose. The row says why, and your setting is kept |
 | It stands on a black screen with text | That is the first-start check. Wait for *Press Start Button*, then press Start |
+| It stands on black after you gave Ryu his name | The story begins with half a minute of black. When the text stops, press A to read on |
 
 While you play in either, these are off: RetroAchievements, the randomizer, Archipelago, enemy HP, shop comparison, reading aloud and
 the GBA look. Widescreen, save states, rewind, text speed, battle and experience settings, fixes and music packs work.
