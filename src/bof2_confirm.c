@@ -112,6 +112,9 @@ static void Rebuild(void)
     remove(tmp);
 }
 
+/* The bindings in config.ini changed (src/bof2_controls.c). */
+void Bof2ConfirmReload(void) { Rebuild(); }
+
 void Bof2ConfirmApply(void)
 {
     static int s_swapped;

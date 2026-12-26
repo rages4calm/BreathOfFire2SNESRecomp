@@ -1,6 +1,20 @@
 # Controls
 
-Every key and button can be changed in the Breath of Fire II Companion. You never need to edit a file.
+Every key and button can be changed, in two places. You never need to edit a file.
+
+- **In the game:** press Esc (Select+L on a controller) and open **Controls**. This also works when you start the game from RecompLauncher.
+- **In the Breath of Fire II Companion:** the Keyboard and Controllers pages, while the game is closed.
+
+## Changing a key or button in the game
+
+1. Go to its row, and to the **Key** or the **Gamepad** column.
+2. Press A or Enter (or click it), then press the new key or button. It counts at once and is saved.
+
+- Esc, or eight seconds without a press, keeps the old one. X or Delete takes a shortcut's key or button away.
+- Two of the game's own buttons that want the same key swap. A shortcut cannot take a key the game needs.
+- Fast-forward, rewind, the settings and the save states can also be two gamepad buttons held together, or a key with Shift, Ctrl or Alt.
+- **Everything back to default** resets all keys and buttons.
+- The Field Guide's key is on the Field Guide's own page of the settings.
 
 ## Keyboard
 
@@ -48,11 +62,11 @@ set **Confirm button** to "A (Xbox layout)" in the Companion or on the Gameplay 
 | R3 alone | Field Guide, when it is on |
 
 L3 (the left stick, pressed) changes the party while you walk, when "Change party" is on. The game never sees this button. You can choose
-another one in the Companion, or have Start do it too.
+another one in the Companion or under Controls in the game, or have Start do it too.
 
 ### More buttons of your own
 
-The Companion's **Controllers** page has more shortcuts. They have no button until you pick one, and come on top of the pairs above. Each can
+The Companion's **Controllers** page and the game's **Controls** page have more shortcuts. They have no button until you pick one, and come on top of the pairs above. Each can
 be one button or two held together: hold the first (Select, a shoulder button or a trigger), then press the second.
 
 | Shortcut | What it does |

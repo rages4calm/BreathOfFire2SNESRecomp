@@ -250,7 +250,7 @@ void Bof2SystemOnMachineReady(void)
         .help = "QUITTING SAVES THE MOMENT IN SLOT 1, AND THE NEXT START GOES ON FROM IT. WHAT YOU KEEP IN SLOT 1 IS REPLACED." });
     row((SnesSettingItem){ .kind = kSnesSetting_Choice, .label = "FAST-FORWARD SPEED", .get = speed_get, .set = speed_set,
         .choices = kSpeedNames, .count = kSpeedCount,
-        .help = "HOW FAST THE GAME RUNS WHILE YOU HOLD TAB." });
+        .help = "How fast the game runs while you hold the fast-forward key: Tab, or the one you chose under Controls." });
 
     row((SnesSettingItem){ .kind = kSnesSetting_Toggle, .label = "WHOLE-NUMBER SCALING", .get = whole_get, .set = whole_set,
         .page = Bof2OptionsPage(PAGE_PICTURE),

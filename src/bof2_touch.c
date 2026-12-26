@@ -24,6 +24,7 @@
 #include "bof2_fieldguide.h"
 #include "bof2_lang.h"
 #include "bof2_options.h"
+#include "bof2_controls.h"
 #include "bof2_system.h"
 #include "common_rtl.h"
 #include "config.h"
@@ -178,7 +179,7 @@ JAVA(jint, nativeState)(JNIEnv *env, jclass cls)
     (void)env; (void)cls;
     uint32_t s = atomic_load(&s_state);
     if (!(s & kReady)) return (jint)s;
-    const int panel = snes_savestate_menu_is_open() ? kStates : snes_settings_menu_is_open() || snes_rewind_is_open() || Bof2SignInIsOpen() ? kPanel : FgUiIsOpen() ? kGuide : 0;
+    const int panel = snes_savestate_menu_is_open() ? kStates : snes_settings_menu_is_open() || snes_rewind_is_open() || Bof2SignInIsOpen() || Bof2ControlsIsOpen() ? kPanel : FgUiIsOpen() ? kGuide : 0;
     return (jint)(panel ? (s & ~(uint32_t)kStateMask) | (uint32_t)panel : s);
 }
 

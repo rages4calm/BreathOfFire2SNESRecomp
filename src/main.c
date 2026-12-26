@@ -33,6 +33,7 @@
 #include "bof2_ap.h"
 #include "bof2_lang.h"
 #include "bof2_options.h"
+#include "bof2_controls.h"
 #include "bof2_battlespeed.h"
 #include "bof2_rando.h"
 #include "bof2_report.h"
@@ -94,6 +95,7 @@ static void Bof2OnMachineReady(void)
     Bof2GbaStart();
     Bof2ApOnMachineReady();       /* first of the two: with it on, the randomizer stands back */
     Bof2RandoOnMachineReady();    /* after the options' own data edits: the tables it shuffles are its own */
+    Bof2ControlsHint();           /* before the notice below: the newest message is the lowest */
     Bof2SystemSaveNotice();       /* the save folder is settled now */
     Bof2OldStatesConvert();       /* before the host resumes or loads one */
     Bof2RomEditStart();           /* the data edits of all of the above */

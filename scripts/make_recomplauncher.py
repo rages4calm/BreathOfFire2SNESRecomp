@@ -56,7 +56,7 @@ def main(default_ini, out):
         "exit_codes": {"0": "ok"},
         "settings": [
             choice("window", "Window or fullscreen", "Display", "Graphics/Fullscreen",
-                   "How the game opens. Alt+Enter switches while you play. Press Esc in the game for all the other options.",
+                   "How the game opens. Alt+Enter switches while you play. Press Esc in the game for all the other options, and for Controls to change keys and buttons.",
                    [("Window", "0"), ("Fullscreen", "1"), ("Fullscreen, changing the display mode", "2")], "0"),
             choice("pacing", "Frame pacing", "Display", "Graphics/FramePacing",
                    "Automatic suits every screen. Pick variable refresh for a G-Sync or FreeSync monitor.",

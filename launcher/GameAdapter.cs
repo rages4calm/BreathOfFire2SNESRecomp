@@ -167,6 +167,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
             if (stored.Values.TryGetValue(id, out var own)) values[id] = own.Clone();
         foreach (var option in Definition.Options) values.TryAdd(option.Id, option.DefaultValue.Clone());
         Now = values;
+        FollowTheGame(profile, folder);
         return new(values, stored.Revision + "|" + folder + "|" + nativeRevision);
     }
 

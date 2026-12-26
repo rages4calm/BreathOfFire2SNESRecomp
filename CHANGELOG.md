@@ -1,5 +1,16 @@
 # Changes
 
+## 0.5.5
+
+Windows only. Android and Linux stay on 0.5.2.
+
+- **Change every key and controller button inside the game.** Press Esc (Select+L on a controller) and open **Controls**. It lists the Super Nintendo
+  buttons, fast-forward, rewind, the settings, the save-state list, save and load state 1, Change party and the Field Guide, each with its key and its
+  gamepad button. Pick one and press the new one: it counts at once and is saved. Two buttons that want the same place swap, and "Everything back to
+  default" undoes it all. Until now this was only in the Companion, which RecompLauncher does not open.
+- **The first three starts say where the settings are** and which key fast-forwards.
+- The Companion's Controllers page picks up buttons changed in the game.
+
 ## 0.5.4
 
 Windows only. Android and Linux stay on 0.5.2.

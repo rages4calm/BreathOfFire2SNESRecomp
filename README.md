@@ -388,7 +388,7 @@ The full list, with an easy set-up in one minute: **[docs/CHEATS.md](docs/CHEATS
 
 **On a controller:** **Select+L** opens the settings, **Select+R** the save states, **Select+R3** rewinds. **R3**
 opens the Field Guide and **L3** changes the party, when those are on. Everything
-can be changed in the Companion. More in [docs/CONTROLS.md](docs/CONTROLS.md).
+can be changed: press **Esc** and open **Controls**, or use the Companion. More in [docs/CONTROLS.md](docs/CONTROLS.md).
 
 ## The Companion launcher
 
@@ -520,6 +520,11 @@ mods**, **What goes together** lists all of it, and its button checks your own s
 
 **Which button is confirm?** The right face button, as on a Super Nintendo pad. **Confirm button** in the settings swaps it for
 the Xbox layout.
+
+**How do I change the keys or buttons?** Press **Esc** in the game (**Select+L** on a controller) and open **Controls**. Pick a row, then press the
+new key or button.
+
+**How do I fast-forward?** Hold **Tab**. A controller has no button for it until you pick one: Esc, **Controls**, **Fast-forward**.
 
 **No controller is listed in the Companion.** `SDL3.dll` must be beside the game; unzip the whole download again. On a
 handheld, switch the controls to gamepad mode.

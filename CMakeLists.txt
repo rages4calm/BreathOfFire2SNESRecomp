@@ -73,6 +73,7 @@ target_sources(BreathOfFire2SNESRecomp PRIVATE
     src/bof2_system.c
     src/bof2_fixes.c
     src/bof2_signin.c
+    src/bof2_controls.c
     src/bof2_options.c
     src/bof2_lang.c
     src/bof2_romedit.c

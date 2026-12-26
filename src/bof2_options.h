@@ -46,6 +46,7 @@ void Bof2CursorApply(void);
 void Bof2FlashReset(void);
 void Bof2FixesApply(void);
 void Bof2ConfirmApply(void);
+void Bof2ConfirmReload(void);
 void Bof2ShareApply(void);
 void Bof2PartyApply(void);
 void Bof2UncapApply(void);

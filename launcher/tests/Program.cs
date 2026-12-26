@@ -277,6 +277,29 @@ try
     Bind("bof2.pad.turbo", C);
     Check(PadRefusal().Contains("Back buttons work here for Change party"), "a computer refuses a back button it cannot read, in words");
     Bind("bof2.pad.turbo", null);
+    {
+        // The game's own Controls page changed them: the Controllers page's copy follows, and only then.
+        var ownPath = adapter.ControllerConfigurationPath(profile);
+        var store = new ControllerConfigurationStore(ownPath);
+        Directory.CreateDirectory(Path.GetDirectoryName(ownPath)!);
+        store.Write(pad, store.Read().Revision);
+        string Mine(string id) => string.Join(",", store.Read().Configuration!.DefaultProfile.BindingsFor(id));
+        string ini = File.ReadAllText(padFile), a = Mine("snes.a"), b = Mine("snes.b"), own = File.ReadAllText(ownPath);
+        File.SetLastWriteTimeUtc(padFile, DateTime.UtcNow.AddMinutes(1));
+        adapter.ReadSettings(profile);
+        Check(File.ReadAllText(ownPath) == own, "the same buttons: the Controllers page's copy is left alone");
+        var changed = Regex.Replace(ini, @"(?m)^Controls\s*=.*?(\r?)$", "Controls = DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb\nTurbo = L2+Y$1");
+        File.WriteAllText(padFile, Regex.Replace(changed, @"(?m)^Action2Pad\s*=.*?(\r?)$", "Action2Pad = 0$1"));
+        File.SetLastWriteTimeUtc(padFile, DateTime.UtcNow.AddMinutes(-9)); File.SetLastWriteTimeUtc(ownPath, DateTime.UtcNow.AddMinutes(-5));
+        adapter.ReadSettings(profile);
+        Check(Mine("snes.a") == a, "an older config.ini changes nothing");
+        File.SetLastWriteTimeUtc(padFile, DateTime.UtcNow);
+        adapter.ReadSettings(profile);
+        Check(Mine("snes.a") == b && Mine("snes.b") == a && Mine("bof2.pad.turbo") == new PadBinding(PhysicalControl.North, PhysicalControl.LeftTrigger).ToString() && Mine("bof2.party") == "", "buttons changed in the game show in the Companion");
+        File.Delete(ownPath);
+        File.WriteAllText(padFile, ini);
+        pad = adapter.ImportExisting(profile)!;
+    }
     var controlsBefore = PadLine("Controls");
     adapter.ReadsBackButtons = true;
     Bind("bof2.pad.turbo", C); Bind("bof2.pad.load", Z);

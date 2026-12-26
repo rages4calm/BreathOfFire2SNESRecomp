@@ -4,6 +4,7 @@
  * defaults are the original game, with none of the hooks armed, except FixCrashes, which is on. Test builds also read BOF2_OPTIONS,
  * e.g. "TextSpeed=2,Run=1", which wins over config.ini and is never saved. */
 #include "bof2_options.h"
+#include "bof2_controls.h"
 #include "bof2_fieldguide.h"
 #include "bof2_mouse.h"
 #include "bof2_motion.h"
@@ -197,7 +198,7 @@ static const Option kOptions[OPT_COUNT] = {
     [OPT_GUIDE] = { "FieldGuide", "KEEP THE FIELD GUIDE", kOnOff, 2, 0, PAGE_GUIDE, Bof2GuideApply,
         "Records where you have been and what you have fought, from now on, and keeps it with each save." },
     [OPT_GUIDE_KEY] = { "GuideKey", "KEY", kBof2GuideKeys, 6, 0, PAGE_GUIDE, NULL,
-        "Opens the Field Guide while you walk. On a controller: press the right stick, or the button you choose in the Companion." },
+        "Opens the Field Guide while you walk. On a controller: press the right stick, or the button you choose under Controls." },
     [OPT_GUIDE_BESTIARY] = { "GuideMonsters", "MONSTER DETAILS", kDetails, 2, 0, PAGE_GUIDE, NULL,
         "When the guide tells a monster's strength, weak spots and drops." },
     [OPT_GUIDE_SPOIL] = { "GuideSpoilers", "SPOILERS", kOnOff, 2, 0, PAGE_GUIDE, NULL,
@@ -364,6 +365,8 @@ void Bof2OptionsOnMachineReady(void)
     int wanted = 1;
     snes_settings_menu_add(&(SnesSettingItem){ .kind = kSnesSetting_Header, .label = "GAME" });
     Bof2LangMenuRows();
+    wanted++;
+    Bof2ControlsMenuRow();
     wanted++;
     for (int p = 0; p < PAGES; p++) {
 #ifdef __ANDROID__

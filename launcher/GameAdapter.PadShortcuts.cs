@@ -61,6 +61,26 @@ public sealed partial class GameAdapter
             }
     }
 
+    /// <summary>The Controllers page keeps its own copy of the buttons (controllers.json). When they were changed in the game's own Controls page
+    /// since, that copy takes them over, or the page would show the old ones and put them back on the next Save.</summary>
+    private void FollowTheGame(ProfileDescriptor profile, string folder)
+    {
+        try
+        {
+            string ini = Path.Combine(folder, NativeConfig.ConfigFile), own = ControllerConfigurationPath(profile);
+            if (!Usable(folder) || !File.Exists(own) || File.GetLastWriteTimeUtc(ini) <= File.GetLastWriteTimeUtc(own)) return;
+            var store = new ControllerConfigurationStore(own);
+            var (mine, revision) = store.Read();
+            if (mine is null || ImportExisting(profile) is not { } game) return;
+            var changed = Actions.Where(action => !mine.DefaultProfile.BindingsFor(action.Id).SequenceEqual(game.DefaultProfile.BindingsFor(action.Id))).ToArray();
+            if (changed.Length == 0) return;
+            foreach (var action in changed) mine.DefaultProfile.Bindings[action.Id] = game.DefaultProfile.BindingsFor(action.Id).Select(binding => binding.ToString()).ToList();
+            store.Write(mine, revision);
+        }
+        // The copy stays as it is: a damaged one is the Controllers page's to explain.
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException or SettingsConflictException) { }
+    }
+
     /// <summary>A [GamepadMap] line's first entry, and the rest with its comma.</summary>
     private static (string First, string Others) FirstOf(IniDocument document, string command)
     {
