@@ -82,8 +82,9 @@ def main():
             time.sleep(0.05)
         time.sleep(0.05); print((d / "answer.txt").read_text(encoding="utf-8"), end=""); return
     a.story = [f for s in a.story for f in (sorted(glob.glob(s)) or [s])]           # PowerShell leaves *.lua as it is
-    env_setup = SETUPS[a.setup]
+    env_setup = dict(SETUPS[a.setup])
     code = env_setup.get("BOF2_LANG", "")
+    if a.fast and code not in OWN_CODE: env_setup["BOF2_OPTIONS"] = ",".join(o for o in (env_setup["BOF2_OPTIONS"], "RandomBattles=0") if o)
     start = Path(a.start)
     name = a.name or f"{a.setup}-{start.stem if a.start != 'new' else 'new'}"
     data = (a.work / name).resolve()
@@ -110,7 +111,7 @@ def main():
     env = {k: v for k, v in os.environ.items() if not k.startswith("BOF2_")}
     env_setup = dict(env_setup, **({"BOF2_WS": a.width} if a.width else {}))
     env.update(env_setup, SDL_AUDIODRIVER="dummy", SDL_VIDEODRIVER="dummy", SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x0001/0x0001",
-               SNESRECOMP_LUA_PORT=str(a.port), SNESRECOMP_LUA_PAUSED="1", BOF2_TTS_LOG=str(data / "text.txt"))   # every page of dialogue, to read what happened
+               SNESRECOMP_LUA_PORT=str(a.port), SNESRECOMP_LUA_PAUSED="1", BOF2_TTS_LOG=str(data / "text.txt"), BOF2_DIAG_DIR=str(data / "marks"))   # every page of dialogue, to read what happened
     env["BOF2_OPTIONS"] += ",ReadAloud=1"
     if env_setup["BOF2_WS"] != "0": env["SNESRECOMP_WS_CENTER"] = "1"
     cmd = [str(Path(a.exe).resolve()), "--no-launcher", "--rom", a.rom, "--data-dir", str(data), "--unpaced"]
@@ -250,7 +251,8 @@ def main():
               if int(m[1]) < 250 and int(m[2]) > 5           # a battle view that slides shows its new edge one frame early
               # At 32:9 someone past the far left edge has the sprite number of someone on the right; only the check mixes them up.
               and not (m[0] == "OBJ" and env_setup["BOF2_WS"] == "32:9")]
-    if centre: print(f"BUG centre: the middle of the wide picture differs on {len(centre)} frames: {sorted(set(centre))}")
+    # "mix" names no layer: seen while a picture fades in, where the game run in 4:3 has the same middle (replay.py --middle).
+    if centre: print(f"{'NOTE' if set(centre) == {'mix'} else 'BUG'} centre: the middle of the wide picture differs on {len(centre)} frames: {sorted(set(centre))}")
     for line in sorted(set(re.findall(r".*(?:refus|mismatch|assert|unhandled|corrupt|FATAL|Error).*", text)))[:8]: print("LOG " + line[:300])
     print(f"{'DONE' if ok else 'NOT DONE'} {name}: {frame} frames, {frame / 3600:.0f} game minutes in {time.monotonic() - t0:.0f} s; {data.name}")
     sys.exit(0 if ok else 1)

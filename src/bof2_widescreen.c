@@ -758,19 +758,23 @@ static int BlackFloor(void)
     return !Filled(NULL, (px & kMapMask) >> 4, (py & kMapMask) >> 4);
 }
 
+static int InPit(int mx, int my)
+{
+    for (int way = 0; way < 4; way++) {
+        const int dx = way == 0 ? -1 : way == 1, dy = way == 2 ? -1 : way == 3;
+        int cx = mx, cy = my;
+        while (cx >= 0 && cy >= 0 && cx < 256 && cy < 256 && !WsRegionHas(s_rooms.region, cx, cy)) { cx += dx; cy += dy; }
+        if (cx < 0 || cy < 0 || cx > 255 || cy > 255) return 0;
+    }
+    return 1;
+}
+
 static int Offstage(int x, int y)
 {
     if (!s_rooms.have || !s_rooms.region || s_black_floor || y > 224) return 0;
     const int mx = ((s_cam[0][0] + x) & kMapMask) >> 4, my = ((s_cam[0][1] + y) & kMapMask) >> 4;
     for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (WsRegionHas(s_rooms.region, mx + dx, my + dy)) return 0;
-    if (Filled(NULL, mx, my)) return 0;
-    for (int way = 0; way < 4; way++) {
-        const int dx = way == 0 ? -1 : way == 1, dy = way == 2 ? -1 : way == 3;
-        int cx = mx, cy = my;
-        while (cx >= 0 && cy >= 0 && cx < 256 && cy < 256 && !WsRegionHas(s_rooms.region, cx, cy)) { cx += dx; cy += dy; }
-        if (cx < 0 || cy < 0 || cx > 255 || cy > 255) return 1;
-    }
-    return 0;
+    return !Filled(NULL, mx, my) && !InPit(mx, my);
 }
 
 static void SpriteSides(int right, int field)
@@ -1454,4 +1458,39 @@ void Bof2WideReport(char *out, size_t cap)
     static const char *const kShow[] = {"native", "field", "battle"}, *const kBg2[] = {"off", "map", "repeats", "room", "clamped"};
     snprintf(out, cap, "%s %d %d camera=%d,%d bg2=%s misses=%d rooms=%d score=%.1f/%.1f sprites=%d offstage=%d %s", kShow[s_pic.show], s_pic.left, s_pic.right, s_cam[0][0], s_cam[0][1],
              kBg2[s_pic.second], s_pic.misses, s_rooms.have, s_pic.score[0], s_pic.score[1], s_builds[s_build].n, s_offstage, s_pic.why);
+}
+
+void Bof2WideOutside(char *out, size_t cap)
+{
+    enum { kMost = 24, kGap = 2 };
+    struct { int x0, y0, x1, y1, shown, hidden, black; } g[kMost];
+    int groups = 0;
+    size_t n = 0;
+    if (cap) out[0] = 0;
+    const Build *b = s_pic.show == kShow_Field ? BuildShown() : NULL;
+    if (!b) return;
+    for (unsigned s = 0; s < b->n && s < 128; s++) {
+        const int size = g_ppu->highOam[s >> 2] >> ((s & 3) * 2 + 1) & 1 ? 16 : 8, t = b->x[s], y = g_ppu->oam[2 * s] >> 8;
+        if ((t + size > 0 && t < 256) || t + size <= -s_pic.left || t >= 256 + s_pic.right || y >= 224) continue;
+        const int cx = t + size / 2, cy = y + size / 2, hidden = Offstage(cx, cy) || HiddenRoom(cx, cy);
+        const int mx = ((s_cam[0][0] + cx) & kMapMask) >> 4, my = ((s_cam[0][1] + cy) & kMapMask) >> 4;
+        const int black = !hidden && s_rooms.have && s_rooms.region && !s_black_floor && !Filled(NULL, mx, my) && !InPit(mx, my);
+        int k = groups;   /* the pieces of one person come one after the other */
+        while (k > 0 && (t > g[k - 1].x1 + kGap || t + size < g[k - 1].x0 - kGap || y > g[k - 1].y1 + kGap || y + size < g[k - 1].y0 - kGap)) k--;
+        if (k) {
+            k--;
+            if (t < g[k].x0) g[k].x0 = t;
+            if (y < g[k].y0) g[k].y0 = y;
+            if (t + size > g[k].x1) g[k].x1 = t + size;
+            if (y + size > g[k].y1) g[k].y1 = y + size;
+        } else {
+            if (groups == kMost) break;
+            k = groups++;
+            g[k].x0 = t; g[k].y0 = y; g[k].x1 = t + size; g[k].y1 = y + size;
+            g[k].shown = g[k].hidden = g[k].black = 0;
+        }
+        g[k].shown += !hidden; g[k].hidden += hidden; g[k].black += black;
+    }
+    for (int k = 0; k < groups && n + 48 < cap; k++)
+        n += (size_t)snprintf(out + n, cap - n, "%d,%d,%d,%d %d %d %d;", g[k].x0, g[k].y0, g[k].x1, g[k].y1, g[k].shown, g[k].hidden, g[k].black);
 }

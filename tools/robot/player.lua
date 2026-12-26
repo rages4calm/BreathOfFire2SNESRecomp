@@ -1408,7 +1408,7 @@ GOALS = {}
 function goals(list) for _, g in ipairs(list) do GOALS[#GOALS + 1] = g end end
 function strengthen(n) for _, p in ipairs(members()) do if p.id ~= 8 then emu.frameadvance() set_level(p.id, math.min(99, p.level + n)) end end heal() end
 function fast()
-  encounters(false)
+  if OWN_CODE then encounters(false) end                 -- the others have the setting for it (robot.py)
   for _, p in ipairs(members()) do if p.level < 45 and p.id ~= 8 then emu.frameadvance() set_level(p.id, 45) end end
   heal()
 end

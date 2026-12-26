@@ -17,6 +17,9 @@ void Bof2WideOnMachineReady(void);
 void Bof2WideDrawPpuFrame(void);
 /* One line about the last picture, for the checks: "field 80 80 0 0" and so on (see the .c). */
 void Bof2WideReport(char *out, size_t cap);
+/* What stands past the console's own picture now, a group of touching sprites each: "x0,y0,x1,y1 shown hidden black;" where
+ * shown and hidden are sprites and black those of the shown ones over the empty floor. For the robot (tools/robot/watch.lua). */
+void Bof2WideOutside(char *out, size_t cap);
 
 /* mod_hook callbacks, declared in recomp/bankc0.cfg. */
 uint32 Bof2WideCull(CpuState *cpu, uint32 pc24);

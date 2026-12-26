@@ -1,8 +1,8 @@
 # The robot player
 
 Plays Breath of Fire II by itself, hidden, silent and about 12 times as fast as a person, to find bugs in this port. It uses
-the pad only and knows where it is from the game's memory; it does not look at pictures. A picture and a save state are made
-only when something looks wrong.
+the pad only and knows where it is from the game's memory; it does not look at pictures. When something looks wrong it makes a
+mark: the same files a person gets with the playtest key B, to be played again on any other build (below).
 
 It needs a build with the Lua bridge and the test tools (`BOF2_LUA_BRIDGE`, tools/playtest/README.md). Nothing of it is in a release.
 
@@ -23,7 +23,10 @@ worked, but not always from the file, and some goals need another start (see the
 |---|---|
 | `robot.py` | starts the game in one of the setups, runs the story goal by goal, repeats a failed one, collects the report |
 | `player.lua` | the player: walking, doors, travel between maps, talking, choices, shops, inns, party, battles, searching a dungeon |
-| `watch.lua` | looks for trouble in every frame: black or frozen picture, blank widescreen sides, impossible numbers; lists the people the port hides beside a room |
+| `watch.lua` | looks for trouble in every frame: black or frozen picture, blank widescreen sides, impossible numbers, people standing in the black beside a room or cut in half there; lists the ones the port hides |
+| `replay.py` | plays a mark, a player's F9 report or a save state again on two builds and says where they part |
+| `marks.py` | keeps fixed marks as checks and plays those again whose files changed |
+| `names.txt` | work RAM by name, for the answers of `replay.py` |
 | `survey.lua` | loads every map once and writes the road atlas (which doors can be reached from where); run once per work folder |
 | `story/*.lua` | the story as goals: a name, how to tell that it is done, and what to do |
 
@@ -37,5 +40,27 @@ by itself. `--fast` learns the way without random battles and with a strong part
 
 **Orders.** `--live --name N` keeps the game open; `robot.py --work DIR --ask N "lua"` gives it one order and prints what happened and
 every line of dialogue. `draw(14)` draws the neighbourhood as text.
+
+**From a mark to a proof.** A mark holds the game about two minutes earlier and every button since (`DIR/NAME/marks` for the
+robot's, `diagnostics` for a person's), so the bug can be played again instead of described:
+
+    python tools/robot/replay.py DIR/NAME/marks/mark-N.sav --old OLD.exe --new NEW.exe --rom ROM --to FOLDER
+
+It plays the same buttons on both builds, hidden, and says what differs: `only the picture differs`, `the game parts at frame N`
+(with the values, by name) or `nothing differs`, and leaves the two pictures one above the other. It also works with a player's F9
+report (`.zip`) and with released builds, which need nothing added. The recording has a memory check for every second, so it also
+says whether the bug was really played as recorded, or from which second on it was not.
+
+    python tools/robot/replay.py MARK --new GAME.exe --rom ROM --to FOLDER --middle 21:9
+
+runs one build in 4:3 and wide at the same time: the middle of the wide picture must be the console's own, dot for dot.
+
+Once fixed, the mark stays as a check:
+
+    python tools/robot/marks.py --store FOLDER --rom ROM add NAME MARK --exe FIXED.exe --covers src/bof2_widescreen.c
+    python tools/robot/marks.py --store FOLDER --rom ROM run --exe NEW.exe --since v0.5.7
+
+`--since` plays only the marks whose files changed. The idea of proving a fix with the report itself comes from Lejiww's
+[Triforge](https://github.com/Lejiww/Triforge); no code of it is used.
 
 **Before the first run:** `--start SAVE --survey 0/4`, `1/4`, `2/4`, `3/4`. About half a minute each.

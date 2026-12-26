@@ -21,6 +21,7 @@
  *              build with the interpreter. BOF2_HASH_DUMP=<frame>:<file> writes work RAM itself at one frame.
  */
 #include "bof2_testtools.h"
+#include "bof2_playtest.h"
 #include "bof2_options.h"
 #include "bof2_gba.h"
 #include "bof2_panel.h"
@@ -224,6 +225,9 @@ static int GameCommand(const char *name, const char *args, char *result, size_t 
         snprintf(result, cap, "%u %s", pages, said);
         return 1;
     }
+    if (!strcmp(name, "outside")) { Bof2WideOutside(result, cap); return 1; }   /* sprites only a wide picture can show */
+    if (!strcmp(name, "cut")) { Bof2PlaytestCut(); snprintf(result, cap, "1"); return 1; }
+    if (!strcmp(name, "mark")) { snprintf(result, cap, "%d", Bof2PlaytestMark(args)); return 1; }
     if (!strcmp(name, "look")) { Look(result, cap); return 1; }   /* tools/robot */
     if (!strcmp(name, "menu")) return MenuPicture(args, result, cap);
     snprintf(result, cap, "unknown command %s", name);
@@ -280,26 +284,6 @@ static void WriteHud(const char *path)
 
 /* ---- memory fingerprints ---- */
 
-/* The four tasks and the main loop each have a stack below these addresses. What lies at or below a stack's
-   pointer is dead: the interrupt pushes its return address there, so it says where the CPU was, not what the game
-   knows. Those bytes are blanked in the copy that is hashed; everything the game can still read is compared. */
-static void BlankDeadStack(uint8_t *ram)
-{
-    static const uint16_t top[5] = { 0x1EFF, 0x1F3F, 0x1F7F, 0x1FBF, 0x1FFF };
-    uint16_t cpu_s = g_cpu.S;
-    for (int i = 0; i < 5; i++) {
-        int low = i ? top[i - 1] + 1 : 0x1E00, sp;
-        if (cpu_s >= low && cpu_s <= top[i]) sp = cpu_s;                 /* running now */
-        else if (i == 4) sp = ram[0x3A] | ram[0x3B] << 8;                /* the main loop, while a task runs */
-        else {
-            uint8_t state = ram[0x40 + 16 * i];
-            if (state == 0 || (state >= 5 && state < 0x80)) sp = top[i]; /* no task, or not started yet */
-            else sp = ram[0x42 + 16 * i] | ram[0x43 + 16 * i] << 8;
-        }
-        if (sp >= low && sp <= top[i]) memset(ram + low, 0, (size_t)(sp - low + 1));
-    }
-    ram[0x39] = 0;       /* the main loop's count of the tasks it has looked at while it waits */
-}
 
 static void HashFrame(void)
 {
@@ -315,7 +299,7 @@ static void HashFrame(void)
         static uint8_t copy[0x20000];
         uint64_t h = 0xcbf29ce484222325u, v;
         memcpy(copy, g_ram, sizeof copy);
-        BlankDeadStack(copy);
+        Bof2BlankDeadStack(copy);
         for (size_t i = 0; i < 0x20000; i += 8) {
             memcpy(&v, copy + i, 8);
             h = (h ^ v) * 0x100000001b3u;

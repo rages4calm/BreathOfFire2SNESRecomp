@@ -1,0 +1,31 @@
+# Work RAM by name, for tools/robot/replay.py. hex address (from bank $7E), bytes, name.
+0040 50 tasks
+0A9 1 sprites written
+0C80 1 mode (2 field, 4 scene, 8 battle)
+0C81 1 mode step
+0C8C 1 chapter
+0C8D 1 story stage
+0C8E 1 story step
+0C90 1 story sub
+0C99 2 map
+0C9B 2 map before
+0CA7 1 enemy group
+0CA8 2 battle ground
+0D34 2 Ryu x
+0D36 2 Ryu y
+0D96 2 map loaded
+0E50 1 Ryu tile x
+0E51 1 Ryu tile y
+0E53 2 camera x
+0E55 2 camera y
+0E57 8 scroll
+1040 240 battle copies of the party
+12DC 1 steps since a battle
+1300 100 doors and grass
+1400 400 people
+1D78 34 tiles taken by people
+1DAC 1A people in use
+5050 4 party
+50C0 10 key items
+51E0 240 the nine heroes
+55C0 40 story flags

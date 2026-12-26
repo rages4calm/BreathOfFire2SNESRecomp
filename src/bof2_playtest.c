@@ -7,8 +7,9 @@
  *
  *   B          a bug mark: mark-<id>.sav (a save state of this moment), mark-<id>.bmp (the picture),
  *              mark-<id>-motion/f000.png ... (the 3 s before it, every second frame) and a MARK line in the
- *              session log. "MARK 3" shows for 1.5 s; play is not paused. Works while the Field Guide or the
- *              settings menu is open too.
+ *              session log. mark-<id>-before.sav is the game about two minutes earlier: with the recorded buttons the
+ *              bug can be played again, on this build and on the next (tools/robot/replay.py). "MARK 3" shows for
+ *              1.5 s; play is not paused. Works while the Field Guide or the settings menu is open too.
  *   N          after a mark: a one-line note box; the text is saved as mark-<id>.txt.
  *   , (comma)  "copy for agent": mark-<id>-prompt.md for the latest mark, also on the clipboard.
  *
@@ -40,6 +41,7 @@
 #include "desktop/sdl_compat.h"
 
 #include "common_rtl.h"
+#include "cpu_state.h"
 #include "host_paths.h"
 #include "snes/ppu.h"
 #include "snes/snes.h"
@@ -152,9 +154,30 @@ static void InputsClose(void) {
 
 /* ---- hashes and checkpoints ------------------------------------------- */
 
-static uint32_t WramHash(void) {
+/* The four tasks and the main loop each have a stack below these addresses. What lies at or below a stack's
+   pointer is dead: the interrupt pushes its return address there, so it says where the CPU was, not what the game
+   knows. Those bytes are blanked in the copy that is hashed; everything the game can still read is compared. */
+void Bof2BlankDeadStack(uint8_t *ram)
+{
+    static const uint16_t top[5] = { 0x1EFF, 0x1F3F, 0x1F7F, 0x1FBF, 0x1FFF };
+    uint16_t cpu_s = g_cpu.S;
+    for (int i = 0; i < 5; i++) {
+        int low = i ? top[i - 1] + 1 : 0x1E00, sp;
+        if (cpu_s >= low && cpu_s <= top[i]) sp = cpu_s;                 /* running now */
+        else if (i == 4) sp = ram[0x3A] | ram[0x3B] << 8;                /* the main loop, while a task runs */
+        else {
+            uint8_t state = ram[0x40 + 16 * i];
+            if (state == 0 || (state >= 5 && state < 0x80)) sp = top[i]; /* no task, or not started yet */
+            else sp = ram[0x42 + 16 * i] | ram[0x43 + 16 * i] << 8;
+        }
+        if (sp >= low && sp <= top[i]) memset(ram + low, 0, (size_t)(sp - low + 1));
+    }
+    ram[0x39] = 0;       /* the main loop's count of the tasks it has looked at while it waits */
+}
+
+static uint32_t WramHash(const uint8_t *ram) {
     uint32_t h = 2166136261u;
-    for (uint32_t i = 0; i < 0x20000; i++) h = (h ^ g_ram[i]) * 16777619u;
+    for (uint32_t i = 0; i < 0x20000; i++) h = (h ^ ram[i]) * 16777619u;
     return h;
 }
 
@@ -166,7 +189,10 @@ static void HashesAndChecks(void) {
     if (last_check < 0 || f < last_check) last_check = f;
     if (s_hashes && f - last_hash >= 60) {
         last_hash = f - (f % 60);
-        fprintf(s_hashes, "%d %08X %03X %02X %02X\n", f, WramHash(), Map(), HereX(), HereY());
+        static uint8_t live[0x20000];
+        memcpy(live, g_ram, sizeof live);
+        Bof2BlankDeadStack(live);
+        fprintf(s_hashes, "%d %08X %03X %02X %02X %08X\n", f, WramHash(g_ram), Map(), HereX(), HereY(), WramHash(live));
     }
     static int every; /* BOF2_DIAG_CHECK_EVERY=frames, for tests of this path */
     if (!every) { const char *e = getenv("BOF2_DIAG_CHECK_EVERY"); every = e && atoi(e) > 0 ? atoi(e) : 36000; }
@@ -178,6 +204,54 @@ static void HashesAndChecks(void) {
         RtlSaveSnapshot(path);
         if (s_log) { fprintf(s_log, "%d CHECK %03X %02X %02X %s\n", f, Map(), HereX(), HereY(), leaf); fflush(s_log); }
     }
+}
+
+/* The last two minutes: a state every 30 seconds, in memory. A mark writes the oldest one, from which its buttons play. */
+enum { kBefore = 5, kBeforeStep = 1800 };
+static struct { uint8_t *data; size_t cap, n; int frame; } s_before[kBefore];
+static int s_before_next, s_before_cut;
+
+void Bof2PlaytestCut(void) { s_before_cut = 1; }
+
+static void BeforeKeep(void)
+{
+    static int last = -1;
+    const int f = snes_frame_counter;
+    if (s_jumping || s_before_cut || f <= 0) {
+        s_before_cut = 0;
+        for (int i = 0; i < kBefore; i++) s_before[i].n = 0;      /* the buttons do not lead from there to here */
+        last = -1;
+        return;
+    }
+    if (last >= 0 && f >= last && f - last < kBeforeStep) return;
+    last = f;
+    const int i = s_before_next;
+    const size_t need = RtlSaveSnapshotFileBytes(NULL, 0);
+    s_before[i].n = 0;
+    if (!need) return;
+    if (s_before[i].cap < need) {
+        uint8_t *p = realloc(s_before[i].data, need);
+        if (!p) return;
+        s_before[i].data = p;
+        s_before[i].cap = need;
+    }
+    s_before[i].n = RtlSaveSnapshotFileBytes(s_before[i].data, s_before[i].cap);
+    s_before[i].frame = f;
+    s_before_next = (i + 1) % kBefore;
+}
+
+static void BeforeWrite(unsigned id)
+{
+    int best = -1;
+    for (int i = 0; i < kBefore; i++) if (s_before[i].n && (best < 0 || s_before[i].frame < s_before[best].frame)) best = i;
+    if (best < 0) return;
+    char path[1200], leaf[64];
+    snprintf(leaf, sizeof leaf, "mark-%u-before.sav", id);
+    DiagPath(path, sizeof path, leaf);
+    FILE *f = fopen(path, "wb");
+    if (!f) return;
+    const int ok = fwrite(s_before[best].data, 1, s_before[best].n, f) == s_before[best].n;
+    if (fclose(f) == 0 && ok && s_log) fprintf(s_log, "%d BEFORE %d %s\n", snes_frame_counter, s_before[best].frame, leaf);
 }
 
 #ifdef _WIN32
@@ -268,6 +342,10 @@ static void SessionHeader(void) {
     if (s_start_srm >= 0) fprintf(s_log, "# start SRAM: start-%lld.srm (%ld bytes, saves/save.srm at launch)\n", s_session, s_start_srm);
     else fprintf(s_log, "# start SRAM: none (no saves/save.srm at launch)\n");
     HeaderFile("config.ini");
+#if BOF2_TEST_TOOLS
+    static const char *const kSetups[] = {"BOF2_OPTIONS", "BOF2_WS", "BOF2_LANG", "BOF2_RANDO"};   /* the robot's settings come this way */
+    for (int i = 0; i < 4; i++) if (getenv(kSetups[i])) fprintf(s_log, "# setup: %s=%s\n", kSetups[i], getenv(kSetups[i]));
+#endif
     fprintf(s_log, "# frame event map x y - [files] [#mark] (map $0C99, x $0E50, y $0E51)\n");
     fflush(s_log);
 }
@@ -556,6 +634,7 @@ static void DoMark(const char *panel)
     snprintf(leaf, sizeof leaf, "mark-%u.sav", id);
     DiagPath(path, sizeof path, leaf);
     RtlSaveSnapshot(path);
+    BeforeWrite(id);
     if (s_log) {
         fprintf(s_log, "%d MARK %03X %02X %02X mark-%u.sav mark-%u.bmp #%u%s%s%s\n", snes_frame_counter, Map(), HereX(), HereY(),
                 id, id, s_mark_n, InBattle() ? " battle" : "", panel ? " panel=" : "", panel ? panel : "");
@@ -601,6 +680,9 @@ static void DoNote(void)
     if (s_log) { fprintf(s_log, "%d NOTE mark-%u.txt #%u\n", snes_frame_counter, s_mark_id, s_mark_n); fflush(s_log); }
 }
 
+static int s_robot;   /* this mark is the robot's: no window title, no clipboard */
+static char s_robot_note[900];
+
 static void DoPrompt(void)
 {
     char leaf[64], path[1200], note[600] = "", txt[6000];
@@ -621,6 +703,7 @@ static void DoPrompt(void)
              "Where: frame %d, map $%03X, x %d, y %d\n\n"
              "Files (in %s):\n"
              "- mark-%u.sav: save state of the moment\n"
+             "- mark-%u-before.sav: up to two minutes earlier; tools/robot/replay.py mark-%u.sav plays it again on two builds\n"
              "- mark-%u.bmp: screenshot\n"
              "- mark-%u-motion/f000.png ... : the 3 s before the mark, every second frame, the last one is the marked frame\n"
              "- session-%lld.txt: build, settings and the MARK line (#%u)\n"
@@ -628,17 +711,39 @@ static void DoPrompt(void)
              "Please: load the save state headless, render it like the screenshot and compare with 4:3 and the clip, find the cause, fix it, and re-render this mark to prove the fix.\n",
              s_mark_n, s_session, note[0] ? note : "(no note: see the screenshot and the clip)",
              s_mark_where[0], s_mark_where[1], s_mark_where[2], s_mark_where[3],
-             s_dir, id, id, id, s_session, s_mark_n, s_session, s_session, s_session);
+             s_dir, id, id, id, id, id, s_session, s_mark_n, s_session, s_session, s_session);
     snprintf(leaf, sizeof leaf, "mark-%u-prompt.md", id);
     DiagPath(path, sizeof path, leaf);
     f = fopen(path, "w");
     if (f) { fputs(txt, f); fclose(f); }
-    if (!getenv("BOF2_DIAG_NOTE")) SDL_SetClipboardText(txt);   /* a test leaves the person's clipboard alone */
+    if (!s_robot && !getenv("BOF2_DIAG_NOTE")) SDL_SetClipboardText(txt);   /* a test leaves the person's clipboard alone */
     char t[96];
     snprintf(t, sizeof t, "Breath of Fire II - MARK %u copied for the agent", s_mark_n);
     SetTitle(t);
     s_title_frames = 180;
     if (s_log) { fprintf(s_log, "%d PROMPT mark-%u-prompt.md #%u\n", snes_frame_counter, id, s_mark_n); fflush(s_log); }
+}
+
+int Bof2PlaytestMark(const char *note)
+{
+    if (!s_on) return 0;
+    snprintf(s_robot_note, sizeof s_robot_note, "%s", note && *note ? note : "(no note)");
+    return 1;
+}
+
+static void RobotMark(void)
+{
+    if (!s_robot_note[0]) return;
+    s_robot = 1;
+    DoMark(NULL);
+    char path[1200], leaf[64];
+    snprintf(leaf, sizeof leaf, "mark-%u.txt", s_mark_id);
+    DiagPath(path, sizeof path, leaf);
+    FILE *f = fopen(path, "w");
+    if (f) { fprintf(f, "%s\n", s_robot_note); fclose(f); }
+    DoPrompt();
+    s_robot = 0;
+    s_robot_note[0] = 0;
 }
 
 int Bof2PlaytestEvent(const SDL_Event *ev)
@@ -700,7 +805,7 @@ void Bof2PlaytestStart(void)
     snprintf(leaf, sizeof leaf, "hashes-%lld.txt", s_session);
     DiagPath(path, sizeof path, leaf);
     s_hashes = fopen(path, "w");
-    if (s_hashes) fprintf(s_hashes, "# frame fnv1a32(WRAM 128 KiB) map x y, once a second\n");
+    if (s_hashes) fprintf(s_hashes, "# frame fnv1a32(WRAM 128 KiB) map x y, the same without dead stack, once a second\n");
     atexit(Close);
     fprintf(stderr, "[playtest] diagnostics on: %s\n", s_dir);
 }
@@ -712,6 +817,8 @@ void Bof2PlaytestBeforeFrame(void)
     if (!header) { header = 1; SessionHeader(); }
     InputsRecord();
     HashesAndChecks();
+    BeforeKeep();
+    RobotMark();
     if ((int)Map() != map || InBattle() != battle) {
         const int was = battle;
         map = (int)Map();

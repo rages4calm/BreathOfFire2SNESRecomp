@@ -1,5 +1,5 @@
 -- What the robot keeps an eye on while it plays: runs inside every frame. OUT is the folder for evidence.
--- A finding is reported once per kind and place, with a save state, a picture and the last things the robot did.
+-- A finding is reported once per kind and place, with a mark (state, picture, two minutes of buttons) and the last things the robot did.
 bugs, album, album_n = {}, {}, 0
 local seen = {}
 local real, n = emu.frameadvance, 0
@@ -20,9 +20,34 @@ function bug(kind, detail, where)
   if bugs[k] then return end
   bugs[k] = true
   game.command("shot", OUT .. k .. ".bmp")
-  savestate.save(OUT .. k .. ".sav")
+  game.command("mark", k .. ": " .. detail)              -- the same files as the playtest key B; replay.py plays them again
   print("BUG " .. k .. ": " .. detail .. " | " .. diag())
   print("  before: " .. table.concat(history, " / ", math.max(1, #history - 7)))
+end
+-- What a script writes into the memory is no button: a mark begins to record again after it.
+for _, w in ipairs({ "write_u8", "write_u16_le" }) do
+  local write = mainmemory[w]
+  mainmemory[w] = function(...) game.command("cut", "") return write(...) end
+end
+local stood = {}
+function outside()
+  local now = {}
+  for x0, y0, x1, y1, shown, hidden, black in game.command("outside", ""):gmatch("(%-?%d+),(%-?%d+),(%-?%d+),(%-?%d+) (%d+) (%d+) (%d+);") do
+    shown, hidden, black = tonumber(shown), tonumber(hidden), tonumber(black)
+    local what = shown > 0 and hidden > 0 and "cut" or shown > 0 and black == shown and "in-black" or shown == 0 and "hidden" or nil
+    if what then
+      local k = string.format("%s-%03X", what, map())
+      local at = k .. " " .. x0 .. "," .. y0
+      now[at] = (stood[at] or 0) + 1                      -- standing there for four looks (2 seconds), not walking by
+      if now[at] == 4 and not seen[k] then
+        seen[k] = 1
+        local where_ = string.format("%d sprites at x %s-%s, y %s-%s (the console shows x 0-255)", shown + hidden, x0, x1, y0, y1)
+        if what == "hidden" then game.command("shot", OUT .. k .. ".bmp") print("NOTE " .. k .. ": left out, " .. where_ .. " | " .. diag())
+        else bug(what, where_) end
+      end
+    end
+  end
+  stood = now
 end
 local function look()
   local v = {}
@@ -47,12 +72,8 @@ local function look()
     seam = math.max(d(cx, x), d(cy, y)) >= 8 and seam + 1 or 0
     if seam == 6 then bug("seam", string.format("the sides are %d,%d pixels off the middle", d(cx, x), d(cy, y))) end
   end
-  -- people the port leaves out because they wait for their cue in the black beside the room (issue 28): a list to look through
-  local off = tonumber(game.command("wide", ""):match("offstage=(%d+)") or 0)
-  if off > 0 and bright == 15 then
-    local k = string.format("offstage-%03X", map())
-    if not seen[k] then seen[k] = 1 game.command("shot", OUT .. k .. ".bmp") print(string.format("NOTE %s: %d sprites | %s", k, off, diag())) end
-  end
+  -- what only the wide picture shows: people in the black beside a room, or cut in half where one hides (issue 28)
+  if bright == 15 and md == 2 or bright == 15 and md == 4 then outside() end
   -- one small picture per place and kind of screen, for a look at everything on a page or two
   if ALBUM and bright == 15 and black == 0 then
     local k = string.format("%03X-%d", md == 8 and rd16(0x0CA8) or map(), md)

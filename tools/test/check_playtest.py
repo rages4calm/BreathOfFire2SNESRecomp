@@ -47,10 +47,13 @@ def main():
     say(r0.returncode == 0 and r1.returncode == 0, f"both end by themselves ({r0.returncode}, {r1.returncode})")
     say("[playtest]" not in r0.stderr and not (off / "diagnostics").exists() and not list(off.rglob("mark-*")), "a player's copy: the keys do nothing and no folder appears")
     d = on / "diagnostics"
-    marks = sorted(d.glob("mark-*.sav"))
+    marks = sorted(m for m in d.glob("mark-*.sav") if not m.stem.endswith("-before"))
     log = "".join(p.read_text(errors="replace") for p in d.glob("session-*.txt"))
     say("[playtest]" in r1.stderr and len(marks) == 2 and all(m.stat().st_size > 200000 for m in marks), f"{len(marks)} marks with their save states")
     say(len(re.findall(r" MARK \w+ .*#1\n", log)) == 1 and "#2 panel=settings menu" in log and " MAP " in log and "# build " in log, "the session log: build, map, both marks, the second over the menu")
+    start = [re.search(rf"^(\d+) BEFORE (\d+) {m.stem}-before\.sav$", log, re.M) for m in marks]
+    say(all(s and int(s[2]) < int(s[1]) and m.with_name(m.stem + "-before.sav").stat().st_size > 200000 for s, m in zip(start, marks)),
+        "each mark has an earlier state to play it again from")
     for m in marks:
         raw = m.with_suffix(".bmp").read_bytes() if m.with_suffix(".bmp").exists() else b""
         clip = m.with_name(m.stem + "-motion")
