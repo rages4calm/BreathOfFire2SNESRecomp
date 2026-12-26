@@ -86,8 +86,7 @@
         "GamepadMap/EnableGamepad1": "true",
         "GamepadMap/EnableGamepad2": "true",
         "GamepadMap/Controls": "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb",
-        "GamepadMap/ControlsP2": "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb",
-        "Gameplay/KeysShown": "1"
+        "GamepadMap/ControlsP2": "DpadUp, DpadDown, DpadLeft, DpadRight, Back, Start, B, A, Y, X, Lb, Rb"
       }
     }
   ],
