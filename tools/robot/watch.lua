@@ -47,6 +47,12 @@ local function look()
     seam = math.max(d(cx, x), d(cy, y)) >= 8 and seam + 1 or 0
     if seam == 6 then bug("seam", string.format("the sides are %d,%d pixels off the middle", d(cx, x), d(cy, y))) end
   end
+  -- people the port leaves out because they wait for their cue in the black beside the room (issue 28): a list to look through
+  local off = tonumber(game.command("wide", ""):match("offstage=(%d+)") or 0)
+  if off > 0 and bright == 15 then
+    local k = string.format("offstage-%03X", map())
+    if not seen[k] then seen[k] = 1 game.command("shot", OUT .. k .. ".bmp") print(string.format("NOTE %s: %d sprites | %s", k, off, diag())) end
+  end
   -- one small picture per place and kind of screen, for a look at everything on a page or two
   if ALBUM and bright == 15 and black == 0 then
     local k = string.format("%03X-%d", md == 8 and rd16(0x0CA8) or map(), md)

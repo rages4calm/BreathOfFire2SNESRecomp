@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.7
+
+Windows only. Android and Linux stay on 0.5.6.
+
+- **Wide picture: nobody floats in the black beside a room any more.** In some scenes the game parks people just outside the old 4:3 picture until it is
+  their turn. With wide sides one of them stood in the black, for example during the dinner at Kilgore's after the fight with Trout. They now stay out of
+  sight until they come in. Thanks to spkpal for the screenshot.
+
 ## 0.5.6
 
 For Windows, Linux and Android. Linux and Android also get everything new since 0.5.2, listed below.

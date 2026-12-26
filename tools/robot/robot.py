@@ -35,7 +35,7 @@ SETUPS = {   # environment of the test build
     "gba": {"BOF2_OPTIONS": "TextSpeed=2,Portraits=1,BattleUi=1", "BOF2_WS": "16:9"},
 }
 OWN_CODE = {"en-ryusui", "en-definitive", "pt-BR", "de"}
-SHOW = re.compile(r"^(GOAL|LESSON|BUG|BOSS|STORY|STRONGER|FAIL|PASS|SAY|  (last|before):)")
+SHOW = re.compile(r"^(NOTE|GOAL|LESSON|BUG|BOSS|STORY|STRONGER|FAIL|PASS|SAY|  (last|before):)")
 
 
 def convert(data):

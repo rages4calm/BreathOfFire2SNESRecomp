@@ -745,8 +745,38 @@ static int HiddenRoom(int x, int y)
     return Filled(NULL, mx, my) && !WsRegionHas(s_rooms.region, mx, my);
 }
 
+/* People of a scene wait for their cue just outside the console's picture, where a map of rooms has only its black (the
+ * dinner at Kilgore's: 32 pixels off). True for a point there, two cells or more away from everything the picture shows.
+ * Black with a part of the place on all four sides is a pit in it, where platforms fly (map 6A). Where Ryu himself stands on
+ * black in the picture, it is the floor (map 1C2 in Infinity) and what lies there belongs there. */
+static int s_offstage;       /* sprites the last field picture left out for it */
+static int s_black_floor;
+static int BlackFloor(void)
+{
+    const int px = (W(0x0D34) >> 4) + 8, py = (W(0x0D36) >> 4) + 8;   /* the middle of his cell */
+    if (((px - s_cam[0][0]) & kMapMask) >= 256 || ((py - s_cam[0][1]) & kMapMask) >= 224) return 0;
+    return !Filled(NULL, (px & kMapMask) >> 4, (py & kMapMask) >> 4);
+}
+
+static int Offstage(int x, int y)
+{
+    if (!s_rooms.have || !s_rooms.region || s_black_floor || y > 224) return 0;
+    const int mx = ((s_cam[0][0] + x) & kMapMask) >> 4, my = ((s_cam[0][1] + y) & kMapMask) >> 4;
+    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if (WsRegionHas(s_rooms.region, mx + dx, my + dy)) return 0;
+    if (Filled(NULL, mx, my)) return 0;
+    for (int way = 0; way < 4; way++) {
+        const int dx = way == 0 ? -1 : way == 1, dy = way == 2 ? -1 : way == 3;
+        int cx = mx, cy = my;
+        while (cx >= 0 && cy >= 0 && cx < 256 && cy < 256 && !WsRegionHas(s_rooms.region, cx, cy)) { cx += dx; cy += dy; }
+        if (cx < 0 || cy < 0 || cx > 255 || cy > 255) return 1;
+    }
+    return 0;
+}
+
 static void SpriteSides(int right, int field)
 {
+    s_offstage = 0;
+    s_black_floor = field && s_rooms.have && BlackFloor();
     uint8_t rh[16] = {0}, lh[16] = {0};
     const Build *b = BuildShown();
     for (unsigned s = 0; s < 128; s++) {
@@ -754,7 +784,11 @@ static void SpriteSides(int right, int field)
         int t = b && s < b->n ? b->x[s] : x < 256 + right ? x : x - 512;
         /* Its middle decides. The new place keeps the low nine bits: the engine takes no other for this sprite. */
         const int half = g_ppu->highOam[s >> 2] >> ((s & 3) * 2 + 1) & 1 ? 8 : 4;
-        if (b && field && (t < -32 || t > 255) && HiddenRoom(t + half, (g_ppu->oam[2 * s] >> 8) + half)) t = (t & 511) - 1024;
+        if (b && field && (t + 2 * half <= 0 || t > 255)) {
+            const int cx = t + half, cy = (g_ppu->oam[2 * s] >> 8) + half, off = Offstage(cx, cy);
+            s_offstage += off && t > -right && t < 256 + right;
+            if (off || HiddenRoom(cx, cy)) t = (t & 511) - 1024;
+        }
         PpuWsSetOamFullX(g_ppu, s, (int16_t)t);
         /* Hints count only for a sprite past an edge; smooth motion may put one there that is not yet. */
         if (t >= 128) rh[s >> 3] |= (uint8_t)(1u << (s & 7));
@@ -1418,6 +1452,6 @@ void Bof2WideDrawPpuFrame(void)
 void Bof2WideReport(char *out, size_t cap)
 {
     static const char *const kShow[] = {"native", "field", "battle"}, *const kBg2[] = {"off", "map", "repeats", "room", "clamped"};
-    snprintf(out, cap, "%s %d %d camera=%d,%d bg2=%s misses=%d rooms=%d score=%.1f/%.1f sprites=%d %s", kShow[s_pic.show], s_pic.left, s_pic.right, s_cam[0][0], s_cam[0][1],
-             kBg2[s_pic.second], s_pic.misses, s_rooms.have, s_pic.score[0], s_pic.score[1], s_builds[s_build].n, s_pic.why);
+    snprintf(out, cap, "%s %d %d camera=%d,%d bg2=%s misses=%d rooms=%d score=%.1f/%.1f sprites=%d offstage=%d %s", kShow[s_pic.show], s_pic.left, s_pic.right, s_cam[0][0], s_cam[0][1],
+             kBg2[s_pic.second], s_pic.misses, s_rooms.have, s_pic.score[0], s_pic.score[1], s_builds[s_build].n, s_offstage, s_pic.why);
 }

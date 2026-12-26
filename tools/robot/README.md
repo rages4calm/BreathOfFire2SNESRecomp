@@ -23,7 +23,7 @@ worked, but not always from the file, and some goals need another start (see the
 |---|---|
 | `robot.py` | starts the game in one of the setups, runs the story goal by goal, repeats a failed one, collects the report |
 | `player.lua` | the player: walking, doors, travel between maps, talking, choices, shops, inns, party, battles, searching a dungeon |
-| `watch.lua` | looks for trouble in every frame: black or frozen picture, blank widescreen sides, impossible numbers |
+| `watch.lua` | looks for trouble in every frame: black or frozen picture, blank widescreen sides, impossible numbers; lists the people the port hides beside a room |
 | `survey.lua` | loads every map once and writes the road atlas (which doors can be reached from where); run once per work folder |
 | `story/*.lua` | the story as goals: a name, how to tell that it is done, and what to do |
 

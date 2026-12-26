@@ -38,6 +38,8 @@ This reading was compared cell by cell with VRAM on 315 maps.
 - **People and things.** The game drops objects more than 64 pixels off its 256-pixel screen. A hook on that test
   (`$C0:6202`) uses a wider window while sides show. The sprite lists have fixed sizes, so an object only the wider
   window keeps gives way when a list is nearly full. Two more hooks (`$C0:5A47`, `$C0:5B91`) note each sprite's full X.
+  People who wait for their cue in the black beside a room are left out (`Offstage()`): two cells or more from the place in
+  the picture, and not in a pit inside it or where Ryu himself stands on black.
 - **Battles.** All 64 battle grounds are finished pictures exactly 256 pixels wide with nothing past their edges and
   nothing that repeats. ART goes on with the ground's own
   tiles: walls, rims and rivers keep their slope, and nothing is ever mirrored. How each ground goes on was
