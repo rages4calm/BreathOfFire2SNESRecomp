@@ -96,7 +96,7 @@ def from_report(zip_, work):
     r = open_report.unpack(zip_, work / "report")
     if (work / "report/settings.txt").exists(): shutil.copy(work / "report/settings.txt", work / "settings.txt")
     text = (work / "report/report.txt").read_text(encoding="utf-8", errors="replace") if (work / "report/report.txt").exists() else ""
-    info = {"said": "".join(c for c in text.split("\nTo see it:")[0] if c == "\n" or c.isprintable()).strip(), "map": "", "picture": work / "report/picture.png"}
+    info = {"said": "".join(c for c in text.split("\nTo see it:")[0] if c == "\n" or c.isprintable()).removeprefix("Problem report").strip(), "map": "", "picture": work / "report/picture.png"}
     if r.get("before_frames"): return dict(info, state=work / "report/before.sav", before=int(r["before_frames"]), inputs=work / "report/inputs.txt")
     return dict(info, state=work / "report/state.sav", before=0, inputs=None)
 
