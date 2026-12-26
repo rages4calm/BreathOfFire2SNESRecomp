@@ -163,12 +163,12 @@ void Bof2DefinitiveApply(void)
         { 0xC20AAC, OPT_DE_GEAR }, { 0xC23762, OPT_DE_GEAR }, { 0xC2392B, OPT_DE_GEAR }, { 0xC3B796, OPT_DE_GEAR },
         { 0xC399FA, OPT_DE_GEAR }, { 0xC338CD, OPT_DE_GEAR },
         { 0xC3A5CA, OPT_DE_WARP }, { 0xC43095, OPT_DE_WARP },
-        { 0xC3C05B, OPT_DE_BOOMBADA },
     };
     if (g_bof2_opt[OPT_NOTES]) Bof2RomEditRequest();         /* the clearer descriptions tell what the gear does now */
     static const uint32 kSmoke[] = { 0xC06FED, 0xC07236 };   /* the item, the spell */
     for (size_t i = 0; i < sizeof kHooks / sizeof kHooks[0]; i++) Bof2Arm(kHooks[i].pc, g_bof2_opt[kHooks[i].option]);
-    Bof2BattlesApply();     /* its hook has two switches */
+    Bof2BattlesApply();     /* these hooks have two switches */
+    Bof2HousesApply();
     for (int i = 0; i < 2; i++) {
         if (g_bof2_opt[OPT_DE_SMOKE]) snes_mod_operand_set(kSmoke[i], 128);
         else snes_mod_operand_clear(kSmoke[i]);

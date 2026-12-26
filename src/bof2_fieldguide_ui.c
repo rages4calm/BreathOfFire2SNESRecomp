@@ -691,6 +691,25 @@ static int TownKnown(int i)   /* may the guide name this person */
     return g_bof2_opt[OPT_GUIDE_SPOIL] || FgFlag('N', kTown[i].flag) || (TownFounded() && FgEntered(kTown[i].map));
 }
 
+static int Lives(int i) { return FgFlag('N', kTown[i].flag); }
+
+/* Those of a house for whom that is so, by name: "A, B". Whoever the guide may not name yet is "?". */
+static int TownNames(int house, int but, int (*so)(int), int hide, char *out, size_t cap)
+{
+    char name[GD_NAME];
+    int n = 0;
+    out[0] = 0;
+    for (int i = 0; i < TOWN_PEOPLE; i++) {
+        if (kTown[i].house != house || i == but || !so(i)) continue;
+        TownName(i, name);
+        snprintf(out + strlen(out), cap - strlen(out), "%s%s", n++ ? ", " : "", hide && !TownKnown(i) ? "?" : name);
+    }
+    return n;
+}
+
+static int s_mover;   /* the person TownLost asks about */
+static int TownLost(int i) { return !Lives(i) && !TownTogether(i, s_mover); }
+
 static void DrawTown(void)
 {
     const int left = 208, rows = 21, count = TOWN_PEOPLE + TOWN_HOUSES;
@@ -707,33 +726,37 @@ static void DrawTown(void)
     int row = 0, person = -1, house = 0;
     for (int h = 0, i = 0; h < TOWN_HOUSES; h++) {
         const int tenant = TownTenant(h);
+        int room = 0;
+        for (int k = 0; k < TOWN_PEOPLE; k++) room |= kTown[k].house == h && TownRoom(k);
         for (int first = 1; first || (i < TOWN_PEOPLE && kTown[i].house == h); row++) {
             const int y = 44 + (row - V->top[kTownPage]) * kRow, show = row >= V->top[kTownPage] && row < V->top[kTownPage] + rows;
             if (row == V->sel[kTownPage]) { house = h; person = first ? -1 : i; if (show) Cursor(10, y, left - 26); }
             if (first) {
                 first = 0;
-                if (show) { Text(14, y, GdInk(GD_GOLD), "House %d", h + 1); Text(left - 60, y, GdInk(GD_GREY), "%s", tenant >= 0 ? "taken" : " free"); }
+                if (show) { Text(14, y, GdInk(GD_GOLD), "House %d", h + 1); Text(left - 60, y, GdInk(GD_GREY), "%s", tenant < 0 ? " free" : room ? " room" : "taken"); }
                 continue;
             }
             if (show) {
                 TownName(i, name);
-                Text(30, y, GdInk(tenant == i ? GD_GREEN : (TownKnown(i) && tenant < 0) || row == V->sel[kTownPage] ? GD_WHITE : GD_GREY), "%s", TownKnown(i) ? name : "? ? ?");
+                Text(30, y, GdInk(Lives(i) ? GD_GREEN : (TownKnown(i) && TownRoom(i)) || row == V->sel[kTownPage] ? GD_WHITE : GD_GREY), "%s", TownKnown(i) ? name : "? ? ?");
             }
             i++;
         }
     }
     ScrollBar(left - 13, 44, rows * kRow, V->top[kTownPage], rows, count);
 
-    const int tenant = TownTenant(house);
+    char line[160];
     int y = 86;
     if (person < 0) {
         snprintf(name, sizeof name, "House %d", house + 1);
         GdText(&C, x, 48, name, GdInk(GD_GOLD), 2);
         int others = 0;
         for (int i = 0; i < TOWN_PEOPLE; i++) others += kTown[i].house == house;
-        if (tenant >= 0) { TownName(tenant, name); Text(x, y, GdInk(GD_WHITE), "%s lives here.", name); y += kRow; }
+        const int live = TownNames(house, -1, Lives, 0, line, sizeof line);
+        if (live) { strcat(line, live > 1 ? " live here." : " lives here."); y = Wrap(x, y, w, GdInk(GD_WHITE), line); }
         else { Text(x, y, GdInk(GD_WHITE), "Free. %d people would like it.", others); y += kRow; }
-        Wrap(x, y + 6, w, GdInk(GD_GREY), "A house takes one person, for good. The others stay where they are.");
+        Wrap(x, y + 6, w, GdInk(GD_GREY), TownShared() ? house == 4 ? "This house takes one person, for good." : "Several people can share a house, for good. Someone who opens a shop needs it alone."
+                                                       : "A house takes one person, for good. The others stay where they are.");
         return;
     }
     const TownPerson *p = &kTown[person];
@@ -744,15 +767,16 @@ static void DrawTown(void)
         return;
     }
     GdText(&C, x, 48, name, GdInk(GD_GOLD), 2);
-    Text(x, y, tenant == person ? GdInk(GD_GREEN) : GdInk(GD_WHITE), "%s", tenant == person ? "Lives in your town" : tenant >= 0 ? "The house is taken" :
+    const int lives = Lives(person);
+    Text(x, y, lives ? GdInk(GD_GREEN) : GdInk(GD_WHITE), "%s", lives ? "Lives in your town" : !TownRoom(person) ? "The house is taken" :
          TownWaiting(person) ? "Can move in" : "Not yet");
     y += kRow + 5; Line(x, y, w); y += 8;
-    if (tenant != person) {
+    if (!lives) {
         AreaName(p->map, name);
         Text(x, y, GdInk(GD_GREY), "Where"); Text(x + 64, y, GdInk(GD_WHITE), "%s", name); y += kRow;
         if (p->late) y = Wrap(x + 64, y, w - 64, GdInk(GD_GREY), "after the town has grown");
     }
-    if (!g_bof2_opt[OPT_GUIDE_SPOIL] && tenant != person) {
+    if (!g_bof2_opt[OPT_GUIDE_SPOIL] && !lives) {
         Wrap(x, y + 6, w, GdInk(GD_GREY), "What this person does shows after moving in, or with Spoilers on.");
         return;
     }
@@ -773,13 +797,8 @@ static void DrawTown(void)
         }
         if (col) y += kRow;
     }
-    if (tenant >= 0) return;
-    char line[160] = "";
-    for (int i = 0; i < TOWN_PEOPLE; i++) {
-        if (kTown[i].house != house || i == person) continue;
-        TownName(i, name);
-        snprintf(line + strlen(line), sizeof line - strlen(line), "%s%s", line[0] ? ", " : "", TownKnown(i) ? name : "?");
-    }
+    s_mover = person;
+    if (lives || !TownRoom(person) || !TownNames(house, person, TownLost, 1, line, sizeof line)) return;
     y += 4; Line(x, y, w); y += 8;
     Text(x, y, GdInk(GD_RED), "Then you cannot have"); y += kRow;
     Wrap(x, y, w, GdInk(GD_WHITE), line);

@@ -45,6 +45,7 @@ static const char *const kTimerStart[] = { "NEW GAME", "ANY SAVE FILE" };
 static const char *const kTimerList[] = { "ALL BOSSES", "MY OWN LIST" };
 static const char *const kCorner[] = { "TOP RIGHT", "TOP LEFT", "BOTTOM RIGHT", "BOTTOM LEFT", "HIDDEN" };
 static const char *const kPointer[] = { "AUTO-HIDE", "ALWAYS", "NEVER" };
+static const char *const kFoes[] = { "50%", "75%", "NORMAL", "125%", "150%", "200%", "300%" };
 static const char *const kEnemyHp[] = { "OFF", "BARS", "BARS + NUMBERS" };
 static const char *const kLook[] = { "SNES", "GBA" };
 static const char *const kColors[] = { "AS ON THE GBA", "CORRECTED" };
@@ -72,6 +73,10 @@ static const Option kOptions[OPT_COUNT] = {
         "HOLYSF halves random battles and COLLAR doubles them, on anyone in the party. In the original they do little, and only on the one in front." },
     [OPT_BATTLE_SPEED] = { "BattleSpeed", "BATTLE SPEED", kBattleSpeed, 4, 0, 0, NULL,
         "How fast attacks, spells and enemy turns play out. Battle menus and messages keep their speed, and so does the music." },
+    [OPT_FOE_HP] = { "EnemyToughness", "ENEMY TOUGHNESS", kFoes, 7, 2, 0, Bof2FoesApply,
+        "How much HP enemies have, bosses too. Counts from the next battle on. 50% is easier, 300% much harder." },
+    [OPT_FOE_DAMAGE] = { "EnemyDamage", "ENEMY DAMAGE", kFoes, 7, 2, 0, Bof2FoesApply,
+        "How hard the attacks and spells of enemies hit your party. Poison and attacks that take a share of your HP stay as they are." },
     [OPT_CONFIRM] = { "ConfirmButton", "CONFIRM BUTTON", kConfirm, 2, 0, 0, Bof2ConfirmApply,
         "On a controller. B: the right button confirms, the bottom one cancels. A: the other way round." },
     [OPT_EXP] = { "ExpRate", "EXPERIENCE", kExp, 12, 0, 0, Bof2RewardsApply,
@@ -190,6 +195,8 @@ static const Option kOptions[OPT_COUNT] = {
         "Dologany is on the Warp list once you have been there." },
     [OPT_DE_BOOMBADA] = { "DeBoombada", "EASIER BOOMBADA", kOnOff, 2, 0, PAGE_DEFINITIVE, Bof2DefinitiveApply,
         "Twenty lessons are enough to learn the spell." },
+    [OPT_DE_HOUSES] = { "DeHouses", "SHARED HOUSES", kOnOff, 2, 0, PAGE_DEFINITIVE, Bof2HousesApply,
+        "In Township, people who open no shop can share a house. Not in the fifth one, and the cats need a house alone." },
     [OPT_DE_NAMES] = { "DeNames", "DEFINITIVE NAMES", kOnOff, 2, 0, PAGE_DEFINITIVE, Bof2BalanceApply,
         "Items, gear with a sign for its kind, and monsters. The story keeps the old names." },
     [OPT_DE_ENDING] = { "DeEnding", "PLAY ON AFTER THE END", kOnOff, 2, 0, PAGE_DEFINITIVE, NULL,

@@ -16,6 +16,7 @@ the Companion and in the in-game menu (**Esc**, or **Select+L**).
 | never run out of herbs | **Endless items:** what you use is not used up, in battle and in the menu | Gameplay |
 | level everybody at once | **Shared experience:** Half, Full or Equal. Equal also lifts everyone to the most experience anyone has | Definitive |
 | get the queen of Tunlan over with | **Skip the dungeon inside the queen:** all the fat in there counts as beaten. Turn it on before you go in or while you are inside | Gameplay |
+| have an easier game, or a harder one | **Enemy toughness** (their HP) and **Enemy damage:** 50% to 300%, bosses too | Gameplay |
 | hit harder than 999 | **Uncapped damage:** up to 9999 | Definitive |
 | grow past the limit | **Uncapped stats:** attack, defence, agility and AP up to 999 instead of 511 | Definitive |
 | change my party anywhere | **Change party:** press **E** or **L3** while you walk. Needs five members and a home in Township | Definitive |
@@ -29,6 +30,7 @@ the Companion and in the in-game menu (**Esc**, or **Select+L**).
 | find every chest and hidden item | **Field Guide** with **Spoilers** on, then press **M** or **R3** | Field Guide |
 | know what a monster drops | **Field Guide**, page Monsters. **Monster details:** Once met | Field Guide |
 | know the best shaman unions | **Field Guide**, page Shamans | Field Guide |
+| turn fewer people away in Township | **Shared houses** | Definitive |
 | not miss a tenant for Township | **Missable notices** | Field Guide |
 | learn Boombada without luck | **Easier Boombada:** twenty lessons are enough | Definitive |
 | play on as a hero with Infinity's power | **Play on after the ending:** 300 attack, 250 defence, 150 agility and 100 wisdom more for Ryu | Definitive |

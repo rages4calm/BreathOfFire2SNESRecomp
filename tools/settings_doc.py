@@ -12,6 +12,7 @@ STR = r'"((?:[^"\\]|\\.)*)"'
 PAGES = ["Game", "Gameplay", "Battles and menus", "Field Guide", "Definitive", "Stats and timer", "Comfort", "Widescreen", "Display",
          "Filters", "GBA version", "Performance", "Audio", "Music", "Reading", "Language", "Input", "Hotkeys", "RetroAchievements"]
 TIMES = [(str(n), f"{n + 1}x") for n in range(8)] + [("8", "16x")]
+DIFFICULTY = [("0", "50%"), ("1", "75%"), ("2", "Normal"), ("3", "125%"), ("4", "150%"), ("5", "200%"), ("6", "300%")]
 EXP_TIMES = TIMES + [("9", "32x"), ("10", "64x"), ("11", "Max")]
 PERCENT = [(str(n), f"{100 - 10 * n}%") for n in range(10)]
 SHADERS = ("CRT Soft, LCD Grid, HQ2x, HQ3x, HQ4x, xBRZ, Sharp, Warm Composite, and RetroArch's CRT-Royale, crt-guest-advanced, crt-geom, "
@@ -41,7 +42,7 @@ def rows():
             default = un(head[9]) if head[9] is not None else ""
             opts = [(un(a), un(b)) for a, b in re.findall(rf"\({STR}, {STR}\)", body[head.end():])]
             if not opts:
-                opts = EXP_TIMES if "ExpTimes" in body[head.end():] else TIMES if "Times" in body[head.end():] else PERCENT if "Range(0, 10)" in body[head.end():] else []
+                opts = DIFFICULTY if "Difficulty" in body[head.end():] else EXP_TIMES if "ExpTimes" in body[head.end():] else TIMES if "Times" in body[head.end():] else PERCENT if "Range(0, 10)" in body[head.end():] else []
             if s[-1] and "Translations.All" in body:
                 opts = [("", "English"), ("es", "Spanish"), ("fr", "French"), ("pt-BR", "Portuguese (Brazil)"), ("de", "German"), ("en-ryusui", "English (Ryusui's translation)"), ("en-definitive", "English (Definitive Edition)")]
             if "PalettePacks.Off" in body:

@@ -46,7 +46,7 @@ int TownTenant(int house)
 
 int TownWaiting(int i)
 {
-    if (!TownFounded() || FgFlag('N', 0x50 + kTown[i].house) || TownTenant(kTown[i].house) >= 0) return 0;
+    if (!TownFounded() || !TownRoom(i)) return 0;
     return !kTown[i].late || FgFlag('N', 0x20);
 }
 

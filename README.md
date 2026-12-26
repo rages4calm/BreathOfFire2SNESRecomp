@@ -34,7 +34,7 @@ Guide, a randomizer, Archipelago, music packs, translations and more than a hund
 |---|---|---|
 | **Ryusui's English translation** (v1.2b) | **Yes, already installed** | Translations and mods: **Turn on** |
 | **Definitive Edition** (v2.3), the whole hack | **Yes** | Translations and mods: **Get or add it**. One free download, left packed |
-| **The Definitive Edition's rules** with the original story | **Yes, built in** | 21 switches on the **Definitive** page |
+| **The Definitive Edition's rules** with the original story | **Yes, built in** | 22 switches on the **Definitive** page |
 | **Spanish, French, Portuguese and German translations** | **Yes** | Your own download, added on Translations and mods |
 | **Music packs (MSU-1)** | **Yes** | Your own pack, on the **Music** page |
 | **Faces and battle screen of the GBA version** | **Yes** | From your own GBA ROM, on **GBA version** |
@@ -85,13 +85,13 @@ missing. The game itself does not need it: `BreathOfFire2SNESRecomp.exe` asks fo
 Updates come from the Companion's **Updates** page and keep your saves and settings. New versions come out for Windows first; Linux and Android
 get one when something there needs fixing.
 
-**Linux and Steam Deck:** open `BreathOfFire2-0.5.2-Linux-x64.AppImage` from [**0.5.2**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.2), or unzip
-`breathoffire2-0.5.2-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
+**Linux and Steam Deck:** open `BreathOfFire2-0.5.6-Linux-x64.AppImage` from [**0.5.6**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.6), or unzip
+`breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-0.5.2-android-arm64.apk` from [**0.5.2**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.2) (64-bit ARM, Android 8 or newer). It has
-touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new and has not
-been run on a real phone or tablet yet, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
+**Android:** install `breathoffire2-0.5.6-android-arm64.apk` from [**0.5.6**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.6) (64-bit ARM, Android 8 or newer). It has
+touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run
+it on an AYANEO Pocket Micro 2; we have no Android device to test on ourselves, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
 
 ## The in-game menu: press Esc
@@ -159,11 +159,11 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 | | |
 |---|---|
 | **Picture** | [Widescreen 16:9, 21:9, 32:9](#picture) · 14 shaders (8 on Android) · smooth motion for 75 to 240 Hz · no sprite flicker · palette packs · colour-blind filters |
-| **Play** | [Sprint](#play) · instant text · battle speed to 4x · random battles off to 16x · experience to the maximum · zenny to 16x |
+| **Play** | [Sprint](#play) · instant text · battle speed to 4x · random battles off to 16x · easier or harder enemies · experience to the maximum · zenny to 16x |
 | **Saving and time** | [Save states with pictures](#saving-and-time) · rewind · fast-forward · resume where you quit · speedrun timer · lifetime stats |
 | **Battles and menus** | [Enemy HP](#battles-and-menus) · cursor memory · shop comparison · clearer descriptions · sorted bag · mouse · GBA look from your own copy |
 | **Field Guide** | [Maps with chests](#field-guide) · world map · monsters · shamans · Township · your notes |
-| **Definitive Edition and party** | [21 switches for its rules](#definitive-edition-and-party) · change party while you walk · shared experience · damage to 9999 · play on after the ending |
+| **Definitive Edition and party** | [22 switches for its rules](#definitive-edition-and-party) · change party while you walk · shared experience · damage to 9999 · play on after the ending |
 | **New games** | [Randomizer](#randomizer-and-archipelago) · Archipelago multiworld |
 | **Sound** | [MSU-1 music packs](#sound-and-reading) · jukebox with all 47 songs · text read aloud · captions |
 | **Languages** | [Ryusui's new English](#how-to-play-in-ryusuis-english-translation), installed already · the whole [Definitive Edition](#how-to-play-the-definitive-edition), Spanish, French, Brazilian Portuguese and German, from your own download |
@@ -205,6 +205,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 - **Random battles:** none, 1/4, 1/2, normal, or up to 16 times as many.
 - **Better Holy Scarf and Collar:** they really halve or double random battles, whoever in the party wears them. **Smoke stops battles** does
   what its name says for 128 steps. In the original all three do so little that they seem broken.
+- **Easier or harder:** **Enemy toughness** (their HP) and **Enemy damage** go from 50% to 300%, bosses too.
 - **Experience** up to 64x, or **Max**: 160,000 for everyone, every battle. **Zenny** up to 16x.
 - **God mode**: nothing hurts the party, and HP and AP are always full. **Endless items**: what you use is not used up.
 - **Skip the dungeon inside the queen** of Tunlan, if you have seen enough of it.
@@ -363,6 +364,7 @@ There are no Game Genie codes; settings do the same jobs. All are off until you 
 | never lose a fight | **God mode** |
 | never run out of herbs | **Endless items** |
 | get the queen of Tunlan over with | **Skip the dungeon inside the queen** |
+| an easier or a harder game | **Enemy toughness** and **Enemy damage**, from 50% to 300% |
 | hit harder, grow further | **Uncapped damage** (9999) and **Uncapped stats** (999) |
 | never lose progress | **Save states** (Shift+F1 to F4, load with F1 to F4), **Rewind** (F8) |
 | skip the waiting | **Fast-forward** (hold Tab), **Battle speed**, **Instant text** |
@@ -651,6 +653,7 @@ packs below only Ryusui's translation is included, with its readme, as the readm
 **Contributors to this port**
 - [**g8x0**](https://github.com/g8x0): the translations' first start with changed game data, playing on without a sound device, gamepads that lost their place, complete logs, the reason when the game cannot start on
   Android, the layout for unfolded phones, in-game saves kept when a translation loads a save state, records of their own for randomizer games, and more.
+- [**TheSparda**](https://github.com/TheSparda): a handheld's own controller that stopped working after sleep on Android.
 
 **Framework and tools**
 - [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) by **mstan** and contributors, the static recompilation

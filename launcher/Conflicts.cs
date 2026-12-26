@@ -15,13 +15,13 @@ public static class Conflicts
     /// <summary>config.ini keys that work in translations with a program of their own (kProven in src/bof2_lang.c).</summary>
     public static readonly IReadOnlySet<string> Proven = new HashSet<string>
     {
-        "TextSpeed", "RandomBattles", "ScarfCollar", "ExpRate", "ZennyRate", "MaxStats", "GodMode", "EndlessItems", "SkipQueen", "ConfirmButton", "ReduceFlashing", "WaveEffects", "Widescreen",
+        "TextSpeed", "RandomBattles", "ScarfCollar", "EnemyToughness", "EnemyDamage", "ExpRate", "ZennyRate", "MaxStats", "GodMode", "EndlessItems", "SkipQueen", "ConfirmButton", "ReduceFlashing", "WaveEffects", "Widescreen",
         "SmoothBattles", "FixCrashes", "FixAgilityUp", "FixShamanLuck", "FixKuwadora", "FixBabaruku", "FixEnemyMagic",
         "OriginalMusic", "PackVolume", "AfterBattle", "FastForwardMusic",
         "BattleSpeed", "SharedExp", "PartyChange", "UncapDamage", "UncapStats", "EnemyHp", "CursorMemory", "SortBag", "Stats", "Timer", "TimerStart", "TimerSplits", "TimerCorner", "SmoothMotion",
         "FieldGuide", "GuideKey", "GuideMonsters", "GuideSpoilers", "MissableNotices", "GuideWindow",
         "DeEnemies", "DeItems", "DeSpells", "DeLearn", "DeStart", "DeLevels", "DeDrops", "DeShops", "DeWisdom",
-        "DeStatus", "DeElements", "DeGear", "DeSkills", "DeFusion", "DeSmoke", "DeWarp", "DeBoombada", "DeEnding",
+        "DeStatus", "DeElements", "DeGear", "DeSkills", "DeFusion", "DeSmoke", "DeWarp", "DeBoombada", "DeHouses", "DeEnding",
     };
     /// <summary>What the Definitive Edition does itself, besides every key that starts with "De" (kIn in src/bof2_lang.c).</summary>
     public static readonly IReadOnlySet<string> BuiltIn = new HashSet<string> { "FixAgilityUp", "FixShamanLuck", "SharedExp", "PartyChange", "UncapDamage", "UncapStats" };

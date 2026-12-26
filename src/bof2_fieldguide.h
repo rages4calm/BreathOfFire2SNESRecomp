@@ -34,6 +34,9 @@ void Bof2GuideTest(const char *args, char *out, size_t cap);
 
 /* ---- the record */
 enum { FG_NOTES = 64, FG_NOTE_KINDS = 8 };
+int TownShared(void);                    /* bof2_houses.c: several people to a house */
+int TownTogether(int a, int b);           /* can these two live in one house */
+int TownRoom(int i);                     /* could person i still move in, as far as the house goes */
 typedef struct FgNote { uint16 map; uint8 x, y, kind; } FgNote;
 extern const char *const kFgNoteKinds[FG_NOTE_KINDS];
 

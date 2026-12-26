@@ -61,13 +61,13 @@ enum { kLangCount = sizeof kLangs / sizeof kLangs[0], kHeader = 0x200, kMaxPatch
 
 /* Options proven in the translations (and the hack) with their own code (docs/LANGUAGES.md has the checks). */
 static const char *const kProven[] = {
-    "TextSpeed", "RandomBattles", "ScarfCollar", "ExpRate", "ZennyRate", "MaxStats", "GodMode", "EndlessItems", "SkipQueen", "ConfirmButton", "ReduceFlashing", "WaveEffects", "Widescreen",
+    "TextSpeed", "RandomBattles", "ScarfCollar", "EnemyToughness", "EnemyDamage", "ExpRate", "ZennyRate", "MaxStats", "GodMode", "EndlessItems", "SkipQueen", "ConfirmButton", "ReduceFlashing", "WaveEffects", "Widescreen",
     "SmoothBattles", "FixCrashes", "FixAgilityUp", "FixShamanLuck", "FixKuwadora", "FixBabaruku", "FixEnemyMagic",
     "OriginalMusic", "PackVolume", "AfterBattle", "FastForwardMusic",
     "BattleSpeed", "SharedExp", "PartyChange", "UncapDamage", "UncapStats", "EnemyHp", "CursorMemory", "SortBag", "Stats", "Timer", "TimerStart", "TimerSplits", "TimerCorner", "SmoothMotion",
     "FieldGuide", "GuideKey", "GuideMonsters", "GuideSpoilers", "MissableNotices", "GuideWindow",
     "DeEnemies", "DeItems", "DeSpells", "DeLearn", "DeStart", "DeLevels", "DeDrops", "DeShops", "DeWisdom",
-    "DeStatus", "DeElements", "DeGear", "DeSkills", "DeFusion", "DeSmoke", "DeWarp", "DeBoombada", "DeEnding",
+    "DeStatus", "DeElements", "DeGear", "DeSkills", "DeFusion", "DeSmoke", "DeWarp", "DeBoombada", "DeHouses", "DeEnding",
 };
 
 static const Lang *s_lang;         /* playing now; NULL: English */

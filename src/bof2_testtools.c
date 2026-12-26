@@ -14,6 +14,9 @@
  *              game.command("dump", "<file>") writes what it was drawn from (tools/widescreen/check.py).
  *   Cost       BOF2_COST_LOG=<file> writes "frame milliseconds" for the emulation of every frame (not drawing
  *              or presenting), to find the frames that could make the game stutter.
+ *   Pads       BOF2_PADS="30:+a 60:away 90:+b 120:-a 150:back 180:!b 185:?" plugs made-up controllers a and b in and out, sends the app to
+ *              the background and back, holds (!) and lets go (.) the right face button, and logs what players 1 and 2 press, each at its frame.
+ *              v and ^ press and let go of a key, "200:vTab 260:^Tab" (V and A: with Shift held).
  *   Hashes     BOF2_HASH_LOG=<file> writes "frame hash" of work RAM at the start of every frame, to compare a
  *              build with the interpreter. BOF2_HASH_DUMP=<frame>:<file> writes work RAM itself at one frame.
  */
@@ -53,11 +56,14 @@ uint32 Bof2TestFormation(CpuState *cpu, uint32 pc24) { (void)cpu; (void)pc24; re
 #include "host_paths.h"
 #include "lua_bridge.h"
 #include "snes/ppu.h"
+#include "snes/snes.h"
 #include "snes_hud.h"
 #include "snes_rewind.h"
 #include "snes_settings_menu.h"
 
 extern Ppu *g_ppu;
+extern Snes *g_snes;
+extern char g_bof2_foe_seen[32];   /* bof2_foes.c */
 
 #define FORMATION_HOOK 0xC0DF25u
 static int s_formation = -1;
@@ -200,6 +206,7 @@ static int GameCommand(const char *name, const char *args, char *result, size_t 
         return 1;
     }
     if (!strcmp(name, "gba")) return Bof2GbaTest(args, result, cap);   /* "rom PATH", "patch PATH" ("-" for none), "" */
+    if (!strcmp(name, "foe")) { snprintf(result, cap, "%s", g_bof2_foe_seen); return 1; }
     if (!strcmp(name, "gauges")) { snprintf(result, cap, "%d", Bof2EnemyHpDrawn()); return 1; }
     if (!strcmp(name, "gbaui")) {   /* the battle window the GBA look last drew, and a sum of the whole picture */
         uint32 h = 2166136261u;
@@ -355,8 +362,60 @@ static void StartCost(void)
     s_cost_from = SDL_GetPerformanceCounter();
 }
 
+#if SNESRECOMP_SDL3
+/* A handheld's own controller leaves and comes back as a new device around a sleep (issue 26): BOF2_PADS, above. */
+static void PadScript(void)
+{
+    static SDL_JoystickID id[2];
+    static SDL_Joystick *joy[2];
+    static const char *next;
+    static long frame;
+    static int began;
+    if (!began) { began = 1; next = getenv("BOF2_PADS"); }
+    for (frame++; next && *next;) {
+        char word[16];
+        long at;
+        int n = 0;
+        if (sscanf(next, " %ld:%15s%n", &at, word, &n) < 2 || at > frame) return;
+        next += n;
+        const int pad = word[1] == 'b';
+        SDL_Event e;
+        memset(&e, 0, sizeof e);
+        if (word[0] == '+') {
+            SDL_VirtualJoystickDesc d;
+            SDL_INIT_INTERFACE(&d);
+            d.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+            d.vendor_id = d.product_id = 1;
+            d.naxes = SDL_GAMEPAD_AXIS_COUNT;
+            d.nbuttons = 15;
+            d.name = pad ? "Pad b" : "Pad a";
+            id[pad] = SDL_AttachVirtualJoystick(&d);
+            joy[pad] = SDL_OpenJoystick(id[pad]);
+        } else if (word[0] == '-') { SDL_CloseJoystick(joy[pad]); SDL_DetachVirtualJoystick(id[pad]); }
+        else if (word[0] == '!' || word[0] == '.') SDL_SetJoystickVirtualButton(joy[pad], SDL_GAMEPAD_BUTTON_EAST, word[0] == '!');
+        else if (!strcmp(word, "away")) { e.type = SDL_EVENT_WILL_ENTER_BACKGROUND; SDL_PushEvent(&e); e.type = SDL_EVENT_DID_ENTER_BACKGROUND; SDL_PushEvent(&e); }
+        else if (!strcmp(word, "back")) { e.type = SDL_EVENT_WILL_ENTER_FOREGROUND; SDL_PushEvent(&e); e.type = SDL_EVENT_DID_ENTER_FOREGROUND; SDL_PushEvent(&e); }
+        else if (strchr("vV^A", word[0])) {
+            const int down = word[0] == 'v' || word[0] == 'V';
+            e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP;
+            e.key.windowID = 0;
+            e.key.down = down;
+            e.key.scancode = SDL_GetScancodeFromName(word + 1);
+            e.key.mod = word[0] == 'V' || word[0] == 'A' ? SDL_KMOD_LSHIFT : SDL_KMOD_NONE;
+            e.key.key = SDL_GetKeyFromScancode(e.key.scancode, SDL_KMOD_NONE, false);
+            SDL_PushEvent(&e);
+        }
+        else fprintf(stderr, "[pads] frame %ld, %llu ms: player 1 %04X, player 2 %04X\n", frame, (unsigned long long)SDL_GetTicks(), g_snes->input1_currentState, g_snes->input2_currentState);
+        if (strchr("+-ab", word[0])) fprintf(stderr, "[pads] frame %ld: %s\n", frame, word);
+    }
+}
+#endif
+
 void Bof2TestToolsBeforeFrame(void)
 {
+#if SNESRECOMP_SDL3
+    PadScript();
+#endif
     HashFrame();
     StartCost();
 }

@@ -33,6 +33,7 @@ mouse works too: click a page or a line, drag the map, turn the wheel to zoom.
   (docs/FIXES.md) is on.
 - **Town.** The six houses and who can live in each. You see the people you have met; Spoilers shows all of them, where
   they wait, what they do and what they sell. A house takes one person for good, so the page lists who you give up.
+  With "Shared houses" (Definitive page) people who open no shop can live together.
 - **Notes.** Press X on a map to put a flag where you stand, or under the cross after you moved the map, and choose
   what it is for: "Come back later", "Closed door", "Chest out of reach" and so on. 64 notes at most.
 

@@ -19,6 +19,7 @@ settings menu gives an `ERROR` line instead of losing rows silently.
 | `RandomBattles` | 0 off, 1 1/4, 2 1/2, 3 normal, 4 2x, 5 3x, 6 4x, 7 8x, 8 16x | 3 |
 | `ScarfCollar` | 0 off, 1 on | 0 |
 | `BattleSpeed` | 0 normal, 1 2x, 2 3x, 3 4x | 0 |
+| `EnemyToughness`, `EnemyDamage` | 0 50%, 1 75%, 2 normal, 3 125%, 4 150%, 5 200%, 6 300% | 2 |
 | `ExpRate`, `ZennyRate` | 0 to 7 for 1x to 8x, 8 for 16x. `ExpRate` also 9 for 32x, 10 for 64x, 11 for the maximum | 0 |
 | `MaxStats` | 0 off, 1 on | 0 |
 | `GodMode`, `EndlessItems`, `SkipQueen` | 0 off, 1 on | 0 |
@@ -47,6 +48,15 @@ sends it round again to `$C0:751C` while it is only writing letters: 3 letters a
 which fills a page in about three frames. It stops at every state other code waits for: page end, choice, scrolling,
 message finished. Pauses written into the text, pages that turn themselves in time with a scene, and lines the player
 may not hurry keep their original timing.
+
+## Enemy toughness and damage (`bof2_foes.c`)
+
+Toughness multiplies the HP an enemy is given when it enters a battle (`$C0:E186`), so it counts from the next battle on. Enemies
+with 65535 HP cannot be beaten and keep that. Barubary and Deathevn change how they fight at a fixed number of HP; those looks
+(`$C2:78E9`, `$C2:5108`, `$C2:528D`, `$C2:6842`) see the HP as it would be without the option, so they change at the same share of their HP.
+
+Damage multiplies what an attack (`$C2:4BF5`) or a spell (`$C2:4CE6`) of an enemy does to a member, up to 999, before it is shown.
+Healing, poison and attacks that take a share of the HP are left alone. The Field Guide lists the HP from the cartridge.
 
 ## Run (`bof2_run.c`)
 

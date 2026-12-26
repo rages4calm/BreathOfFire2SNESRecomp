@@ -60,6 +60,8 @@ public static partial class NativeConfig
     private static readonly (string Value, string Label)[] Times = Enumerable.Range(0, 8).Select(n => ($"{n}", $"{n + 1}x")).Append(("8", "16x")).ToArray();
     private static readonly (string Value, string Label)[] ExpTimes = Times.Concat(new[] { ("9", "32x"), ("10", "64x"), ("11", "Max") }).ToArray();
 
+    private static readonly (string Value, string Label)[] Difficulty = [("0", "50%"), ("1", "75%"), ("2", "Normal"), ("3", "125%"), ("4", "150%"), ("5", "200%"), ("6", "300%")];
+
     /// <summary>Every row of the Definitive page.</summary>
     public static IEnumerable<string> DefinitiveIds => Fields.Where(f => f.Option.Section == "Definitive").Select(f => f.Option.Id);
 
@@ -94,6 +96,10 @@ public static partial class NativeConfig
         Choice("play.battle_speed", "Gameplay", "Battle speed", "Gameplay", "BattleSpeed", "0",
             "How fast attacks, spells and enemy turns play out. Battle menus and messages keep their speed, and so does the music.",
             ("0", "Normal"), ("1", "2x"), ("2", "3x"), ("3", "4x")),
+        Choice("play.enemy_toughness", "Gameplay", "Enemy toughness", "Gameplay", "EnemyToughness", "2",
+            "How much HP enemies have, bosses too. Counts from the next battle on. Turn it down for an easier game, up for a harder one.", Difficulty),
+        Choice("play.enemy_damage", "Gameplay", "Enemy damage", "Gameplay", "EnemyDamage", "2",
+            "How hard the attacks and spells of enemies hit your party. Poison and attacks that take a share of your HP stay as they are.", Difficulty),
         Choice("play.exp", "Gameplay", "Experience", "Gameplay", "ExpRate", "0",
             "Multiplies the experience each battle gives. Max: every battle gives everyone in it 160,000, the most the results can show. That is level 29 or so after the first one.", ExpTimes),
         Choice("play.zenny", "Gameplay", "Zenny", "Gameplay", "ZennyRate", "0",
@@ -240,6 +246,8 @@ public static partial class NativeConfig
             "Dologany is on the Warp list once you have been there.", ("0", "Off"), ("1", "On")),
         Choice("de.boombada", "Definitive", "Easier Boombada", "Gameplay", "DeBoombada", "0",
             "Twenty lessons are enough to learn the spell. In the original it takes luck as well.", ("0", "Off"), ("1", "On")),
+        Choice("de.houses", "Definitive", "Shared houses", "Gameplay", "DeHouses", "0",
+            "In Township, people who open no shop can share a house, so you turn fewer of them away. The fifth house still takes one person, and so does the one with the cats.", ("0", "Off"), ("1", "On")),
         Choice("de.names", "Definitive", "Definitive names", "Gameplay", "DeNames", "0",
             "Items, gear and monsters have the names of the Definitive Edition, shortened to the eight letters that fit the original's windows. A small sign in front of each weapon and piece of armor shows its kind: sword, dagger, bow, claws, staff, ring, whip, armor, clothes, helmet, shield or gloves. The story text keeps the old names, and so do people in it.", ("0", "Off"), ("1", "On")),
         Choice("de.ending", "Definitive", "Play on after the ending", "Gameplay", "DeEnding", "0",

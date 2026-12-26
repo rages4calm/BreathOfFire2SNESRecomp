@@ -1,5 +1,20 @@
 # Changes
 
+## 0.5.6
+
+For Windows, Linux and Android. Linux and Android also get everything new since 0.5.2, listed below.
+
+- **Android: a handheld's own controller works again after sleep.** Android takes the built-in controller away when the device sleeps and brings it back
+  as a new one. The game gave it to player 2, whom this game does not listen to, so the buttons were dead until a restart. Now it goes back to player 1.
+  Thanks to TheSparda, who reported it, found the cause and wrote the first fix.
+- **New options: Enemy toughness and Enemy damage**, on the Gameplay page. Each goes from 50% to 300%, bosses too. Bosses that change how they fight when
+  they are hurt still do it at the same share of their HP.
+- **New option: Shared houses**, on the Definitive page. In Township, people who open no shop can live together in one house, so you turn fewer of them
+  away. A shop still needs its house alone, as do the one with the cats and the one who keeps things safe. The fifth house takes one person, as before.
+  The Field Guide's Town page shows who can still move in. The idea is from the Definitive Edition.
+- **Engine fixes by g8x0:** a save state that cannot be written completely no longer replaces the one before it, fast-forward stops when you let go of a
+  key with Shift, controllers whose D-pad reports as a stick work, and long messages on the screen wrap.
+
 ## 0.5.5
 
 Windows only. Android and Linux stay on 0.5.2.

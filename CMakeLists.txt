@@ -85,6 +85,8 @@ target_sources(BreathOfFire2SNESRecomp PRIVATE
     src/bof2_rewards.c
     src/bof2_cheats.c
     src/bof2_cursor.c
+    src/bof2_foes.c
+    src/bof2_houses.c
     src/bof2_share.c
     src/bof2_stats.c
     src/bof2_uncap.c

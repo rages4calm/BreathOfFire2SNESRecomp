@@ -32,6 +32,7 @@ the hack does. None of the hack's code, text, music or pictures is here.
 | `DeSmoke` | Smoke stops battles | none for 128 steps (original: fewer, for 64) |
 | `DeWarp` | Warp to Dologany | once it has been visited; you land inside, as in the hack |
 | `DeBoombada` | Easier Boombada | twenty lessons |
+| `DeHouses` | Shared houses | in Township, people who open no shop can live together |
 | `DeNames` | Definitive names | items, gear with a sign for its kind, monsters |
 | `DeEnding` | Play on after the ending | a button at the last picture; Infinity's strength for Ryu |
 
@@ -58,6 +59,7 @@ game never uses. Stats are worked out again at the start of a frame, outside bat
 | Smoke | `$C3:2774`; steps left in `$12F2` |
 | Warp list and arrivals | `$C3:A5CA`, `$C4:3095` |
 | Boombada's teacher | `$C3:C05B`; lessons in `$7E:502F` |
+| Shared houses (`bof2_houses.c`) | `$C3:C04C`, `$C3:C05B`; tenants in flags `$58`-`$72` of `$7E:55E0`; three people get a place of their own at `$C3:BC68` |
 | The end | chapter `$0C8C` 10, scene 6, step $18 |
 
 Gear: DreamBR halves AP costs in battle and in the field. DmndBR and KingHT stop instant death. LifeBR halves elemental
