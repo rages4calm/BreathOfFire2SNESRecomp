@@ -24,7 +24,8 @@
  *
  * Test builds: BOF2_MOTION_HZ=<hz> stands in for the screen's refresh rate, BOF2_MOTION_TEST=<dir> draws each shown
  * field at alpha 1 and checks it against the field, dot by dot, and writes motion.csv; with BOF2_MOTION_FROM and _TO the
- * pictures a screen of that rate would get in those frames are written as well. */
+ * pictures a screen of that rate would get in those frames are written as well. BOF2_MOTION_VSYNC=0/1 forces who paces
+ * the pictures, BOF2_MOTION_WAIT=<ms> makes each frame wait while the display paces them. */
 #include "bof2_motion.h"
 
 #include <math.h>
@@ -37,6 +38,20 @@
 #include "host_main.h"
 #include "snes/ppu.h"
 #include "snes_motion.h"
+
+#ifdef _WIN32
+#include <windows.h>
+static double NowMs(void)
+{
+    LARGE_INTEGER f, c;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&c);
+    return (double)c.QuadPart * 1000.0 / (double)f.QuadPart;
+}
+#else
+#include <time.h>
+static double NowMs(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
+#endif
 
 extern Ppu *g_ppu;
 
@@ -99,11 +114,13 @@ typedef struct Game {
 _Static_assert(sizeof(Game) <= BOF2_MOTION_GAME_BYTES, "BOF2_MOTION_GAME_BYTES");
 
 static void TestField(const SnesMotionRecord *r);
+static void WatchPace(void);
 
 static int s_over_now, s_over_on;   /* something was painted over the picture: this field's; the latest record's */
 
 void Bof2MotionCapture(struct SnesMotionRecord *r)
 {
+    WatchPace();
     s_over_on = s_over_now;
     s_over_now = 0;
     Game *g = r->game;
@@ -314,7 +331,40 @@ double Bof2MotionPresentationHz(double refresh)
     return Active() && s_refresh >= 65 ? s_refresh : 0;   /* a 60 Hz screen already shows every frame once */
 }
 
-int Bof2MotionPresentationVsync(void) { return Active(); }
+/* Who paces the pictures: the display (each one waits for its refresh, the most even) or the host's timer. On some fast
+ * displays waiting costs more than one refresh: in the Breath of Fire 1 port a player's log at 200 Hz shows about 20 ms a
+ * picture, so the game ran at 50 frames a second and its sound stuttered. So the display paces only below kVsyncMaxHz,
+ * and only while the game keeps its speed that way. */
+enum { kVsyncMaxHz = 90, kPaceFrames = 60, kPaceStrikes = 2 };
+static int s_too_slow;                       /* waiting cost game speed: the timer, until the option is set again */
+static int s_test_vsync = -1, s_test_wait;   /* BOF2_MOTION_VSYNC, BOF2_MOTION_WAIT */
+
+int Bof2MotionPresentationVsync(void)
+{
+    if (!Active()) return 0;
+    if (s_test_vsync >= 0) return s_test_vsync;
+    return s_refresh < kVsyncMaxHz && !s_too_slow;
+}
+
+/* Once a game frame. Two windows of 60 frames in a row under 57 frames a second: stop waiting. A gap (the menu, a pause,
+ * a window being dragged) starts over. */
+static void WatchPace(void)
+{
+    static double start, last;
+    static int frames, strikes;
+    if (!Bof2MotionPresentationVsync()) { frames = strikes = 0; last = 0; return; }
+    if (s_test_wait > 0) for (const double until = NowMs() + s_test_wait; NowMs() < until;) {}
+    const double now = NowMs();
+    if (!(last > 0) || now - last > 250) { start = last = now; frames = strikes = 0; return; }
+    last = now;
+    if (++frames < kPaceFrames) return;
+    strikes = (now - start) / frames > 1000.0 / 57 ? strikes + 1 : 0;
+    start = now;
+    frames = 0;
+    if (strikes < kPaceStrikes) return;
+    s_too_slow = 1;
+    fprintf(stderr, "[motion] waiting for the %.0f Hz display slowed the game; the timer paces the pictures now\n", s_refresh);
+}
 
 static int ScaleFor(double hz) { return hz < 65 ? 1 : hz < 100 ? 4 : hz < 130 ? 2 : hz < 200 ? 3 : 4; }
 
@@ -336,9 +386,12 @@ void Bof2MotionApply(void)
     const int on = Active();
 #if BOF2_TEST_TOOLS
     if (getenv("BOF2_MOTION_HZ")) s_test_hz = atof(getenv("BOF2_MOTION_HZ"));
+    if (getenv("BOF2_MOTION_VSYNC")) s_test_vsync = atoi(getenv("BOF2_MOTION_VSYNC")) != 0;
+    if (getenv("BOF2_MOTION_WAIT")) s_test_wait = atoi(getenv("BOF2_MOTION_WAIT"));
 #endif
     if (on == was) return;
     was = on;
+    s_too_slow = 0;
     memset(s_builds, 0, sizeof s_builds);
     s_builds[s_build = 0].closed = 1;
     Bof2Arm(kHookObject, on);

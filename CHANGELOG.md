@@ -1,5 +1,14 @@
 # Changes
 
+## 0.5.8
+
+Windows only. Android and Linux stay on 0.5.6.
+
+- **Smooth motion can no longer slow the game on fast screens.** With Smooth motion on, the game waited for the screen before every picture. On some fast
+  screens that wait is so long that the game runs at about 50 frames a second instead of 60 and the sound stutters. A player saw this on a 200 Hz screen
+  in the Breath of Fire 1 port, and this port waited in the same way. From 90 Hz up the game now keeps its own time. On slower screens it still waits,
+  but stops doing so when that costs speed.
+
 ## 0.5.7
 
 Windows only. Android and Linux stay on 0.5.6.
