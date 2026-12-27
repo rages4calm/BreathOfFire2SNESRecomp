@@ -37,7 +37,11 @@ The game saves when you leave the app, so a call or an empty battery costs nothi
 **Uninstalling the app deletes its saves.** On the Companion's **Saves** page, *Save a copy elsewhere…* first, and *Add
 a backup from a file…* brings them back.
 
-Install a newer APK over the old one; saves and settings stay. If Android refuses, the file is not from this project's
+The Companion says when there is a new version for Android. Open **Updates**, press **Download in the browser**, and open the file when it is there. Android
+installs it over the app, and saves and settings stay. Do not remove the app first. Most releases are for Windows only; the page shows the ones that have an
+Android file.
+
+Versions before 0.5.10 never find an update. Install the newer APK over them by hand once. If Android refuses, the file is not from this project's
 release page.
 
 ## When something goes wrong

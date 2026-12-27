@@ -89,7 +89,7 @@ get one when something there needs fixing.
 `breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-0.5.6-android-arm64.apk` from [**0.5.6**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.6) (64-bit ARM, Android 8 or newer). It has
+**Android:** install `breathoffire2-0.5.10-android-arm64.apk` from [**0.5.10**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.10) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run
 it on an AYANEO Pocket Micro 2; we have no Android device to test on ourselves, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
@@ -490,7 +490,8 @@ release page.
 
 **Is there a version for Android, Linux, Steam Deck or Mac?** Yes, except Mac: see [docs/ANDROID.md](docs/ANDROID.md) and [docs/LINUX.md](docs/LINUX.md).
 
-**How do I update?** Companion, **Updates**. Or unzip the new version over the old one. Settings and saves stay.
+**How do I update?** Companion, **Updates**. Or unzip the new version over the old one. Settings and saves stay. On Android the page finds updates from 0.5.10
+on; from an older version, install the new APK over the app once.
 
 ### Saves
 

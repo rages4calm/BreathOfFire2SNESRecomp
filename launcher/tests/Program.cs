@@ -459,6 +459,15 @@ try
         published_at = "2026-01-01T00:00:00Z", assets = new[] { new { name = asset, browser_download_url = link, size = 10, digest = "sha256:" + new string('a', 64) } } } });
     Check(UpdateFeed.PickLatest(feed, adapter.UpdateSource, "windows-x64") is { } found && found.Version.ToString() == "0.2.0", "a release is found by its zip name");
     {
+        // Most releases are for Windows only: each system must find the newest one that has its file (issue 31).
+        object Of(string version, params string[] files) => new { tag_name = "v" + version, name = version, body = "", draft = false, prerelease = false, html_url = "https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v" + version,
+            assets = files.Select(name => new { name, size = 10, browser_download_url = $"https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/download/v{version}/{name}" }).ToArray() };
+        var mixed = JsonSerializer.Serialize(new[] { Of("0.5.10", "breathoffire2-0.5.10-windows-x64.zip"),
+            Of("0.5.6", "breathoffire2-0.5.6-android-arm64.apk", "breathoffire2-0.5.6-linux-x64.zip", "breathoffire2-0.5.6-windows-x64.zip"), Of("0.5.2", "breathoffire2-0.5.2-android-arm64.apk") });
+        foreach (var (system, version) in new[] { ("windows-x64", "0.5.10"), ("linux-x64", "0.5.6"), ("android-arm64", "0.5.6") })
+            Check(UpdateFeed.PickLatest(mixed, adapter.UpdateSource, system)?.Version.ToString() == version, $"{system} finds {version}, the newest with its file");
+    }
+    {
         var parent = Path.Combine(root, "Games", "Breath of Fire II");
         var old = Path.Combine(parent, "v0.1.0");
         Directory.CreateDirectory(Path.Combine(old, "saves"));

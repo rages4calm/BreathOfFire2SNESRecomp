@@ -1,5 +1,17 @@
 # Changes
 
+## 0.5.10
+
+For Windows and Android. Linux stays on 0.5.6. Android also gets everything new since 0.5.6, listed below.
+
+- **Fixed: Android never found an update.** The app did not know the name of its own download, so it always said there was none. Now the Companion tells you
+  about a new version, and **Updates** has **Download in the browser**; Android then installs it over the app, with saves and settings kept. **It works from this
+  version on, so this one has to be installed by hand once.** Thanks to amnher for the report.
+- **The Companion moved to the Companion Launcher kit 0.28.0.** On Android and Linux, a file picked with Browse is saved at once, Play stays on the screen when the
+  phone is held sideways, and the launcher no longer uses the processor while it does nothing. On Windows, nothing is cut off when Windows' display scaling
+  is above 100%, and pages no longer flicker when they change. "Press…" on the Controller page ends by itself instead of waiting for ever, and
+  a restore of saves that fails half way puts everything back. Several of these fixes are by g8x0.
+
 ## 0.5.9
 
 Windows only. Android and Linux stay on 0.5.6.

@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Companion.Launcher.Avalonia;
 using Companion.Launcher.Core;
+using Companion.Launcher.Updates;
 
 // The whole way of a phone player: choose the ROM, press Play, open every page, change every setting there is, use the tools.
 internal static class Program
@@ -122,6 +123,30 @@ internal static class Program
             view.Navigate("tools"); Pump();
             Press("tool-run:report");
             Check(shared.Contains("made up for the test") && shared.Contains("a test phone"), "the problem report holds the last error");
+            // The Updates page as an older app shows it, with a release that has no .apk on top (issue 31).
+            {
+                string Entry(string version, string file) => $$"""{"tag_name":"v{{version}}","name":"{{version}}","body":"","draft":false,"prerelease":false,"html_url":"https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v{{version}}","assets":[{"name":"{{file}}","size":10,"browser_download_url":"https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/download/v{{version}}/{{file}}"}]}""";
+                var feed = "[" + Entry("9.0.1", "breathoffire2-9.0.1-windows-x64.zip") + "," + Entry("9.0.0", "breathoffire2-9.0.0-android-arm64.apk") + "]";
+                var live = Environment.GetEnvironmentVariable("BOF2_LIVE_UPDATES") == "1";
+                foreach (var (installed, offered) in new[] { ("0.5.0", true), (live ? "99.0.0" : "9.0.0", false) })
+                {
+                    window.Close();
+                    var adapter = new GameAdapter(Path.Combine(root, "updates-" + installed), game);
+                    var service = new UpdateService(new Installed(adapter, installed), live ? null : new Feed(feed), "android-arm64");
+                    window = new Window { Width = 412, Height = 915, Content = view = new CompanionView(new LauncherController(ToolWords.Watch(adapter)), launches, service) };
+                    window.Show(); Pump();
+                    view.Navigate("updates"); Pump();
+                    if (Find("update-check") is { IsEnabled: true }) Press("update-check");
+                    for (var i = 0; i < 600 && Find("update-page") is null; i++) { Pump(); Thread.Sleep(25); }
+                    Check((Find("update-download") is not null) == offered, installed + (offered ? ": the newest .apk is offered" : ": nothing newer, nothing offered"));
+                    Look("updates-" + installed);
+                    if (!offered) continue;
+                    var found = service.CheckAsync().GetAwaiter().GetResult();
+                    Console.WriteLine($"{(live ? "live" : "made up")}: {service.DownloadAddress(found.Latest!)}");
+                    Check(service.DownloadAddress(found.Latest!).AbsolutePath.EndsWith("-android-arm64.apk"), "its button leads to the .apk");
+                }
+                Check(new UpdateService(new GameAdapter(Path.Combine(root, "version"), game), new Feed(feed), "android-arm64").CurrentVersion is not null, "the app knows its own version");
+            }
             Console.WriteLine($"{{\"passed\":true,\"checks\":{checks}}}");
             return 0;
         }
@@ -138,4 +163,20 @@ internal static class Program
     };
 
     private static void Pump() { Dispatcher.UIThread.RunJobs(); AvaloniaHeadlessPlatform.ForceRenderTimerTick(); Dispatcher.UIThread.RunJobs(); }
+}
+
+/// <summary>The adapter as an app of another version has it.</summary>
+internal sealed class Installed(IUpdatableGame game, string version) : IUpdatableGame
+{
+    public UpdateSource UpdateSource => game.UpdateSource;
+    public string? CurrentVersion => version;
+    public string UpdateDataDirectory => game.UpdateDataDirectory;
+    public string InstallDirectory => game.InstallDirectory;
+}
+
+/// <summary>Answers every request with one release list; nothing goes to the network.</summary>
+internal sealed class Feed(string body) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel) =>
+        Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json"), RequestMessage = request });
 }
