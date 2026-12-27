@@ -40,7 +40,8 @@ def main():
     before = (folder / LIST).read_text().splitlines() if (folder / LIST).exists() else []
     for name in set(before) - set(new): (folder / name).unlink(missing_ok=True)   # only what an earlier release brought
     (folder / LIST).write_text("\n".join(sorted(new)) + "\n")
-    (folder / "diagnostics" / "on.txt").write_text("The marking keys are on while this file is here: B mark, N note, comma copy.\n")
+    (folder / "diagnostics" / "on.txt").unlink(missing_ok=True)   # our switch up to 0.5.8; now it turns on the toolkit's own marking keys
+    (folder / "diagnostics" / "bof2-marks.txt").write_text("The marking keys are on while this file is here: B mark, N note, comma copy.\n")
     if a.rom and not (folder / "rom.cfg").exists(): (folder / "rom.cfg").write_text(str(a.rom.resolve()))
     if a.shortcut:
         q = lambda p: "'" + str(p).replace("'", "''") + "'"

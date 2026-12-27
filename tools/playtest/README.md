@@ -30,7 +30,7 @@ python tools/playtest/lab.py --rom <rom> --state <s.sav> --out <dir> \
 
 A mark is a save state, a picture, the three seconds before it and a line with map and position in `<dir>/data/diagnostics`.
 **N** adds a note to the last mark, **comma** copies a report about it. All of it is `src/bof2_playtest.c`, which is off unless a
-file `diagnostics/on.txt` is beside the exe. No release has one: `scripts/check_release.py` refuses it.
+file `diagnostics/bof2-marks.txt` is beside the exe. No release has one: `scripts/check_release.py` refuses it.
 `../test/check_playtest.py` tests both.
 
 `update_copy.py ZIP FOLDER` unpacks a release into a playtester's own copy: it keeps settings, saves and marks, keeps the last exe

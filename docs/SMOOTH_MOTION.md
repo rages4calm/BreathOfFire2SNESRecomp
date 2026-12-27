@@ -29,8 +29,8 @@ back by `(1 - alpha)` of its last step, at 1/2 to 1/4 of a pixel.
 
 Below 90 Hz each picture waits for the screen, which is the most even. From 90 Hz up the toolkit's timer sets the pace:
 on some fast screens the wait is about 20 ms a picture, which slows the game and makes the sound stutter. If waiting
-slows the game below 90 Hz too (two seconds in a row under 57 frames a second), the timer takes over until the option is
-set again. Test builds: `BOF2_MOTION_VSYNC=0/1` forces one of the two, `BOF2_MOTION_WAIT=<ms>` adds a wait to each frame.
+slows the game below 90 Hz too, the toolkit notices within about two seconds and lets the timer take over
+(`snesrecomp/docs/SMOOTH_MOTION.md`). Test builds: `BOF2_MOTION_VSYNC=0/1` forces one of the two, `BOF2_MOTION_WAIT=<ms>` adds a wait to each frame.
 
 ## Measured
 

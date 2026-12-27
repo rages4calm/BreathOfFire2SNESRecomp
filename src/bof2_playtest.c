@@ -1,7 +1,7 @@
 /*
  * Playtest diagnostics, after Breath of Fire's src/bof_playtest.c.
  *
- * Off unless a file "diagnostics/on.txt" exists beside the exe. No release has that file or folder
+ * Off unless a file "diagnostics/bof2-marks.txt" exists beside the exe. No release has that file or folder
  * (scripts/check_release.py refuses them), nothing in the game or the launcher makes it, and scripts/test_release.py
  * checks that a player's copy stays without. BOF2_DIAG_DIR names another folder, for the tests. When on:
  *
@@ -788,7 +788,7 @@ void Bof2PlaytestStart(void)
         s_on = 1;
     } else {
         char on[1100];
-        FILE *probe = snesrecomp_exe_dir_path("diagnostics/on.txt", on, sizeof on) ? fopen(on, "r") : NULL;
+        FILE *probe = snesrecomp_exe_dir_path("diagnostics/bof2-marks.txt", on, sizeof on) ? fopen(on, "r") : NULL;
         if (probe) {
             fclose(probe);
             s_on = snesrecomp_exe_dir_path("diagnostics", s_dir, sizeof s_dir);

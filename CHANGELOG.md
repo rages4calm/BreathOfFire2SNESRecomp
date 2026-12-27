@@ -1,5 +1,18 @@
 # Changes
 
+## 0.5.9
+
+Windows only. Android and Linux stay on 0.5.6.
+
+- **A slow sound device no longer slows the game.** The game waited for the sound to be played. On a device that plays too slowly the whole game ran slow
+  with it: with a device 20% slow, 49 frames a second instead of 60. Now it stops waiting after about two seconds and fits the sound to the device. The
+  sound can click for a moment while it does.
+- **Smooth motion on screens below 90 Hz:** the toolkit now watches the speed itself and stops waiting for the screen when that slows the game.
+- **"Report a problem" (F9) reaches further back:** up to about two minutes of buttons before the report instead of 15 to 30 seconds, so more bugs can be
+  played again here.
+- **New in the questions and answers:** why Bolt X and Missile can be grey although there is enough AP. It is the original game's hidden mood, not a bug.
+  Thanks to ryan7251 for asking.
+
 ## 0.5.8
 
 Windows only. Android and Linux stay on 0.5.6.

@@ -34,6 +34,7 @@
 #include "bof2_lang.h"
 #include "bof2_options.h"
 #include "bof2_controls.h"
+#include "controls_panel.h"
 #include "bof2_battlespeed.h"
 #include "bof2_rando.h"
 #include "bof2_report.h"
@@ -260,6 +261,8 @@ static const SnesDesktopHostGame kGameHost = {
     .draw_frame          = NoOwnFrame,
     /* "Report a problem" (src/bof2_report.c). */
     .problem_report      = &kBof2Report,
+    /* The CONTROLS page and the first starts' message are this port's own (src/bof2_controls.c). */
+    .controls            = &(const SnesControlsTitle){ .off = 1 },
     /* The Field Guide (src/bof2_fieldguide.c). */
     .secondary_view      = Bof2GuideSecondaryView,
 };

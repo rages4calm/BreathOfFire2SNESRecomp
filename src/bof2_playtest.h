@@ -1,5 +1,5 @@
 #pragma once
-/* Playtest diagnostics (src/bof2_playtest.c): off unless diagnostics/on.txt is beside the exe, which no release has. */
+/* Playtest diagnostics (src/bof2_playtest.c): off unless diagnostics/bof2-marks.txt is beside the exe, which no release has. */
 #include "desktop/sdl_compat.h"
 
 void Bof2PlaytestStart(void);

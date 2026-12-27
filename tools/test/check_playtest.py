@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The playtest diagnostics (src/bof2_playtest.c): off without diagnostics/on.txt, and complete with it. Nothing is shown or heard.
+"""The playtest diagnostics (src/bof2_playtest.c): off without diagnostics/bof2-marks.txt, and complete with it. Nothing is shown or heard.
 
 usage: check_playtest.py --exe EXE --rom ROM --data DIR --state STATE
 
@@ -26,7 +26,7 @@ def play(a, name, script, on):
     d.mkdir(parents=True)
     if on:
         (d / "diagnostics").mkdir()
-        (d / "diagnostics" / "on.txt").write_text("on\n")
+        (d / "diagnostics" / "bof2-marks.txt").write_text("on\n")
     (d / "s.txt").write_text(script)
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x0001/0x0001", BOF2_DIAG_NOTE="the well is odd", BOF2_DIAG_PANEL_MARK="1",
                SNESRECOMP_SETTINGS_OPEN_AT="400", SNESRECOMP_SETTINGS_SCRIPT="W,W,W,B", BOF2_HASH_LOG=str(d / "hash.csv"))

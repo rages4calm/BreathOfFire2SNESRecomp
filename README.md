@@ -542,6 +542,10 @@ whole hack, with its script, music and Patty's return, [runs too](#how-to-play-t
 **Does it work with Ryusui's translation?** Yes, version 1.2b is installed already. [Here is how to switch it on](#how-to-play-in-ryusuis-english-translation). The
 original English text is the default.
 
+**Why are Bolt X and Missile grey although I have the AP?** That is the original game, not a bug. Everyone has a hidden mood from 0 to 255 and starts at 128.
+Bolt X and Missile need 175, Cure X 200 and Renew X 250. Mood goes up a little with every battle won, so take the member along in fights. Bleu joins at
+level 35 with a mood of 128, so hers are grey at first. With **Shared experience** on, members on the bench get the same mood as the fighters.
+
 ### Picture and sound
 
 **Why do some screens go back to 4:3?** Menus and story pictures were drawn for that width. And when a picture cannot be
