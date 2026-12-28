@@ -1,5 +1,21 @@
 # Changes
 
+## 0.5.11
+
+For Windows and Android. Linux stays on 0.5.6.
+
+- **Windows: the game needs less of your processor**, 13 to 20% less in our tests, because it is now built with a profile of real play. It plays the same,
+  frame for frame.
+- **Vertical sync now also works on screens faster than 60 Hz with Smooth motion off**, so the picture should no longer tear there.
+- **New: add a save from an emulator.** Companion, **Tools**, **Add a save from an emulator** takes a plain `.srm` or `.sav`. It says so when the file is damaged
+  or belongs to another translation, and backs up the saves you have. On Android there was no way to do this. Thanks to beefchief7.
+- **Fixed on Android: Field guide and Change party in the touch panel did nothing**, and neither did they on a handheld's back buttons. Now they open, and
+  the first tap switches them on. Thanks to amnher for the report.
+- **Fixed on Android: the Back button of a handheld with built-in controls** was taken for Select. It opens the settings now.
+- **"Open the Field Guide" in the in-game settings** switches the guide on by itself.
+- **When the sound device does not open at first**, the game tries again.
+- **Widescreen:** in a hack with battle grounds of its own, the ground reaches both edges in the widest picture.
+
 ## 0.5.10
 
 For Windows and Android. Linux stays on 0.5.6. Android also gets everything new since 0.5.6, listed below.

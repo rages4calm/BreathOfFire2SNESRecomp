@@ -22,7 +22,9 @@ On the opening and the title there is a **START** button. In the original game t
 
 The **…** button opens the pause panel: settings, save states, rewind, the **Field Guide**, **Change party**, the SNES
 Start button, touch options (size, vibration and more) and **Move buttons**, where you drag each button where you want
-it. **Settings** there is the same menu as Esc on a computer.
+it. **Settings** there is the same menu as Esc on a computer. **Field Guide** and **Change party** work while you walk; the first tap switches them on.
+
+The phone's **Back** button opens the settings and closes them again. So does the Back button of a handheld with built-in controls.
 
 Tap the picture to use the game's own menus: a tap moves the cursor there and chooses. It can be switched off in the
 touch options.
@@ -36,6 +38,10 @@ The game saves when you leave the app, so a call or an empty battery costs nothi
 
 **Uninstalling the app deletes its saves.** On the Companion's **Saves** page, *Save a copy elsewhere…* first, and *Add
 a backup from a file…* brings them back.
+
+**A save from an emulator** (`.srm` or `.sav`): on the **Tools** page, press **Add a save from an emulator**. First choose the language the save was made in:
+a save from Ryusui's translation only works in Ryusui's translation. The saves you have are backed up first. Android gives nobody access to the app's own
+folder, so this and the two buttons above are the way in and out.
 
 The Companion says when there is a new version for Android. Open **Updates**, press **Download in the browser**, and open the file when it is there. Android
 installs it over the app, and saves and settings stay. Do not remove the app first. Most releases are for Windows only; the page shows the ones that have an

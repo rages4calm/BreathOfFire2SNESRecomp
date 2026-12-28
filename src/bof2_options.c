@@ -12,6 +12,7 @@
 #include "bof2_lifetime.h"
 #include "bof2_lang.h"
 #include "bof2_sound.h"
+#include "bof2_toast.h"
 #include "bof2_widescreen.h"
 #include "bof2_romedit.h"
 #include "bof2_gba.h"
@@ -303,6 +304,15 @@ static void OnSet(void *ud, int v)
     if (kOptions[i].apply) kOptions[i].apply();
 }
 
+int Bof2OptionsTurnOn(int i)
+{
+    if (g_bof2_opt[i]) return 1;
+    OnSet((void *)(intptr_t)i, 1);
+    if (g_bof2_opt[i]) return 1;
+    Bof2Toast("Not in this language");
+    return 0;
+}
+
 #if BOF2_TEST_TOOLS
 int Bof2OptionsTest(const char *args)
 {
@@ -394,7 +404,7 @@ void Bof2OptionsOnMachineReady(void)
         if (p == PAGE_GUIDE) {
             snes_settings_menu_add(&(SnesSettingItem){ .kind = kSnesSetting_Action, .label = "OPEN THE FIELD GUIDE",
                 .action = Bof2GuideOpenAction, .page = page, .dimmed = OnDimmed, .ud = (void *)(intptr_t)OPT_GUIDE,
-                .help = AllDimmed(NULL) ? "Not in this language. It works in the original English and Spanish." : "Opens it now. It opens only while you can walk." });
+                .help = AllDimmed(NULL) ? "Not in this language. It works in the original English and Spanish." : "Opens it now, and switches it on if it is off. It opens only while you can walk." });
             wanted++;
         }
         for (int i = 0; i < OPT_COUNT; i++) {

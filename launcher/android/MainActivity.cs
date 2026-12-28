@@ -33,7 +33,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         controllers ??= new AndroidControllers(this);
         HostPlatform.PackageGameRunning = GameRunning;
         HostPlatform.PickZip = PickZipAsync;
-        HostPlatform.PickPatch = PickPatchAsync;
+        HostPlatform.PickPatch = HostPlatform.PickSave = PickPatchAsync;
         TranslationFinder.OpenPage = page => StartActivity(new Intent(Intent.ActionView, Android.Net.Uri.Parse(page.AbsoluteUri)));
         HostPlatform.DescribeDevice = DescribeDevice;
         HostPlatform.ShareReport = Share;
@@ -83,7 +83,7 @@ public sealed class MainActivity : AvaloniaMainActivity
     private Task<string?> PickZipAsync(object? owner, string title) =>
         PickAsync(owner, title, new FilePickerFileType("ZIP archives") { Patterns = new[] { "*.zip" }, MimeTypes = new[] { "application/zip" } });
 
-    /// <summary>Android has no common type for .7z and .ips files, so every file can be picked and the tool checks it.</summary>
+    /// <summary>Android has no common type for .7z, .ips and .srm files, so every file can be picked and the tool checks it.</summary>
     private Task<string?> PickPatchAsync(object? owner, string title) => PickAsync(owner, title, FilePickerFileTypes.All);
 
     private async Task<string?> PickAsync(object? owner, string title, FilePickerFileType type)

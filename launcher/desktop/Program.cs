@@ -18,17 +18,18 @@ internal static class Program
         args = rest.ToArray();
         AppImageHome.Leave(game ?? AppContext.BaseDirectory);
         if (DirectPlay.IsRequested(args) && DirectPlay.Run(new LauncherController(new GameAdapter(gameFolder: game)), Console.Error) is { } exitCode) { Environment.ExitCode = exitCode; return; }
-        HostPlatform.PickZip = PickPackAsync;
+        HostPlatform.PickZip = (owner, title) => PickAsync(owner, title, "Music packs", "*.zip", "*.pcm");
+        HostPlatform.PickSave = (owner, title) => PickAsync(owner, title, "Battery saves", "*.srm", "*.sav", "*.SRM", "*.SAV");
         CompanionApp.AdapterFactory = () => ToolWords.Watch(new GameAdapter(gameFolder: game));
         AppBuilder.Configure<CompanionApp>().UsePlatformDetect().WithInterFont().StartWithClassicDesktopLifetime(args);
     }
     /// <summary>The system's own file window. It gives the player's file itself, not a copy.</summary>
-    private static async Task<string?> PickPackAsync(object? owner, string title)
+    private static async Task<string?> PickAsync(object? owner, string title, string kind, params string[] patterns)
     {
         if (TopLevel.GetTopLevel(owner as Visual) is not { } window) return null;
         var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = title, FileTypeFilter = new[] { new FilePickerFileType("Music packs") { Patterns = new[] { "*.zip", "*.pcm" } } },
+            Title = title, FileTypeFilter = new[] { new FilePickerFileType(kind) { Patterns = patterns }, FilePickerFileTypes.All },
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }

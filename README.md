@@ -89,7 +89,7 @@ get one when something there needs fixing.
 `breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-0.5.10-android-arm64.apk` from [**0.5.10**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.10) (64-bit ARM, Android 8 or newer). It has
+**Android:** install `breathoffire2-0.5.11-android-arm64.apk` from [**0.5.11**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.11) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run
 it on an AYANEO Pocket Micro 2; we have no Android device to test on ourselves, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
@@ -506,11 +506,11 @@ they are in RecompLauncher's data folder.
    over a newer one. Close the game and look in `saves/en-ryusui`, `saves/pt-BR`, `saves/de` or `saves/en-definitive`: `save.srm.bak` is the save from
    before. Make a copy of both files, then rename `save.srm.bak` to `save.srm`.
 
-**Can I use my old emulator save?** Yes, a normal battery save (`.srm`). Close the game, copy it into the `saves` folder and name it
-`save.srm`. Keep a copy of the original. Save states from emulators do not work.
+**Can I use my old emulator save?** Yes, a normal battery save (`.srm` or `.sav`), also on Android. Choose the language it was made in, then open **Tools**
+in the Companion and press **Add a save from an emulator**. It checks the file first and backs up the saves you have. Save states from emulators do not work.
 
-**Can I use a save from the Definitive Edition hack?** In the Definitive Edition here, it should work: put it in `saves/en-definitive` as
-`save.srm`. We have not tried one from an emulator, so keep a copy. The original game cannot read it.
+**Can I use a save from the Definitive Edition hack?** In the Definitive Edition here, it should work: switch to it, then add the
+save the same way. We have not tried one from an emulator, so keep a copy. The original game cannot read it.
 
 **A setting is greyed out.** It does not work with something you switched on, usually a translation. The row says what. **Translations and
 mods**, **What goes together** lists all of it, and its button checks your own settings.

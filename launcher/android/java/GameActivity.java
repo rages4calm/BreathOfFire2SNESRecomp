@@ -104,11 +104,18 @@ public final class GameActivity extends SDLActivity {
         if (command >= 0) nativeCommand(command, false);
     }
 
+    /** Whether a Back press is a controller's Select. Some old pads send Select as Back and have no other. A handheld's Android
+     *  Back button is on the same device as its sticks, which has a Select of its own: that one is Back, as on any phone. */
+    private static boolean backIsSelect(InputDevice d) {
+        return !d.hasKeys(KeyEvent.KEYCODE_BUTTON_SELECT)[0];
+    }
+
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         if (backButton(e)) return true;
         final InputDevice d = e.getDevice();
         final boolean pad = KeyEvent.isGamepadButton(e.getKeyCode()) ||
-                d != null && (d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK));
+                d != null && (d.supportsSource(InputDevice.SOURCE_GAMEPAD) || d.supportsSource(InputDevice.SOURCE_JOYSTICK))
+                        && (e.getKeyCode() != KeyEvent.KEYCODE_BACK || backIsSelect(d));
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK && !pad && !mBrokenLibraries) {
             if (e.getAction() == KeyEvent.ACTION_UP && !e.isCanceled()) back();
             return true;

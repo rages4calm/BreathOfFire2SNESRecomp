@@ -25,6 +25,9 @@ public static class HostPlatform
     /// <summary>The same for a translation or hack: a .zip, a .7z or the patch itself.</summary>
     public static Func<object?, string, Task<string?>>? PickPatch { get; set; }
 
+    /// <summary>The same for a battery save from an emulator. On Android a private copy the caller deletes.</summary>
+    public static Func<object?, string, Task<string?>>? PickSave { get; set; }
+
     /// <summary>Set by the Android host: gives the text to the system's share menu, where the player picks who gets it. The
     /// logs are in the app's private storage, which nobody can open otherwise.</summary>
     public static Func<string, bool>? ShareReport { get; set; }

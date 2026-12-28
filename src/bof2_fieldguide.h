@@ -16,6 +16,7 @@ void Bof2GuideApply(void);                                /* the options changed
 void Bof2GuideAfterFrame(void);
 void Bof2GuideOnStateLoaded(void);
 int Bof2GuideHandleEvent(const union SDL_Event *event);
+int Bof2GuideAsk(void);                  /* opens it, switched on first if need be, or says why not; 1 = it will open */
 uint32_t Bof2GuideTitleInputs(uint32_t human);
 void Bof2GuideFrameWidth(int width);                      /* the game picture's width: the panel grows with it */
 int Bof2GuideSecondaryView(const uint8_t *field, int width, int height, unsigned index, int dw, int dh,

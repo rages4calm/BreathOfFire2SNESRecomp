@@ -32,6 +32,8 @@ int Bof2OptionsPage(int page);          /* the menu's number for PAGE_x, for row
 struct SnesSettingItem;
 void Bof2OptionsExtraRow(const struct SnesSettingItem *item);   /* adds it and complains when the menu is full */
 
+int Bof2OptionsTurnOn(int i);           /* the player asked for this one by name: switches it on and keeps it. 0 = it cannot be on here, and they are told */
+
 int Bof2OptionsTest(const char *args);  /* test builds: "Run=1" or "Run"; the value, or -1 */
 
 /* Each feature arms its hooks for the current value; called at start and after every change. */

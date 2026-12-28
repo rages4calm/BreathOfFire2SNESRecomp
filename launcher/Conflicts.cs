@@ -30,8 +30,15 @@ public static class Conflicts
 
     private static string Word(IReadOnlyDictionary<string, JsonElement> values, string id) => values.TryGetValue(id, out var value)
         ? value.ValueKind switch { JsonValueKind.True => "on", JsonValueKind.False => "off", JsonValueKind.String => value.GetString() ?? "", _ => value.GetRawText() } : "";
-    private static bool On(IReadOnlyDictionary<string, JsonElement> values, string id) => Word(values, id) == "on";
+    public static bool On(IReadOnlyDictionary<string, JsonElement> values, string id) => Word(values, id) == "on";
     private static Translations.Entry? Language(IReadOnlyDictionary<string, JsonElement> values) => Translations.Find(Word(values, NativeConfig.LanguageId));
+
+    /// <summary>What is in effect and keeps saves of its own beside the language's, or null.</summary>
+    public static string? OwnSaves(IReadOnlyDictionary<string, JsonElement> values)
+    {
+        var own = Language(values) is { OwnCode: true } entry ? entry : null;
+        return own is null && On(values, "ap.enabled") ? "Archipelago" : own?.Code != TranslationFinder.Definitive && On(values, "rando.enabled") ? "the randomizer" : null;
+    }
 
     /// <summary>Why the row <paramref name="id"/> has no effect with these choices, or null when it works.</summary>
     public static string? Reason(string id, IReadOnlyDictionary<string, JsonElement> values)

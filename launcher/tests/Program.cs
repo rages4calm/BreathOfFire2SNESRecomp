@@ -446,6 +446,51 @@ try
     Check(adapter.SaveSources(profile).Single() == Path.Combine(game, "saves") && adapter.LogDirectory(profile) == Path.Combine(game, "logs"), "saves and logs folders");
     Check(adapter.CredentialStore(profile) is TokenFileStore, "sign-in token kept beside the game");
 
+    // ---- a battery save from an emulator (issue 33)
+    {
+        static byte[] Battery(string tag, int size = 0x2000, bool damaged = false)
+        {
+            var save = new byte[size];
+            Encoding.ASCII.GetBytes(tag).CopyTo(save, 0x802);   // the second of the three
+            save[0x900] = 77;
+            var sum = 0;
+            for (var i = 0x802; i < 0x1000; i += 2) sum += save[i] | save[i + 1] << 8;
+            save[0x800] = (byte)sum; save[0x801] = (byte)(sum >> 8);
+            if (damaged) save[0x900]++;
+            return save;
+        }
+        var ryusui = Translations.Find(TranslationFinder.Ryusui);
+        var french = Translations.Find("fr");
+        Check(EmulatorSave.Read(Battery("SAN!BOF2"), null) is { Save: { Length: 0x2000 }, Count: 1 } && EmulatorSave.Read(Battery("SAN!BOF2"), french).Save is not null, "a save of the original is taken");
+        Check(EmulatorSave.Read(Battery("D4S!BOF2"), ryusui).Count == 1 && EmulatorSave.Read(Battery("SAN!BOF2", 0x8000), null).Save!.Length == 0x2000, "a translation's own save, and a longer file");
+        Check(EmulatorSave.Read(Battery("SAN!BOF2"), ryusui) is { Save: null } foreign && foreign.Problem.Contains("English (Ryusui) cannot read it") && EmulatorSave.Read(Battery("D4S!BOF2"), null).Save is null, "a save of another language is refused, in words");
+        Check(EmulatorSave.Read(Battery("SAN!BOF2", damaged: true), null).Problem.Contains("damaged") && new[] { 0, 100, 0x2000, 0x100000 }.All(size => EmulatorSave.Read(new byte[size], null).Problem.StartsWith("That is not")), "damaged and foreign files are refused");
+
+        var game5 = NewGame("game5", Config);
+        var saver = Adapter(game5);
+        var file = Path.Combine(root, "emulator.srm");
+        var own = Path.Combine(game5, "saves", "save.srm");
+        LauncherToolResult Add(string? path)
+        {
+            HostPlatform.PickSave = (_, _) => Task.FromResult(path);
+            return saver.Tools.Single(tool => tool.Id == EmulatorSave.ToolId).RunForResultAsync(new LauncherToolContext(profile, saver.ReadSettings(profile).Values, null, null, default)).GetAwaiter().GetResult()!;
+        }
+        File.WriteAllBytes(file, Battery("SAN!BOF2"));
+        Directory.CreateDirectory(Path.GetDirectoryName(own)!);
+        File.WriteAllText(own, "the save from before");
+        Check(Add(null).Succeeded && File.ReadAllText(own) == "the save from before", "cancelling changes nothing");
+        Check(Add(file) is { Succeeded: true } done && done.Message.Contains("1 save for English") && File.ReadAllBytes(own).SequenceEqual(File.ReadAllBytes(file)), "the save is put in place");
+        var kept = SaveBackups.List(saver.BackupDirectory(profile)).Single();
+        SaveBackups.Restore(kept, saver.SaveSources(profile), saver.BackupDirectory(profile));
+        Check(!kept.Automatic && File.ReadAllText(own) == "the save from before", "and the one from before comes back from its backup");
+        File.WriteAllText(file, "something else");
+        Check(!Add(file).Succeeded && File.ReadAllText(own) == "the save from before" && File.Exists(file), "a wrong file changes nothing and stays where it is");
+        File.WriteAllBytes(file, Battery("SAN!BOF2"));
+        Save(saver, ("rando.enabled", OptionValue.From("on")));
+        Check(Add(file) is { Succeeded: false } random && random.Message.Contains("the randomizer") && File.ReadAllText(own) == "the save from before", "the randomizer keeps its own saves");
+        HostPlatform.PickSave = null;
+    }
+
     // ---- updates: no release yet, and a real one
     foreach (var (status, body) in new[] { (HttpStatusCode.OK, "[]"), (HttpStatusCode.NotFound, "{\"message\":\"Not Found\"}") })
         using (var client = new UpdateClient(adapter.UpdateSource, new Reply(status, body)))
@@ -592,7 +637,7 @@ try
     var allRows = sideAdapter.Definition.Options.ToList();
     var phoneRows = allRows.Where(option => HostPlatform.Offers(option, windows: false, mobile: true)).ToList();
     var hiddenRows = allRows.Except(phoneRows).ToList();
-    Check(allRows.All(option => HostPlatform.Offers(option, windows: true, mobile: false)) && sideAdapter.Tools.Count == 10, "Windows shows every row and tool");
+    Check(allRows.All(option => HostPlatform.Offers(option, windows: true, mobile: false)) && sideAdapter.Tools.Count == 11, "Windows shows every row and tool");
     Check(HostPlatform.PhoneHides.All(id => hiddenRows.Any(option => option.Id == id)), "every row named as hidden on a phone exists");
     Check(new[] { GameAdapter.RomId, NativeConfig.PalettePackId, GameAdapter.PaletteFileId, GameAdapter.PaletteFolderId, NativeConfig.LanguageId, NativeConfig.GbaRomId, "read.captions", "guide.enabled", "guide.pad",
         "rando.enabled", "ap.enabled", NativeConfig.ApPasswordId, "de.party", "wide.enabled", "video.motion", NativeConfig.ShaderId }.All(id => phoneRows.Any(option => option.Id == id)), "a phone keeps the rest");
@@ -600,7 +645,7 @@ try
     var (phoneValues, _) = NativeConfig.Read(side, phoneRows);
     var (allValues, _) = NativeConfig.Read(side, allRows);
     Check(phoneValues.Count == allValues.Count && phoneValues.All(pair => pair.Value.GetRawText() == allValues[pair.Key].GetRawText()), "hidden rows are still read from the files");
-    Check(string.Join(" ", sideAdapter.Tools.Where(tool => HostPlatform.Offers(tool, mobile: true)).Select(tool => tool.Id)) == "language.original language.ryusui language.definitive language.together ap-test music.by-title gba-check" && HostPlatform.Offers(new LauncherTool(TranslationFinder.AddId, "", "", _ => Task.CompletedTask), mobile: true), "a phone's tools");
+    Check(string.Join(" ", sideAdapter.Tools.Where(tool => HostPlatform.Offers(tool, mobile: true)).Select(tool => tool.Id)) == "language.original language.ryusui language.definitive language.together ap-test saves.add music.by-title gba-check" && HostPlatform.Offers(new LauncherTool(TranslationFinder.AddId, "", "", _ => Task.CompletedTask), mobile: true), "a phone's tools");
 
     // ---- a .7z, as the Definitive Edition is packed (this one was made by libarchive)
     var seven = Convert.FromBase64String("N3q8ryccAANoP/b4qQAAAAAAAAAbAAAAAAAAAMpZfB7gAUIAJV0AKBBGzYyDtf59/1wIvTMvN00DvuH7BI8tJpD1kbgu/H/IMkZYAADgAMkAdF0AAIEzB64P0NNtfJ8/R0EEBDJ7AfX9W9EwctJncvbGNr+k9I3k34DUaABk3q/aExrdzEgJk/A6rOuSC+TVI8CH7qfSu7zfYmH1DR5/2lo8tXgB99rVPMbg62FNx7jz6tqXCo2T1qWtmyVffGWFXhUqsVAAAAAAFwYtAQl8AAcLAQABISEBFgyAygoBFTdmygAA");

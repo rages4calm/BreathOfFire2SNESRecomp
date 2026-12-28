@@ -62,6 +62,7 @@
 #include "bof2_stats.h"
 #include "bof2_timer.h"
 #include "bof2_touch.h"
+#include "runner_input.h"
 #include "snesrecomp_rom_identity.h"  /* generated from rom_identity.txt */
 
 #ifndef __ANDROID__
@@ -155,9 +156,15 @@ static const char *const kTitleActions[] = { "Field guide", "Change party" };
 
 static uint32_t Bof2TitleInputs(uint32_t human)
 {
-    const uint32_t actions = human | Bof2TouchActions();   /* the touch panel's Field guide and Change party */
-    Bof2PartyInputs(actions);
-    const uint32_t extra = Bof2GuideTitleInputs(actions);
+    /* The touch panel's Field guide and Change party, and the same on a handheld's back buttons, as a seat's action bits.
+     * Both are off at first, and a tap that does nothing looks broken (issue 34): it switches them on. */
+    static uint32_t held;
+    const uint32_t touch = Bof2TouchActions(), tapped = touch & ~held;
+    held = touch;
+    if (tapped & 0x1000) Bof2GuideAsk();
+    if (tapped & 0x2000) Bof2OptionsTurnOn(OPT_PARTY);
+    Bof2PartyInputs(human | SnesInputPackSeat((uint16_t)(touch & 0x2000), 0));
+    const uint32_t extra = Bof2GuideTitleInputs(human);
     return extra | Bof2MouseInputs(human);
 }
 

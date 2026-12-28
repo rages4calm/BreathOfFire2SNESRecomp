@@ -21,6 +21,7 @@
 #include "bof2_lang.h"
 #include "bof2_options.h"
 #include "bof2_saveslots.h"
+#include "bof2_toast.h"
 #include "common_rtl.h"
 #include "desktop/config.h"
 #include "desktop/sdl_compat.h"
@@ -657,13 +658,32 @@ static void Open(void)
     FgUiOpen();
 }
 
+/* Asked for by name, in the settings menu or the touch panel: never without an answer. It is off until the player wants it,
+ * so asking switches it on. The game may be in the middle of a step, so a request waits for the end of it. */
+enum { kStepFrames = 30 };
+static int s_asked;   /* frames a request is still good for */
+
+int Bof2GuideAsk(void)
+{
+    const int was = On();
+    if (g_ram[MODE] != FIELD) { Bof2Toast("Field Guide: only while walking"); return 0; }
+    if (!Bof2OptionsTurnOn(OPT_GUIDE)) return 0;
+    if (!was) Bof2Toast("Field Guide is on. It records from now on");
+    s_asked = kStepFrames;
+    return 1;
+}
+
+static void Asked(void)
+{
+    if (!s_asked) return;
+    if (FgFree()) { s_asked = 0; Open(); }
+    else if (--s_asked == 0) Bof2Toast("Field Guide: only while walking");
+}
+
 void Bof2GuideOpenAction(void *ud)
 {
     (void)ud;
-    if (!On()) { snes_osd_push("Turn the Field Guide on first", 2500); return; }
-    if (!FgFree()) { snes_osd_push("Field Guide: only while walking", 2500); return; }
-    snes_settings_menu_close();
-    Open();
+    if (Bof2GuideAsk()) snes_settings_menu_close();
 }
 
 int Bof2GuideHandleEvent(const union SDL_Event *ev)
@@ -683,6 +703,7 @@ uint32_t Bof2GuideTitleInputs(uint32_t human)
     const int now = (SnesInputSeat(human, 0) & 0x1000) != 0;
     if (now && !held && !(human & SNES_PAD_SELECT)) Open();
     held = now;
+    Asked();
     return 0;
 }
 

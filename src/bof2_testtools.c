@@ -34,6 +34,7 @@
 #include "bof2_palette.h"
 #include "bof2_stats.h"
 #include "bof2_timer.h"
+#include "bof2_touch.h"
 #include "bof2_tts.h"
 
 #if !BOF2_TEST_TOOLS
@@ -67,6 +68,9 @@ extern Snes *g_snes;
 extern char g_bof2_foe_seen[32];   /* bof2_foes.c */
 
 #define FORMATION_HOOK 0xC0DF25u
+#ifndef __ANDROID__
+uint32_t g_bof2_test_touch;
+#endif
 static int s_formation = -1;
 
 uint32 Bof2TestFormation(CpuState *cpu, uint32 pc24)
@@ -187,6 +191,7 @@ static int GameCommand(const char *name, const char *args, char *result, size_t 
         snprintf(result, cap, "%d %d %d %d %d", s.attack, s.defence, s.agility, s.wisdom, s.luck);
         return 1;
     }
+    if (!strcmp(name, "touch")) { g_bof2_test_touch = (uint32_t)strtoul(args, NULL, 16); snprintf(result, cap, "%d %d %d", FgUiIsOpen(), g_bof2_opt[OPT_GUIDE], g_bof2_opt[OPT_PARTY]); return 1; }
     if (!strcmp(name, "party")) { Bof2PartyTestPress(); snprintf(result, cap, "%d", Bof2PartyAllowed(g_ram)); return 1; }
     if (!strcmp(name, "pad")) {   /* what a pad's A, B, X and Y press: 6 is SNES A, 7 SNES B, 8 X, 9 Y */
         int cmd[4];
