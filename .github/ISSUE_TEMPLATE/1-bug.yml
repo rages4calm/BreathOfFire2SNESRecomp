@@ -1,0 +1,110 @@
+name: Something is broken
+description: A bug, a crash, a wrong picture or sound, or a button that does nothing.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Bugs get fixed much faster when we can see them here too, so please fill in everything that has a star.
+        **Please try the [newest version](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases) first.** It may be fixed already.
+  - type: input
+    id: version
+    attributes:
+      label: Game version
+      description: The number itself, not "latest". It is on the Companion's Updates page.
+      placeholder: "0.5.12"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: What do you play on?
+      options:
+        - Windows
+        - Android phone or tablet
+        - Android handheld with built-in controls
+        - Linux
+        - Steam Deck
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      description: "Windows or Linux: system version and graphics card. Android: the model and its Android version."
+      placeholder: "Windows 11, RTX 3060   or   Galaxy S23, Android 15"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What goes wrong?
+      description: What you see or hear, and what should happen instead. "It does not work" is not enough for us to find it.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      description: Step by step, and where in the game you are. Does it happen every time?
+      placeholder: |
+        1. Walk around in HomeTown
+        2. Press ...
+        3. ...
+        Every time / sometimes / only once
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Game language or translation
+      options:
+        - Original English
+        - English (Ryusui)
+        - English (Definitive Edition)
+        - German
+        - French
+        - Spanish
+        - Portuguese (Brazil)
+        - Another patch or ROM hack (say which below)
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings, mods and cheats you changed
+      description: Write "none" if you changed nothing. If you use a controller, say which one.
+      placeholder: "Widescreen 21:9, Run: Hold B, EXP x2, Xbox controller"
+    validations:
+      required: true
+  - type: textarea
+    id: screen
+    attributes:
+      label: Only for picture problems (tearing, stutter, low frame rate)
+      description: Leave it out for anything else.
+      value: |
+        Screen refresh rate (Hz):
+        G-Sync or FreeSync (on/off):
+        Window or fullscreen:
+        Vertical sync (On/Off/Adaptive):
+        Frame pacing:
+        Smooth motion (on/off):
+        Shader:
+    validations:
+      required: false
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file or screenshot
+      description: |
+        This helps most of all. When it happens, press **F9** in the game (or Esc, then **Report a problem**) and drop the zip from the `reports` folder here. On Android the zip goes to Downloads.
+        Anyone can download what you attach, and it holds a save state of your game. It never holds your ROM. **Please never attach a ROM.**
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked through the [reports we already have](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues?q=is%3Aissue) and this one is new, or it came back in the version above.
+          required: true

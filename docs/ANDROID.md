@@ -20,8 +20,11 @@ width, and lower, wider controls.
 
 On the opening and the title there is a **START** button. In the original game tapping the picture there does the same.
 
+While you walk, the **Map** button opens the [Field Guide](FIELD_GUIDE.md) on the map of the place you are in, or on the world map. The first tap switches
+the guide on, and it records from then on. The game's own World Map item works with **Select**, which is in the panel below.
+
 The **…** button opens the pause panel: settings, save states, rewind, the **Field Guide**, **Change party**, the SNES
-Start button, touch options (size, vibration and more) and **Move buttons**, where you drag each button where you want
+Start and Select buttons, touch options (size, vibration and more) and **Move buttons**, where you drag each button where you want
 it. **Settings** there is the same menu as Esc on a computer. **Field Guide** and **Change party** work while you walk; the first tap switches them on.
 
 The phone's **Back** button opens the settings and closes them again. So does the Back button of a handheld with built-in controls.
@@ -54,7 +57,7 @@ release page.
 
 **In the game:** open the in-game settings and pick **Report a problem**. It saves one zip with a picture, the last seconds of play and a save state, copies
 it to Downloads (Android 10 and later) and opens the share menu. Attach it to a new issue on the
-[Issues page](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues/new). Anyone can download it there. Nobody has tried this on a real phone yet.
+[Issues page](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues/new/choose). Anyone can download it there. Nobody has tried this on a real phone yet.
 
 **After a crash:**
 

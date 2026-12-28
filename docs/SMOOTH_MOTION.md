@@ -27,10 +27,11 @@ back by `(1 - alpha)` of its last step, at 1/2 to 1/4 of a pixel.
 
 ## Who sets the pace
 
-Below 90 Hz each picture waits for the screen, which is the most even. From 90 Hz up the toolkit's timer sets the pace:
-on some fast screens the wait is about 20 ms a picture, which slows the game and makes the sound stutter. If waiting
-slows the game below 90 Hz too, the toolkit notices within about two seconds and lets the timer take over
-(`snesrecomp/docs/SMOOTH_MOTION.md`). Test builds: `BOF2_MOTION_VSYNC=0/1` forces one of the two, `BOF2_MOTION_WAIT=<ms>` adds a wait to each frame.
+**Vertical sync** decides. On and Adaptive: each picture waits for the screen, which is the most even and does not tear. Off, or
+**Frame pacing** on Variable refresh: the toolkit's timer sets the pace. On some fast screens the wait is about 20 ms a picture,
+which would slow the game and make the sound stutter. The toolkit notices that within about three seconds, lets the timer take over,
+and tries once more after 30 seconds (`snesrecomp/docs/SMOOTH_MOTION.md`). Up to 0.5.11 the setting did nothing here: the timer always
+set the pace from 90 Hz up, and the screen below that. Android never tears and still works that way. Test builds: `BOF2_MOTION_VSYNC=0/1` forces one of the two, `BOF2_MOTION_WAIT=<ms>` adds a wait to each frame.
 
 ## Measured
 

@@ -89,7 +89,7 @@ get one when something there needs fixing.
 `breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-0.5.11-android-arm64.apk` from [**0.5.11**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.11) (64-bit ARM, Android 8 or newer). It has
+**Android:** install `breathoffire2-0.5.12-android-arm64.apk` from [**0.5.12**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.12) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run
 it on an AYANEO Pocket Micro 2; we have no Android device to test on ourselves, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
@@ -566,7 +566,7 @@ widened correctly, it is shown as the original rather than drawn wrong.
 
 **I found a bug.** Press **F9** in the game, or pick **Report a problem** in the in-game settings (Esc, or Select+L on a controller), and say what is wrong.
 The game saves one zip in the `reports` folder: your words, a picture, the last seconds of play and a save state of that moment. Then
-[open an issue](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues/new) and drop the zip into it.
+[open an issue](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues/new/choose) and drop the zip into it.
 
 - **Anyone can download a file attached to an issue,** and this one holds a save state of your game. Look inside first if you like: it is an ordinary zip.
 - It never holds your ROM. Names, folders and sign-ins are taken out of the settings and the log in it, but what you type stays as you typed it.

@@ -1,0 +1,44 @@
+name: Idea or request
+description: A feature, a cheat, a setting or a change you would like.
+labels: ["enhancement"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Game version you have now
+      description: The number itself, not "latest". It is on the Companion's Updates page.
+      placeholder: "0.5.12"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: What do you play on?
+      options:
+        - Windows
+        - Android
+        - Linux
+        - Steam Deck
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like?
+      description: One idea per request, please. Say what it should do and where you would find it, in the game or in the Companion.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help you with?
+      description: What do you do now instead? If another game or port has it, say which one.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you send it
+      options:
+        - label: I looked through the [feature list](https://github.com/rages4calm/BreathOfFire2SNESRecomp#readme) and the [requests we already have](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues?q=is%3Aissue), and it is not there.
+          required: true

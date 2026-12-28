@@ -153,15 +153,16 @@ final class TouchLayout {
     static String letters(int id, int state) {
         switch (id) {
             case A: return "A"; case B: return "B"; case X: return "X"; case Y: return "Y";
-            case L: return "L"; case R: return "R"; case MAP: return state == UNKNOWN ? "START" : "SELECT"; default: return "";
+            case L: return "L"; case R: return "R"; case MAP: return state == UNKNOWN ? "START" : "MAP"; default: return "";
         }
     }
 
-    /** The opening and the title wait for Start, some translations for nothing else; Select has no use there. */
+    /** The opening and the title wait for Start, some translations for nothing else. While walking the Map button opens the Field
+     *  Guide, which is no SNES button: Select, its button once, does nothing nearly everywhere and looked broken (issue 36). */
     static int bits(int id, int state) {
         switch (id) {
             case A: return SNES_A; case B: return SNES_B; case X: return SNES_X; case Y: return SNES_Y;
-            case L: return SNES_L; case R: return SNES_R; case MAP: return state == UNKNOWN ? SNES_START : SNES_SELECT; default: return 0;
+            case L: return SNES_L; case R: return SNES_R; case MAP: return state == UNKNOWN ? SNES_START : 0; default: return 0;
         }
     }
 

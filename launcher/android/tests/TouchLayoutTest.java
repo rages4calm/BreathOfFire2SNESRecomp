@@ -45,7 +45,7 @@ public final class TouchLayoutTest {
         check(TouchLayout.label(TouchLayout.B, TouchLayout.FIELD, TouchLayout.RUN_HOLD).equals("Run") && TouchLayout.label(TouchLayout.B, TouchLayout.FIELD, TouchLayout.RUN_ALWAYS).equals("Walk")
                 && TouchLayout.label(TouchLayout.B, TouchLayout.FIELD, TouchLayout.RUN_OFF).equals("B"), "B says what the Run setting makes it do");
         check(TouchLayout.bits(TouchLayout.MAP, TouchLayout.UNKNOWN) == TouchLayout.SNES_START && TouchLayout.label(TouchLayout.MAP, TouchLayout.UNKNOWN, 0).equals("START"), "START on the title");
-        for (int s = 1; s <= TouchLayout.GUIDE; s++) check(TouchLayout.bits(TouchLayout.MAP, s) == TouchLayout.SNES_SELECT && !TouchLayout.letters(TouchLayout.MAP, s).equals("START"), "Select everywhere else");
+        for (int s = 1; s <= TouchLayout.GUIDE; s++) check(TouchLayout.bits(TouchLayout.MAP, s) == 0 && TouchLayout.letters(TouchLayout.MAP, s).equals("MAP"), "no SNES button anywhere else: it opens the guide");
         System.out.println("TouchLayout: " + checks + " checks passed");
     }
 }

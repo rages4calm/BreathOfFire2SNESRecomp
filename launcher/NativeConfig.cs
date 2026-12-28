@@ -316,7 +316,7 @@ public static partial class NativeConfig
             "Which graphics system draws the picture. Automatic suits most computers. Shaders need Automatic or OpenGL.",
             ("auto", "Automatic"), ("opengl", "OpenGL"), ("direct3d11", "Direct3D 11"), ("direct3d12", "Direct3D 12"), ("vulkan", "Vulkan"), ("direct3d", "Direct3D 9"), ("software", "Software (no graphics card)")) with { Open = true, Spelling = Lower },
         Choice("video.vsync", "Performance", "Vertical sync", "Graphics", "VSync", "1",
-            "Stops tearing. Adaptive lets a late frame tear rather than stutter, where the graphics driver supports it.",
+            "Stops tearing, also with Smooth motion on. Adaptive lets a late frame tear rather than stutter, where the graphics driver supports it.",
             ("1", "On"), ("0", "Off"), ("adaptive", "Adaptive")) with { Spelling = VSync },
         Choice("video.pacing", "Performance", "Frame pacing", "Graphics", "FramePacing", "auto",
             "How frames meet your monitor. Automatic suits every screen. Locked is for 60 Hz screens. Variable refresh is for G-Sync and FreeSync monitors.",

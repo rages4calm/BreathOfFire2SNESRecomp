@@ -236,6 +236,8 @@ final class TouchOverlay extends View {
             else if (!turboHeld || SystemClock.uptimeMillis() - turboDown > 350) stopTurbo();
         }
         if (i.id == TouchLayout.SYSTEM && !down) openPanel();
+        // The guide opens on the map of this place, or on the world. Not when the finger went down on START.
+        if (i.id == TouchLayout.MAP && !down && mapBits == 0 && state == TouchLayout.FIELD) command(CMD_GUIDE);
     }
     private long turboDown, padGraceUntil;
     private void stopTurbo() { if (turbo) { turbo = false; GameActivity.nativeCommand(CMD_TURBO, false); } }
@@ -252,11 +254,13 @@ final class TouchOverlay extends View {
         if (lingering) { removeCallbacks(late); postDelayed(late, MIN_PRESS_MS); }
         if (running) b |= TouchLayout.SNES_B;
         if (panel || editing) b = 0;
-        if (startUntil > SystemClock.uptimeMillis()) b |= TouchLayout.SNES_START;
+        if (startUntil > SystemClock.uptimeMillis()) b |= startButton;
         if (b != sent && ready) { sent = b; GameActivity.nativeButtons(b); }
     }
-    private long startUntil;
-    private int mapBits;          // Start or Select, as it was when the finger went down
+    private long startUntil;      // the panel's Start and Select rows: a short press
+    private int startButton;
+    private int mapBits;          // Start, or 0 for the guide, as it was when the finger went down
+    private void brief(int button) { closePanel(); startButton = button; startUntil = SystemClock.uptimeMillis() + 120; send(); }
 
     void releaseAll() {
         for (int i = 0; i < fingers.size(); i++) if (fingers.valueAt(i).picture) pointer(fingers.valueAt(i), MotionEvent.ACTION_UP, 0);
@@ -289,6 +293,7 @@ final class TouchOverlay extends View {
                 invalidate();
             }
             send();
+            game.keepFullScreen();
             postDelayed(this, 33);
         }
     };
@@ -336,7 +341,8 @@ final class TouchOverlay extends View {
             row("Rewind", null, () -> command(CMD_REWIND));
             fieldRow("Field guide", CMD_GUIDE);
             fieldRow("Change party", CMD_PARTY);
-            row("Start button", null, () -> { closePanel(); startUntil = SystemClock.uptimeMillis() + 120; send(); });
+            row("Start button", null, () -> brief(TouchLayout.SNES_START));
+            row("Select button", null, () -> brief(TouchLayout.SNES_SELECT));
             row("Touch controls", null, () -> { options = true; buildPanel(); invalidate(); });
             row("Move buttons", null, this::startEditing);
             row(confirmQuit ? "Tap again to quit" : "Quit game", null, () -> {

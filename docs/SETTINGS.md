@@ -165,7 +165,7 @@ Shaders that come with the game: CRT Soft, LCD Grid, HQ2x, HQ3x, HQ4x, xBRZ, Sha
 | Setting | Starts as | Choices | What it does |
 |---|---|---|---|
 | **Renderer** | Automatic | Automatic, OpenGL, Direct3D 11, Direct3D 12, Vulkan, Direct3D 9, Software (no graphics card) | Which graphics system draws the picture. Automatic suits most computers. Shaders need Automatic or OpenGL. |
-| **Vertical sync** | On | On, Off, Adaptive | Stops tearing. Adaptive lets a late frame tear rather than stutter, where the graphics driver supports it. |
+| **Vertical sync** | On | On, Off, Adaptive | Stops tearing, also with Smooth motion on. Adaptive lets a late frame tear rather than stutter, where the graphics driver supports it. |
 | **Frame pacing** | Automatic | Automatic, Locked (60 Hz screens), Variable refresh (G-Sync, FreeSync) | How frames meet your monitor. Automatic suits every screen. Locked is for 60 Hz screens. Variable refresh is for G-Sync and FreeSync monitors. |
 | **Run-ahead frames** | 0 | 0 to 4 | Cuts this many frames of input lag. 0 is off. Each frame costs more processor time. |
 | **Read the controller later in each frame** | Off | Off, On | Waits as long as your computer can afford before each frame, so button presses show sooner. |

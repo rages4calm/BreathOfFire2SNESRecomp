@@ -27,6 +27,7 @@
  * pictures a screen of that rate would get in those frames are written as well. BOF2_MOTION_VSYNC=0/1 forces who paces
  * the pictures, BOF2_MOTION_WAIT=<ms> makes each frame wait while the display is asked to. */
 #include "bof2_motion.h"
+#include "config.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -38,6 +39,9 @@
 #include "host_main.h"
 #include "snes/ppu.h"
 #include "snes_motion.h"
+#if BOF2_TEST_TOOLS
+#include "desktop/sdl_compat.h"
+#endif
 
 #ifdef _WIN32
 #include <windows.h>
@@ -331,22 +335,34 @@ double Bof2MotionPresentationHz(double refresh)
     return Active() && s_refresh >= 65 ? s_refresh : 0;   /* a 60 Hz screen already shows every frame once */
 }
 
-/* Who paces the pictures: the display (each one waits for its refresh, the most even) or the host's timer. On some fast
- * displays waiting costs more than one refresh: in the Breath of Fire 1 port a player's log at 200 Hz shows about 20 ms a
- * picture, so the game ran at 50 frames a second and its sound stuttered. So the display paces only below kVsyncMaxHz.
- * There the host watches the game's speed and turns to the timer itself (snesrecomp docs/SMOOTH_MOTION.md). */
-enum { kVsyncMaxHz = 90 };
+/* Who paces the pictures: the display (each one waits for its refresh: the most even, and nothing tears) or the host's timer.
+ * The player's Vertical sync setting decides. Up to 0.5.11 the timer always did from 90 Hz up, so there the setting did nothing
+ * and the picture tore (issue 37). The reason was a display where waiting costs more than one refresh: in the Breath of Fire 1
+ * port a player's log at 200 Hz shows about 20 ms a picture, so the game ran at 50 frames a second. The host watches the
+ * game's speed and turns to the timer by itself there (snesrecomp docs/SMOOTH_MOTION.md).
+ * Not with variable refresh, which wants each picture when it is due. Android never tears and has no such setting. */
+enum { kVsyncMaxHz = 90 };   /* Android */
 static int s_test_vsync = -1, s_test_wait;   /* BOF2_MOTION_VSYNC, BOF2_MOTION_WAIT */
 
 int Bof2MotionPresentationVsync(void)
 {
     if (!Active()) return 0;
-    return s_test_vsync >= 0 ? s_test_vsync : s_refresh < kVsyncMaxHz;
+    if (s_test_vsync >= 0) return s_test_vsync;
+#ifdef __ANDROID__
+    return s_refresh < kVsyncMaxHz;
+#else
+    return g_config.vsync != kSnesVSync_Off && g_config.frame_pacing != kSnesFramePacing_Vrr;
+#endif
 }
 
+/* A display where waiting takes long: only while the driver really waits, so the host's change to the timer ends it. */
 static void TestWait(void)
 {
-    if (s_test_wait > 0 && Bof2MotionPresentationVsync()) for (const double until = NowMs() + s_test_wait; NowMs() < until;) {}
+#if BOF2_TEST_TOOLS && !defined(__ANDROID__)
+    int interval = 0;
+    if (s_test_wait > 0 && SDL_GL_GetSwapInterval(&interval) && interval)
+        for (const double until = NowMs() + s_test_wait; NowMs() < until;) {}
+#endif
 }
 
 static int ScaleFor(double hz) { return hz < 65 ? 1 : hz < 100 ? 4 : hz < 130 ? 2 : hz < 200 ? 3 : 4; }

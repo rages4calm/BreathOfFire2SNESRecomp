@@ -1,5 +1,17 @@
 # Changes
 
+## 0.5.12
+
+For Windows and Android. Linux stays on 0.5.6.
+
+- **Fixed on Windows: Vertical sync did nothing with Smooth motion on**, on screens of 90 Hz and faster, so the picture tore. Now the setting decides, also with
+  Smooth motion: On and Adaptive wait for the screen, Off does not. If waiting slows the game on your screen, it stops waiting by itself after a few seconds.
+  With Frame pacing on Variable refresh it never waits. Thanks to Galahaddulac for the report.
+- **Fixed on Android: the Map button on the screen did nothing.** It pressed Select, which the game only uses for its World Map item. Now it opens the **Field Guide** on
+  the map of the place you are in, or on the world map outside. The guide is off at first; the first tap switches it on, and it records from then on.
+  Select is in the **…** panel now, below the Start button. Thanks to amnher for the report.
+- **Fixed on Android 10 and older:** the phone's status bar could stay over the top of the picture.
+
 ## 0.5.11
 
 For Windows and Android. Linux stays on 0.5.6.
