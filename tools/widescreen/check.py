@@ -10,6 +10,7 @@ down and up, and takes a picture every few steps. Three things are checked:
            (SNESRECOMP_WS_CENTER=1), on every frame of the run
   sides    a side area of one picture is compared with the middle of a later one that has walked there
   blank    a side of one colour beside a middle that is not
+It also names the places whose sides took a tile from video memory because no source knew it (vram= in the report).
 Then every battle ground. Prints one line per map that needs a look and a summary; exits 1 when the middle differs or
 the run failed. Pictures stay in DIR/pictures.
 """
@@ -31,9 +32,9 @@ def middle(log, run):
     places = []
     for m in re.finditer(r"(?:shot (\w+)-|skip (\w+))", run):
         if not places or places[-1] != (m[1] or m[2]): places.append(m[1] or m[2])
-    loads, out = len(places) - log.count("snapshot is") - 1, {}
+    loads, out = len(places) - log.count("[snes_rewind]") - 1, {}
     for line in log.splitlines():
-        if "snapshot is" in line: loads += 1
+        if "[snes_rewind]" in line: loads += 1
         m = re.match(r"\[ws_center\] frame \d+: (\w+)", line)
         if m:
             k = (places[loads] if 0 <= loads < len(places) else "?", m[1])
@@ -129,6 +130,9 @@ def main():
         print(f"battle grounds {len(fights)}, both sides from the ground's own tiles "
               f"{sum(all(s['wide'] for s in v) for v in fights.values())}; blurred: "
               + (" ".join(k for k, v in sorted(fights.items()) if not all(s['wide'] for s in v)) or "none"))
+    # The title's logo stands in for the grounds no battle uses (2E3 to 2EF); its map is black all round.
+    raw = sorted({s["name"][:3] for v in places.values() for s in v if not re.search(r"\bvram=0\b", s["rest"])})
+    print("side tiles from video memory for want of a source:", " ".join(raw) or "none")
     log = (out / "data" / "game.log").read_text(encoding="utf-8", errors="replace")
     c = re.findall(r"\[ws_center\] \d+ wide lines.*", log)
     print(c[-1] if c else "no middle check in the log")

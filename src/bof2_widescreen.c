@@ -1247,8 +1247,11 @@ static void BattlePolicy(const Ppu *ppu)
     /* 2C4 is a boss as large as the picture: going on with it would draw it twice. */
     const float limit = W(0x0CA8) == 0x2C4 ? -1.0f : 8.0f;
     s_pic.score[0] = score[0]; s_pic.score[1] = score[1];
-    s_pic.left = score[0] <= limit ? budget : 0;
-    s_pic.right = score[1] <= limit ? budget : 0;
+    /* A ground without a table has 32 columns a side. The widest picture (32:9 with square pixels) needs 34, and two more
+     * for a shake: past the made ones it stays black, or video memory would show the far side of the ground there. */
+    const int made_px = s_bridge.on ? budget : (s_side_cols - 2) * 8, side = budget < made_px ? budget : made_px;
+    s_pic.left = score[0] <= limit ? side : 0;
+    s_pic.right = score[1] <= limit ? side : 0;
     if (!s_pic.left && !s_pic.right) return;
     for (int layer = 0; layer < 2; layer++) {
         if (!(layers >> layer & 1)) continue;
@@ -1455,9 +1458,17 @@ void Bof2WideDrawPpuFrame(void)
 
 void Bof2WideReport(char *out, size_t cap)
 {
+    /* Side tiles taken from video memory for want of a source, since the last report: 0, or another place shows in the
+     * sides. In a battle the left side only; the right side's number counts the console's own tiles too. */
+    static uint64_t west, east;
+    WsShadowMarginStat st[2];
+    for (int i = 0; i < 2; i++) WsShadowGetMarginStats(i, &st[i]);
+    const uint64_t w = st[0].westRawFallback + st[1].westRawFallback, e = st[0].eastRawFallback + st[1].eastRawFallback;
+    const int vram = (int)(w - west + (InBattle() ? 0 : e - east));
+    west = w; east = e;
     static const char *const kShow[] = {"native", "field", "battle"}, *const kBg2[] = {"off", "map", "repeats", "room", "clamped"};
-    snprintf(out, cap, "%s %d %d camera=%d,%d bg2=%s misses=%d rooms=%d score=%.1f/%.1f sprites=%d offstage=%d %s", kShow[s_pic.show], s_pic.left, s_pic.right, s_cam[0][0], s_cam[0][1],
-             kBg2[s_pic.second], s_pic.misses, s_rooms.have, s_pic.score[0], s_pic.score[1], s_builds[s_build].n, s_offstage, s_pic.why);
+    snprintf(out, cap, "%s %d %d camera=%d,%d bg2=%s misses=%d rooms=%d score=%.1f/%.1f sprites=%d offstage=%d vram=%d %s", kShow[s_pic.show], s_pic.left, s_pic.right, s_cam[0][0], s_cam[0][1],
+             kBg2[s_pic.second], s_pic.misses, s_rooms.have, s_pic.score[0], s_pic.score[1], s_builds[s_build].n, s_offstage, vram, s_pic.why);
 }
 
 void Bof2WideOutside(char *out, size_t cap)

@@ -17,6 +17,10 @@ running and the order of porting work.
   host side effects such as writing files, recording input or changing a host
   setting while `RtlSpeculativeFrame()` is true. Run-ahead runs extra frames
   through those hooks and rewinds only the machine.
+- The widescreen sides show the game's own tiles: the real map where there is one,
+  or a finite picture going on with its own tiles, walls on their own angle. Never
+  mirror the picture. Where there is no real source, leave the side empty; never
+  show whatever video memory holds there.
 
 ## What the framework offers
 

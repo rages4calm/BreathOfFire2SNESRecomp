@@ -9,6 +9,8 @@
 #   BOF2_ROM is read, never copied: the built game writes its own first-run config.ini, shipped as config.default.ini
 #   and used for recomplauncher.json.
 #   BOF2_RYUSUI_ZIP: the translation's own download, bof2v1.2b.zip (scripts/add_translation.py).
+#   BOF2_PROFILE (optional): a profile from tools/train.py, which makes the game's own code faster. Without it the build is
+#   the same program, only slower. It has to be newer than src/gen.
 #   BUILD_DIR (default build-release) is configured and built here, without Lua and without the test tools.
 # Needs: cmake, ninja and clang on PATH; src/gen (tools/regen.sh); tools/shaders/fetch_slang.sh run once; the .NET 8
 #   SDK; python; the Companion Launcher checkout the launcher builds from (COMPANION_LAUNCHER_DIR, default
@@ -28,8 +30,18 @@ JOBS="${JOBS:-4}"
 [ -f third_party/librashader/librashader.dll ] && [ -d third_party/slang-shaders/crt ] || { echo "no slang shaders: run tools/shaders/fetch_slang.sh" >&2; exit 1; }
 
 echo "== build (player build: no Lua, no test tools)"
+PROFILE=""
+if [ -n "${BOF2_PROFILE:-}" ]; then
+  [ -f "$BOF2_PROFILE" ] && [ -z "$(find src/gen -name '*.c' -newer "$BOF2_PROFILE" -print -quit)" ] ||
+    { echo "BOF2_PROFILE is missing or older than src/gen: train again (tools/train.py)" >&2; exit 1; }
+  PROFILE="$(cd "$(dirname "$BOF2_PROFILE")" && { pwd -W 2>/dev/null || pwd; })/$(basename "$BOF2_PROFILE")"
+fi
+# ninja does not see that the profile changed, and parts built with two profiles do not go together.
+SUM="$([ -z "$PROFILE" ] || sha256sum < "$PROFILE")"
+if [ -f "$BUILD/build.ninja" ] && [ "$SUM" != "$(cat "$BUILD/profile.sum" 2>/dev/null)" ]; then cmake --build "$BUILD" --target clean > /dev/null; fi
 cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_BUILD_PROFILE=release \
-  -DSNESRECOMP_LIBRASHADER=ON -DSNESRECOMP_ENABLE_LUA=OFF -DBOF2_TEST_TOOLS=OFF > /dev/null
+  -DSNESRECOMP_LIBRASHADER=ON -DSNESRECOMP_ENABLE_LUA=OFF -DBOF2_TEST_TOOLS=OFF "-DSNESRECOMP_PGO=$PROFILE" > /dev/null
+echo "$SUM" > "$BUILD/profile.sum"
 cmake --build "$BUILD" -j "$JOBS" | tail -1
 reported="$("$EXE" --version | tr -d '\r')"
 [ "$reported" = "Breath of Fire II Recomp $VERSION" ] || { echo "the exe says '$reported', VERSION is $VERSION" >&2; exit 1; }
