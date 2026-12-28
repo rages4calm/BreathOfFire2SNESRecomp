@@ -77,7 +77,8 @@ if [ -n "${BOF2_KEYSTORE:-}" ]; then
   SIGN=(-p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$BOF2_KEYSTORE" "-p:AndroidSigningKeyAlias=${BOF2_KEY_ALIAS:?}"
         "-p:AndroidSigningStorePass=file:${BOF2_KEYSTORE_PASS_FILE:?}" "-p:AndroidSigningKeyPass=file:$BOF2_KEYSTORE_PASS_FILE")
 fi
-rm -rf "$APP/bin/Release/net10.0-android/$RID/publish"
+# From nothing each time: a second build over the first leaves out the libraries' own files (AndroidX, Kotlin).
+rm -rf "$APP/bin" "$APP/obj"
 # Avalonia's build package would otherwise start a program that reports the build to its makers.
 AVALONIA_TELEMETRY_OPTOUT=1 MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_USE_MSBUILD_SERVER=0 dotnet publish "$APP/Game.Companion.Android.csproj" -c Release -r "$RID" --nologo -v minimal -m:4 \
   "-p:AndroidSdkDirectory=$SDK" ${JAVA_HOME:+"-p:JavaSdkDirectory=$JAVA_HOME"} "-p:SdlJava=$SDL/android-project/app/src/main/java" "${SIGN[@]}" ${EXTRA_MSBUILD:-}
@@ -86,7 +87,7 @@ rm -f "dist/$NAME.apk" "dist/$NAME.apk.sha256"
 
 LIST="$(unzip -l "$APK")"
 if grep -iE '\.(sfc|smc|swc|fig|ips|bps|ups|srm|sav|state|pcm|msu|gba|spc|token|keystore|lua)$|/config\.ini$|keybinds\.ini|rom\.cfg|recomp.ui' <<< "$(grep -v '/licenses/\|assets/game/languages/Breath of Fire 2 Retranslation (v1.2b).ips$' <<< "$LIST")"; then echo "refusing: private files in the APK" >&2; exit 1; fi
-for need in "lib/$ABI/libmain.so" assets/game/assets/shaders/crt-soft.glslp assets/game/assets/shaders/u_passes/ assets/game/assets/shaders/u_lut/ assets/game/assets/shaders/u_licenses/ assets/game/config.default.ini assets/game/LICENSE assets/game/licenses/SDL3-LICENSE.txt "assets/game/languages/Breath of Fire 2 Retranslation (v1.2b).ips" assets/game/languages/Readme.txt; do
+for need in "lib/$ABI/libmain.so" assets/game/assets/shaders/crt-soft.glslp assets/game/assets/shaders/u_passes/ assets/game/assets/shaders/u_lut/ assets/game/assets/shaders/u_licenses/ assets/game/config.default.ini assets/game/LICENSE assets/game/licenses/SDL3-LICENSE.txt "assets/game/languages/Breath of Fire 2 Retranslation (v1.2b).ips" assets/game/languages/Readme.txt META-INF/androidx.core_core.version kotlin/kotlin.kotlin_builtins; do
   grep -qF "$need" <<< "$LIST" || { echo "refusing: no $need in the APK" >&2; exit 1; }
 done
 cp "$APK" "dist/$NAME.apk"
