@@ -36,12 +36,8 @@ if [ -n "${BOF2_PROFILE:-}" ]; then
     { echo "BOF2_PROFILE is missing or older than src/gen: train again (tools/train.py)" >&2; exit 1; }
   PROFILE="$(cd "$(dirname "$BOF2_PROFILE")" && { pwd -W 2>/dev/null || pwd; })/$(basename "$BOF2_PROFILE")"
 fi
-# ninja does not see that the profile changed, and parts built with two profiles do not go together.
-SUM="$([ -z "$PROFILE" ] || sha256sum < "$PROFILE")"
-if [ -f "$BUILD/build.ninja" ] && [ "$SUM" != "$(cat "$BUILD/profile.sum" 2>/dev/null)" ]; then cmake --build "$BUILD" --target clean > /dev/null; fi
 cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNESRECOMP_BUILD_PROFILE=release \
   -DSNESRECOMP_LIBRASHADER=ON -DSNESRECOMP_ENABLE_LUA=OFF -DBOF2_TEST_TOOLS=OFF "-DSNESRECOMP_PGO=$PROFILE" > /dev/null
-echo "$SUM" > "$BUILD/profile.sum"
 cmake --build "$BUILD" -j "$JOBS" | tail -1
 reported="$("$EXE" --version | tr -d '\r')"
 [ "$reported" = "Breath of Fire II Recomp $VERSION" ] || { echo "the exe says '$reported', VERSION is $VERSION" >&2; exit 1; }

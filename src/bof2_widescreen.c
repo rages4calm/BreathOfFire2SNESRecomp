@@ -1107,7 +1107,9 @@ static int EffectOpen(const Ppu *ppu)
 /* The sides of this ground, from the table made ahead of time (bof2_battle_sides.c), or else from the toolkit's solver,
  * which draws a ground the table does not know (a hack's) well enough most of the time. */
 static uint16_t s_side[2][kBattleSideMaxRows][kBattleSideCols];   /* [left, right][row][columns from the picture out] */
-static int s_side_cols;   /* filled: all of them, or what the toolkit's extender can do (32) for a ground without a table */
+/* The widest picture, 32:9 with square pixels, needs 34 columns a side, and two more for a shake. A ground without a table
+ * gets them from the toolkit's extender. */
+_Static_assert(kBattleSideCols >= 36 && kWsPictureMaxSide >= kBattleSideCols, "video memory would show at the edge");
 
 static int GroundRows(const Ppu *ppu) { return (ppu->bgXsc[0] & 2) ? 64 : 32; }
 
@@ -1180,7 +1182,7 @@ static WsShadowSource BattleProvide(void *context, uint32_t tx, uint32_t ty, uin
     (void)context;
     /* Override, not MarginOverride: when a hit shakes the ground, the tile across the edge is a side tile. */
     const int x = (int)tx - (kBias >> 3), out = x < 0 ? -1 - x : x - 32;
-    if (out < 0 || out >= s_side_cols) return kWsShadowMiss;
+    if (out < 0 || out >= kBattleSideCols) return kWsShadowMiss;
     const int row = ((int)ty - (kBias >> 3)) & (s_side_rows - 1), y = s_side_row[row];
     *entry = y == kEmptyRow ? s_side_empty[row] : s_side[x >= 0][y][out];
     return kWsShadowOverride;
@@ -1229,11 +1231,10 @@ static void BattlePolicy(const Ppu *ppu)
         const Bof2BattleSides *made = FindSides(ppu, &first, &map);
         key = 0;
         score[0] = score[1] = 0;
-        s_side_cols = made || kBattleSideCols < kWsPictureMaxSide ? kBattleSideCols : kWsPictureMaxSide;
         if (made) ReadSides(ppu, made);
         else {
-            if (!WsPictureExtendLayer(ppu, 0, 4, 0, first, 32, kBattleSideRows, s_side_cols, &s_ext)) return;
-            for (int r = 0; r < kBattleSideRows; r++) for (int c = 0; c < s_side_cols; c++) {
+            if (!WsPictureExtendLayer(ppu, 0, 4, 0, first, 32, kBattleSideRows, kBattleSideCols, &s_ext)) return;
+            for (int r = 0; r < kBattleSideRows; r++) for (int c = 0; c < kBattleSideCols; c++) {
                 WsPictureExtensionEntry(&s_ext, -1 - c, r, &s_side[0][r][c]);
                 WsPictureExtensionEntry(&s_ext, 32 + c, r, &s_side[1][r][c]);
             }
@@ -1247,11 +1248,8 @@ static void BattlePolicy(const Ppu *ppu)
     /* 2C4 is a boss as large as the picture: going on with it would draw it twice. */
     const float limit = W(0x0CA8) == 0x2C4 ? -1.0f : 8.0f;
     s_pic.score[0] = score[0]; s_pic.score[1] = score[1];
-    /* A ground without a table has 32 columns a side. The widest picture (32:9 with square pixels) needs 34, and two more
-     * for a shake: past the made ones it stays black, or video memory would show the far side of the ground there. */
-    const int made_px = s_bridge.on ? budget : (s_side_cols - 2) * 8, side = budget < made_px ? budget : made_px;
-    s_pic.left = score[0] <= limit ? side : 0;
-    s_pic.right = score[1] <= limit ? side : 0;
+    s_pic.left = score[0] <= limit ? budget : 0;
+    s_pic.right = score[1] <= limit ? budget : 0;
     if (!s_pic.left && !s_pic.right) return;
     for (int layer = 0; layer < 2; layer++) {
         if (!(layers >> layer & 1)) continue;
