@@ -82,6 +82,12 @@
 
 static int Bof2PrepareRom(uint8_t **rom, size_t *size, const char *path)
 {
+    /* A dump with a copier header: everything from here on, the translations first, expects the cartridge alone. The host
+     * would drop the header only later, so every patch was refused (issue 35). */
+    if (*size % 1024 == 512) {
+        *size -= 512;
+        memmove(*rom, *rom + 512, *size);
+    }
     const int ok = Bof2SystemPrepareRom(rom, size, path);   /* first: the jukebox plays the original's songs */
     Bof2LangPrepareRom(rom, size);   /* the player's translation, in memory */
     return ok;

@@ -9,6 +9,8 @@ For Windows and Android. Linux stays on 0.5.6.
 - **Vertical sync now also works on screens faster than 60 Hz with Smooth motion off**, so the picture should no longer tear there.
 - **New: add a save from an emulator.** Companion, **Tools**, **Add a save from an emulator** takes a plain `.srm` or `.sav`. It says so when the file is damaged
   or belongs to another translation, and backs up the saves you have. On Android there was no way to do this. Thanks to beefchief7.
+- **Fixed: no translation worked with a ROM that has a copier header** (512 bytes more, often `.smc`). The launcher took the patch, and then the game said
+  "No patch for German in the languages folder". Thanks to baumkuchen for the report.
 - **Fixed on Android: Field guide and Change party in the touch panel did nothing**, and neither did they on a handheld's back buttons. Now they open, and
   the first tap switches them on. Thanks to amnher for the report.
 - **Fixed on Android: the Back button of a handheld with built-in controls** was taken for Select. It opens the settings now.
