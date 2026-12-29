@@ -35,6 +35,15 @@ touch options.
 The controls fade when unused, and vanish when you press a button on a connected controller; touch the screen to bring
 them back.
 
+## Cheats and multipliers
+
+The app has every cheat and multiplier the Windows version has ([the list](CHEATS.md)).
+
+- **Before you play:** open the app, tap the second box at the top (it says **Play**), choose **Gameplay** and scroll down. The rest is on **Definitive**.
+- **While you play:** the phone's **Back** button, or **…** and **Settings**, then **Gameplay**.
+
+<img src="images/cheats-android.png" alt="The app's Gameplay page at phone size, scrolled in four steps: Random battles, Battle speed, Enemy toughness, Enemy damage, Experience, Zenny, Max stats, God mode, Endless items and Skip the dungeon inside the queen" width="100%">
+
 ## Saves and updates
 
 The game saves when you leave the app, so a call or an empty battery costs nothing you had already saved in the game.

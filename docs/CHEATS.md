@@ -4,7 +4,7 @@ There are no Game Genie or Action Replay codes: they patch the original program,
 same wishes are settings instead. All are off on a fresh install, work at once, can be switched back at any time, and are in
 the Companion and in the in-game menu (**Esc**, or **Select+L**).
 
-**Where to find them:** in the Companion, open **Gameplay** and scroll down. In the game, press **Esc**, then go to **Gameplay**.
+**Where to find them:** in the Companion, open **Gameplay** and scroll down. In the game, press **Esc**, then go to **Gameplay**. On Android they are all there too: [where to tap](ANDROID.md#cheats-and-multipliers).
 
 <img src="images/cheats-launcher.png" alt="The Companion, page Gameplay, scrolled down to Max stats, God mode, Endless items and Skip the dungeon inside the queen" width="55%">
 <img src="images/cheats-esc-menu.png" alt="The in-game menu, page Gameplay, with God mode and Skip inside the queen turned on" width="43%">
