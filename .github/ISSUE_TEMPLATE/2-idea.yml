@@ -7,7 +7,7 @@ body:
     attributes:
       label: Game version you have now
       description: The number itself, not "latest". It is on the Companion's Updates page.
-      placeholder: "0.5.14"
+      placeholder: "0.5.15"
     validations:
       required: true
   - type: dropdown
