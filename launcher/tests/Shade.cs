@@ -59,6 +59,7 @@ internal static class Shade
         var waiting = Conflicts.Waiting(options, With(adapter, ("language", "de"), ("ap.enabled", "on"), ("extra.shop_compare", "on"), ("play.run", "1"), ("extra.enemy_hp", "2"), ("de.enemies", "1"), ("play.exp", "1")));
         check(waiting.Order().SequenceEqual(new[] { "Archipelago", "Compare gear in shops", "Run" }.Order()), "what waits is named once each: " + string.Join(", ", waiting));
         check(Conflicts.Waiting(options, With(adapter)).Count == 0, "and nothing is named when nothing waits");
+        check(Conflicts.PageNote("Display", options, With(adapter, ("language", "en-ryusui"), ("video.integer", "on")))!.StartsWith("Greyed-out rows"), "a translation is not blamed for what it does not grey out");
         check(Conflicts.PageNote("Archipelago", options, With(adapter, ("language", "en-ryusui")))!.Contains("Nothing on this page works") && Conflicts.PageNote("Gameplay", options, With(adapter, ("language", "en-ryusui")))!.StartsWith("You play in English (Ryusui)") && Conflicts.PageNote("Gameplay", options, With(adapter)) is null, "each page says it at the top");
     }
 

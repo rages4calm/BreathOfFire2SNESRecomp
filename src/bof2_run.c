@@ -33,19 +33,44 @@ uint32 Bof2RunStep(CpuState *cpu, uint32 pc24)
 
 void Bof2RunApply(void) { Bof2Arm(HOOK, g_bof2_opt[OPT_RUN] != 0); }
 
+enum { MODE = 0x0C80, SUB = 0x0C81, REQUEST = 0x0C86, CHAPTER = 0x0C8C, STAGE = 0x0C8D, STEP = 0x0C8E, SCENE_SUB = 0x0C90, MAP = 0x0C99,
+       TASK = 0x46, FIELD = 10, SCRIPT = 0x12DE, NO_STEPS = 0x80 };
+
+static int OnFoot(const uint8 *ram) { return ram[MODE] == 2 && !ram[SUB] && !ram[REQUEST] && ram[TASK] == FIELD; }
+
 /* The run out of Capitan's well, issue 8. Ray calls "Run!", lets go of the water and gives the controls back; about 160
  * frames later his own walk script in that cave (map $51) moves the story from step $20 to $21, which fades out and
  * puts everyone in the village. On foot the way out takes over 200 frames; running it takes 100, and with Ray's map
  * gone nobody moves the story on: step $20 shakes the picture for good, in every map. So whoever is out of the cave
  * goes on to step $21 here. It also frees a game saved in that state, so it does not depend on the option. */
+static void OutOfTheWell(uint8 *ram)
+{
+    enum { WELL = 0x51 };
+    if (ram[CHAPTER] != 2 || ram[STAGE] != 7 || ram[STEP] != 0x20 || (ram[MAP] == WELL && !ram[MAP + 1])) return;
+    if (!OnFoot(ram)) return;    /* standing in the new map */
+    ram[SCENE_SUB] = 3;          /* Ray's script leaves it there; the thanks in the village counts on from it */
+    ram[SCRIPT] |= NO_STEPS;     /* as the original has it from step $22 on; the village's map gives them back */
+    ram[STEP] = 0x21;
+}
+
+/* Habaruku in the Grand Church (map $68), issue 38. After the second Archer he walks round to the trapdoor and waits
+ * there; talking to him there takes the steps away, and his script goes on to the fall. On foot nobody catches him on
+ * the way. Running does: he says the same, walks on and waits to be talked to, and nobody can step any more. So the
+ * steps come back when he has been talked to too early: while he is still on his way, or waiting at its end. The
+ * scene's own hold before he sets off (at 20,35) and the one after the right talk (along y 36) stay. This too frees a
+ * game saved in that state. */
+static void CaughtHabaruku(uint8 *ram)
+{
+    enum { TOWER = 0x68, HABARUKU = 0x1480, WAITS = 0x0A, WALKS = 0x0C };
+    const uint8 *who = ram + HABARUKU;
+    const int x = (who[6] | who[7] << 8) >> 4, y = (who[9] | who[10] << 8) >> 4;
+    if (ram[CHAPTER] != 8 || ram[STAGE] != 6 || ram[STEP] != 7 || ram[MAP] != TOWER || ram[MAP + 1]) return;
+    if (!(ram[SCRIPT] & NO_STEPS) || !OnFoot(ram)) return;
+    if (who[1] == WAITS || (who[1] == WALKS && y != 36 && !(x == 20 && y == 35))) ram[SCRIPT] &= (uint8)~NO_STEPS;
+}
+
 void Bof2RunAfterFrame(void)
 {
-    enum { MODE = 0x0C80, SUB = 0x0C81, REQUEST = 0x0C86, CHAPTER = 0x0C8C, STAGE = 0x0C8D, STEP = 0x0C8E, SCENE_SUB = 0x0C90, MAP = 0x0C99,
-           TASK = 0x46, FIELD = 10, SCRIPT = 0x12DE, WELL = 0x51 };
-    uint8 *ram = g_ram;
-    if (ram[CHAPTER] != 2 || ram[STAGE] != 7 || ram[STEP] != 0x20 || (ram[MAP] == WELL && !ram[MAP + 1])) return;
-    if (ram[MODE] != 2 || ram[SUB] || ram[REQUEST] || ram[TASK] != FIELD) return;   /* standing in the new map */
-    ram[SCENE_SUB] = 3;   /* Ray's script leaves it there; the thanks in the village counts on from it */
-    ram[SCRIPT] |= 0x80;  /* no more steps, as the original has it from step $22 on; the village's map gives them back */
-    ram[STEP] = 0x21;
+    OutOfTheWell(g_ram);
+    CaughtHabaruku(g_ram);
 }

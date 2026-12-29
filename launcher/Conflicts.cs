@@ -122,6 +122,10 @@ public static class Conflicts
         var language = Language(values);
         if (language?.Code == TranslationFinder.Definitive && section == "Definitive")
             return "You play the Definitive Edition itself, which already has everything on this page. These switches are for the original story.";
+        // The language is named only where it is the reason. With a shader on, say, some rows are off in every language, and each row says why.
+        var others = values.Where(pair => pair.Key != NativeConfig.LanguageId).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+        var anyway = rows.Count(option => Reason(option.Id, others) is not null);
+        if (anyway == off || anyway > 0 && off < rows.Count) language = null;
         var playing = language is null ? "" : $"You play in {language.Name}. ";
         var back = language is { OwnCode: true } ? " To get everything back, open Translations and mods and turn on Original English." : "";
         if (off == rows.Count) return playing + "Nothing on this page works with what is switched on now. Your choices are kept." + back;

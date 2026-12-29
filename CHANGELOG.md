@@ -1,5 +1,14 @@
 # Changes
 
+## 0.5.13
+
+For Windows. Android stays on 0.5.12, Linux on 0.5.6.
+
+- **Fixed: nobody could move any more after catching Habaruku in the Grand Church with Run on.** After the second Archer he walks ahead to the trapdoor. Whoever
+  ran after him and talked to him on the way was stuck there. Now you can go on: follow him to where he stops and talk to him there. A save state made while
+  stuck works again too. Without Run the scene is as it always was. Thanks to Tentamon01 for the report.
+- **Companion:** the note at the top of a page no longer blames the translation for greyed-out rows that have another reason, such as a shader.
+
 ## 0.5.12
 
 For Windows and Android. Linux stays on 0.5.6.
