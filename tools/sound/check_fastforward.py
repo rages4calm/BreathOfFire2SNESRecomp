@@ -5,9 +5,12 @@ usage: check_fastforward.py --exe build-lua/BreathOfFire2SNESRecomp.exe --rom RO
 
 Holds fast-forward for about 15 seconds at 4x on a silent audio device, in HomeTown and then, still fast-forwarding, in
 a cave. With NORMAL TEMPO the sound handed to the device is compared with the jukebox's rendering of the two songs: it
-must be the same music at the same speed. SPED UP and MUTE must hand over nothing of their own. Needs numpy.
+must be the same music at the same speed. SPED UP must hand over nothing of its own. Then what a sound card would get
+is written to files (SDL's disk driver, silent): where fast-forward goes on, the music must go straight on as in a run
+without it, with no piece stuck or skipped, and with MUTE it must be gone at once and stay away. Needs numpy.
 """
 import argparse, os, re, struct, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 
@@ -29,7 +32,7 @@ quit
 """
 
 
-def match(piece, song):
+def match(piece, song, rate=RATE):
     """best normalised correlation of a piece of sound anywhere in a song"""
     piece, n = piece - piece.mean(), len(piece)
     size = 1 << (len(song) + n).bit_length()
@@ -37,7 +40,42 @@ def match(piece, song):
     cum = np.concatenate([[0], np.cumsum(song ** 2)])
     e = np.sqrt((cum[n:n + len(c)] - cum[:len(c)]) * (piece ** 2).sum()) + 1
     i = int(np.argmax(c / e))
-    return c[i] / e[i], i / RATE
+    return c[i] / e[i], i / rate
+
+
+def card(exe, rom, state, folder, mode, script):
+    """what a sound card gets: one channel and its rate, from the first sound on"""
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "config.ini").write_text(f"[General]\nTurboSpeed=4\n[Sound]\nFastForwardMusic={mode}\n")
+    (folder / "s.txt").write_text(script)
+    env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="disk", SDL_AUDIO_DISK_OUTPUT_FILE=str((folder / "card.raw").resolve()),
+               SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x0001/0x0001")
+    r = subprocess.run([exe, "--no-launcher", "--rom", rom, "--data-dir", str(folder), "--load-state", state, "--script", str(folder / "s.txt")],
+                       env=env, capture_output=True, text=True, errors="replace")
+    kind, rate = re.search(r"format=(?:SDL_AUDIO_)?(\S+) channels=2 freq=(\d+)", r.stderr).groups()
+    x = np.fromfile(folder / "card.raw", {"S16LE": "<i2", "F32LE": "<f4"}[kind]).reshape(-1, 2).astype(float).mean(1)
+    x *= 32768 if kind == "F32LE" else 1
+    return x[np.nonzero(np.abs(x) > 50)[0][0]:], int(rate)
+
+
+def switching(exe, rom, state, data):
+    """fast-forward goes on after 3 s; pieces of 60 ms around that moment against the run without it"""
+    runs = {"plain": (0, "wait 300\nquit\n"), "on": (0, "wait 180\nturbo on\nwait 480\nquit\n"), "mute": (2, "wait 180\nturbo on\nwait 480\nquit\n")}
+    with ThreadPoolExecutor(2) as pool:
+        got = dict(zip(runs, pool.map(lambda n: card(exe, rom, state, data / ("card-" + n), *runs[n]), runs)))
+    (plain, rate), n = got["plain"], int(got["plain"][1] * .06)
+    worst, shift = 1, 0
+    for t in np.arange(2.7, 3.5, .03):
+        i, around = int(t * rate), int(.2 * rate)
+        like, at = match(got["on"][0][i:i + n], plain[i - around:i + around + n], rate)
+        worst, shift = min(worst, like), max(shift, abs(at - .2))
+    after = np.abs(got["mute"][0][int(3.3 * rate):]).max(initial=0)
+    before = np.abs(got["mute"][0][:int(2.5 * rate)]).max()
+    ok = worst > .85 and shift < .02
+    print(f"{'PASS' if ok else 'FAIL'} switching on: the music goes on, likeness at least {worst:.2f}, never more than {shift * 1000:.0f} ms away")
+    quiet = before > 500 and after < 50
+    print(f"{'PASS' if quiet else 'FAIL'} mute: loudest {before:.0f} before, {after:.0f} from 0.3 s after switching on")
+    return ok and quiet
 
 
 def main():
@@ -53,9 +91,9 @@ def main():
         songs[t] = np.frombuffer(r.stdout, "<i2").reshape(-1, 2).astype(float).mean(1)
     (data / "ff.txt").write_text(SCRIPT.format(x="9801", y="6C01"))
     bad = False
-    for mode, name in enumerate(("normal tempo", "sped up", "mute")):
+    for mode, name in enumerate(("normal tempo", "sped up")):
         (data / "config.ini").write_text(f"[General]\nTurboSpeed=4\n[Sound]\nFastForwardMusic={mode}\n")
-        raw = data / f"ff{mode}.raw"
+        raw = (data / f"ff{mode}.raw").resolve()
         env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT="0x0001/0x0001", BOF2_FFAUDIO_LOG="1", BOF2_SOUND_LOG="1",
                    BOF2_FF_DUMP_SHADOW=str(raw))
         r = subprocess.run([exe, "--no-launcher", "--rom", a.rom, "--data-dir", str(data), "--load-state", a.state,
@@ -79,6 +117,7 @@ def main():
             print(f"{'PASS' if ok else 'FAIL'} {name}: {len(x) / 32040:.1f} s; town song {town:.2f} and {town2:.2f} "
                   f"({town2_at - town_at:.2f} s later, 2 expected), cave song {cave:.2f}; underruns {gone and gone[1]}")
         bad |= not ok
+    bad |= not switching(exe, a.rom, a.state, data)
     # a music pack: 2400 frames at 4x are about 10 seconds, and so much of the track must have been played, not 40
     (data / "pack" / "music").mkdir(parents=True, exist_ok=True)
     (data / "pack" / "config.ini").write_text("[General]\nTurboSpeed=4\n")

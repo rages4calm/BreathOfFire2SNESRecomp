@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.14
+
+For Windows. Android stays on 0.5.12, Linux on 0.5.6.
+
+- **Fixed: a short bit of sound got stuck and repeated when fast-forward or Battle speed switched on**, and the music then jumped ahead by a tenth of a second. Now the
+  music plays straight on. With **Music while fast-forwarding** on Mute it fades out instead.
+
 ## 0.5.13
 
 For Windows. Android stays on 0.5.12, Linux on 0.5.6.
