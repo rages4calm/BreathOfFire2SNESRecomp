@@ -1,5 +1,11 @@
 # Changes
 
+## Not released yet
+
+- **RecompLauncher now opens the Companion** instead of the game, so every setting, translation and tool is there too. Your saves, settings and ROM stay
+  where RecompLauncher keeps them and are used as before. Its own short list of settings is gone; the Companion has all of them.
+  In RecompLauncher's Big Picture mode the game still starts straight away.
+
 ## 0.5.14
 
 For Windows. Android stays on 0.5.12, Linux on 0.5.6.

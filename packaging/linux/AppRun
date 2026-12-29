@@ -1,7 +1,9 @@
 #!/bin/sh
 # Breath of Fire II AppImage. With no arguments: the Breath of Fire II Companion (the launcher). With arguments: the game
-# itself, straight from the image (RecompLauncher starts it like this and names its own data folder with --data-dir).
+# itself, straight from the image. RecompLauncher starts it with --companion: the launcher from right here, since this is a
+# plain folder then, with the player's files in RECOMPLAUNCHER_DATA (launcher/RecompLauncherHome.cs).
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/game"
+if [ "$1" = --companion ]; then exec "$here/Breath of Fire II Companion" "$@"; fi
 if [ $# -gt 0 ]; then exec "$here/BreathOfFire2SNESRecomp" "$@"; fi
 
 # An AppImage cannot be written to, and the Companion keeps settings and saves beside the game. So the game lives in the

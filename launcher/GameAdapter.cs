@@ -62,6 +62,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     public static string FindGameFolder(string? requested, string? saved, string? launcherFolder = null)
     {
         if (!string.IsNullOrWhiteSpace(requested)) return Path.GetFullPath(requested);
+        if (RecompLauncherHome.Data is { } data) return data;
         for (var directory = new DirectoryInfo(launcherFolder ?? AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
             if (HoldsGame(directory.FullName)) return directory.FullName;
         if (HoldsGame(saved)) return Path.GetFullPath(saved!);
@@ -79,7 +80,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     // saves\ ...) are carried to the new version by the library. The release must not ship any file players change.
 
     public static bool HoldsGame(string? folder) =>
-        folder is { Length: > 0 } && Path.IsPathFullyQualified(folder) && File.Exists(Path.Combine(folder, GameProcess.Marker));
+        folder is { Length: > 0 } && Path.IsPathFullyQualified(folder) && File.Exists(Path.Combine(RecompLauncherHome.Shipped(folder), GameProcess.Marker));
 
     private static bool Usable(string? folder) => folder is { Length: > 0 } && Path.IsPathFullyQualified(folder) && Directory.Exists(folder);
 
@@ -105,8 +106,9 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     /// <summary>The controllers connected now, as the game names them. Only asked when the game's own SDL3 library is there.</summary>
     private static IReadOnlyList<ControllerDeviceInfo> ConnectedControllers(string folder)
     {
-        if (!Usable(folder) || !File.Exists(Path.Combine(folder, OperatingSystem.IsWindows() ? "SDL3.dll" : "libSDL3.so.0"))) return Array.Empty<ControllerDeviceInfo>();
-        using var backend = new Sdl3ControllerBackend(new[] { folder });
+        var programs = RecompLauncherHome.Shipped(folder);
+        if (!Usable(folder) || !File.Exists(Path.Combine(programs, OperatingSystem.IsWindows() ? "SDL3.dll" : "libSDL3.so.0"))) return Array.Empty<ControllerDeviceInfo>();
+        using var backend = new Sdl3ControllerBackend(new[] { programs });
         return backend.Available ? backend.Poll().ToArray() : Array.Empty<ControllerDeviceInfo>();
     }
 
@@ -115,6 +117,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     {
         if (!Usable(folder)) return "";
         var candidates = new List<string>();
+        if (RecompLauncherHome.Data is not null && RecompLauncherHome.Rom is { } chosen && Path.IsPathFullyQualified(chosen)) candidates.Add(chosen);
         try
         {
             var cached = Path.Combine(folder, "rom.cfg");
@@ -142,7 +145,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     {
         var stored = base.ReadSettings(profile);
         var values = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-        var folder = Text(stored.Values, FolderId) ?? StartupFolder;
+        var folder = RecompLauncherHome.Data is null ? Text(stored.Values, FolderId) ?? StartupFolder : StartupFolder;
         values[FolderId] = OptionValue.From(folder);
         // A saved ROM path that no longer exists gives way to this copy's own ROM, instead of blocking Play.
         var savedRom = Text(stored.Values, RomId);
@@ -175,7 +178,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     public override IReadOnlyList<string> ValidateCustom(ProfileDescriptor profile, IReadOnlyDictionary<string, JsonElement> values)
     {
         var errors = new List<string>();
-        if (!HostPlatform.Mobile && (!values.TryGetValue(FolderId, out var folder) || !Path.IsPathFullyQualified(folder.GetString() ?? "")))
+        if (!HostPlatform.Mobile && RecompLauncherHome.Data is null && (!values.TryGetValue(FolderId, out var folder) || !Path.IsPathFullyQualified(folder.GetString() ?? "")))
             errors.Add("Game folder: enter the full path of the folder holding " + GameProcess.ExeName + ".");
         if (!values.TryGetValue(RomId, out var rom) || !(HostPlatform.Mobile && rom.GetString() is "" or null) && !Path.IsPathFullyQualified(rom.GetString() ?? ""))
             errors.Add("Your ROM: enter the full path of your Breath of Fire II (USA) ROM.");
@@ -280,14 +283,19 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
         var ready = CheckReady(profile, values);
         if (!ready.Ready) throw new InvalidOperationException(ready.Summary);
         var folder = FolderIn(values);
-        return new(HostPlatform.Mobile ? HostPlatform.PackageRoute : Path.Combine(folder, GameProcess.ExeName), folder, new[] { "--no-launcher", "--rom", values[RomId].GetString()! });
+        var programs = RecompLauncherHome.Shipped(folder);
+        // RecompLauncher's own overlay uses the controller too, so the game must not listen while another window is in front.
+        var environment = RecompLauncherHome.Data is null ? null : new Dictionary<string, string> { ["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] = "0" };
+        return new(HostPlatform.Mobile ? HostPlatform.PackageRoute : Path.Combine(programs, GameProcess.ExeName), programs,
+            new[] { "--no-launcher", "--rom", values[RomId].GetString()! }.Concat(RecompLauncherHome.Arguments(folder)).ToArray(), environment);
     }
 
-    private string FolderIn(IReadOnlyDictionary<string, JsonElement> values) => HostPlatform.Mobile ? StartupFolder : Text(values, FolderId) ?? "";
+    private string FolderIn(IReadOnlyDictionary<string, JsonElement> values) => HostPlatform.Mobile || RecompLauncherHome.Data is not null ? StartupFolder : Text(values, FolderId) ?? "";
 
     /// <summary>The game folder in the saved launcher settings (a new one is used once it is saved).</summary>
     public string CurrentFolder(ProfileDescriptor profile)
     {
+        if (RecompLauncherHome.Data is not null) return StartupFolder;
         try { return Text(base.ReadSettings(profile).Values, FolderId) ?? StartupFolder; }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException or JsonException) { return StartupFolder; }
     }
@@ -328,8 +336,9 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     {
         if (JukeboxUnavailableReason(profile) is not null) return null;
         var folder = CurrentFolder(profile);
-        var start = new ProcessStartInfo(Path.Combine(folder, GameProcess.ExeName)) { WorkingDirectory = folder, CreateNoWindow = true };
-        foreach (var arg in new[] { "--jukebox", "--rom", CurrentRom(profile) }) start.ArgumentList.Add(arg);
+        var programs = RecompLauncherHome.Shipped(folder);
+        var start = new ProcessStartInfo(Path.Combine(programs, GameProcess.ExeName)) { WorkingDirectory = programs, CreateNoWindow = true };
+        foreach (var arg in new[] { "--jukebox", "--rom", CurrentRom(profile) }.Concat(RecompLauncherHome.Arguments(folder))) start.ArgumentList.Add(arg);
         start.Environment["SDL_VIDEODRIVER"] = "dummy";
         start.Environment["SDL_AUDIODRIVER"] = "dummy";
         return start;
@@ -382,7 +391,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
 
     public IReadOnlyList<InputActionDefinition> InputActions => Actions;
     public string ControllerConfigurationPath(ProfileDescriptor profile) => Path.Combine(DataRoot, GameId, "controllers.json");
-    public IEnumerable<string> Sdl3SearchDirectories => Usable(StartupFolder) ? new[] { StartupFolder } : Array.Empty<string>();
+    public IEnumerable<string> Sdl3SearchDirectories => Usable(StartupFolder) ? new[] { RecompLauncherHome.Shipped(StartupFolder) } : Array.Empty<string>();
     /// <summary>The game reads one pad map and one stick deadzone for player 1; nothing per controller, no rumble.</summary>
     public ControllerRuntimeFeatures RuntimeFeatures => new(Vibration: false, StickShaping: true, PerDeviceProfiles: false);
 

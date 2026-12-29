@@ -50,7 +50,8 @@ public static class HostPlatform
     /// <summary>Tools that work on an Archipelago install, which only a computer has.</summary>
     private static readonly HashSet<string> DesktopTools = new() { "ap-next", "ap-install", "ap-yaml" };
 
-    public static bool Offers(OptionDefinition option) => Offers(option, OperatingSystem.IsWindows(), Mobile);
+    public static bool Offers(OptionDefinition option) => Offers(option, OperatingSystem.IsWindows(), Mobile)
+        && !(option.Id == GameAdapter.FolderId && RecompLauncherHome.Data is not null);   // RecompLauncher says where
     public static bool Offers(OptionDefinition option, bool windows, bool mobile) =>
         (windows || !WindowsVoice.Contains(option.Id)) && !(mobile && (DesktopOnly.Contains(option.Id) || KeyboardSections.Contains(option.Section)));
     public static bool Offers(LauncherTool tool) => Offers(tool, Mobile);

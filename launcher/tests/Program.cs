@@ -254,6 +254,62 @@ try
         Check(AppImageHome.Leave(own) == 0, "without an AppImage nothing happens");
     }
 
+    // ---- started by RecompLauncher: the player's files stay in its data folder, the programs are beside the launcher
+    {
+        string install = NewGame("recomp install"), data = Path.Combine(root, "recomp install", "recompdata"), chosen = Path.Combine(root, "chosen in recomplauncher.sfc");
+        File.WriteAllText(Path.Combine(install, "config.default.ini"), "[Graphics]\nWindowScale = 3\n[Shipped]\nKeep = yes\n");
+        Directory.CreateDirectory(Path.Combine(install, "assets", "shaders"));
+        File.WriteAllText(Path.Combine(install, "assets", "shaders", "old-tv.glslp"), "");
+        Directory.CreateDirectory(Path.Combine(data, "saves"));
+        File.WriteAllText(chosen, "a stand-in");
+        File.WriteAllText(Path.Combine(data, "saves", "save.srm"), "played before");
+        File.WriteAllText(Path.Combine(data, "config.ini"), "[Graphics]\nWindowScale = 4\nFullscreen = 1\n");
+        // The launcher's own file of a copy from GitHub, which the kit copies in the first time: it names another folder.
+        var elsewhere = NewGame("another copy", "[Graphics]\nWindowScale = 2\n");
+        var own = Path.Combine(Identity.ProfileDirectory(data, GameAdapter.GameId, profile), "settings.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(own)!);
+        File.WriteAllText(own, JsonSerializer.Serialize(new Dictionary<string, string> { [GameAdapter.FolderId] = elsewhere }));
+        Dictionary<string, string> Files(string folder) => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).Where(file => !file.StartsWith(data, StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(file => file, File.ReadAllText);
+        var before = Files(install);
+        var was = RecompLauncherHome.Install;
+        try
+        {
+            Environment.SetEnvironmentVariable("RECOMPLAUNCHER", "1");
+            Environment.SetEnvironmentVariable("RECOMPLAUNCHER_DATA", data);
+            (RecompLauncherHome.Install, RecompLauncherHome.Rom) = (install, chosen);
+            var there = new GameAdapter();
+            var values = there.ReadSettings(profile).Values;
+            Check(GameAdapter.SamePath(there.StartupFolder, data) && GameAdapter.SamePath(there.CurrentFolder(profile), data) && there.Definition.Options.All(o => o.Id != GameAdapter.FolderId), "RecompLauncher: its data folder, and no row to change it");
+            Check(values["video.scale"].GetInt32() == 4 && values["video.fullscreen"].GetString() == "1", "RecompLauncher: the player's settings there are read");
+            Check(values[GameAdapter.RomId].GetString() == chosen, "RecompLauncher: the ROM chosen there is used");
+            Check(there.Definition.Options.Single(o => o.Id == NativeConfig.ShaderId).Choices is { } looks && looks.Any(c => c.Value == "assets/shaders/old-tv.glslp"), "RecompLauncher: the shaders of the release are offered");
+            Save(there, ("video.scale", OptionValue.From(5)));
+            Check(File.ReadAllText(Path.Combine(data, "config.ini")).Contains("WindowScale = 5") && File.ReadAllText(Path.Combine(elsewhere, "config.ini")).Contains("WindowScale = 2"), "RecompLauncher: a change is written there and nowhere else");
+            Check(there.SaveSources(profile).Single() == Path.Combine(there.StartupFolder, "saves") && File.ReadAllText(Path.Combine(data, "saves", "save.srm")) == "played before", "RecompLauncher: the saves stay where they are");
+            File.Delete(Path.Combine(data, "config.ini"));
+            Save(there, ("video.scale", OptionValue.From(6)));
+            Check(File.ReadAllText(Path.Combine(data, "config.ini")) is var first && first.Contains("WindowScale = 6") && first.Contains("Keep = yes"), "RecompLauncher: a first config.ini starts from the release's");
+            if (haveRom)
+            {
+                Save(there, (GameAdapter.RomId, OptionValue.From(rom!)));
+                var plan = there.BuildLaunchPlan(profile, there.ReadSettings(profile).Values, false);
+                Check(plan.Executable == Path.Combine(install, GameProcess.ExeName) && plan.WorkingDirectory == install, "RecompLauncher: the game beside the launcher is started");
+                Check(plan.Arguments.SequenceEqual(new[] { "--no-launcher", "--rom", rom!, "--data-dir", there.StartupFolder }) && plan.Environment!["SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS"] == "0", "RecompLauncher: with the same data folder as always");
+            }
+            Check(Files(install).OrderBy(f => f.Key).SequenceEqual(before.OrderBy(f => f.Key)), "RecompLauncher: nothing beside the programs changes");
+            RecompLauncherHome.Install = Path.Combine(data, "breath-of-fire-2-recomp");
+            Check(RecompLauncherHome.Data is null, "RecompLauncher: a whole game inside the data folder goes on as it was");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("RECOMPLAUNCHER", null);
+            Environment.SetEnvironmentVariable("RECOMPLAUNCHER_DATA", null);
+            (RecompLauncherHome.Install, RecompLauncherHome.Rom) = (was, null);
+        }
+        Check(RecompLauncherHome.Data is null && RecompLauncherHome.Arguments(data).Length == 0, "without RecompLauncher nothing changes");
+    }
+
     // ---- shortcuts on the pad, and the back buttons of an Android handheld (src/bof2_touch.c reads the same words)
     string PadLine(string key, string section = "GamepadMap") => (IniDocument.FromBytes(File.ReadAllBytes(Path.Combine(game, "config.ini"))).Get(section, key) ?? "").Replace(" ", "");
     string Bound(string id) => string.Join(",", pad.DefaultProfile.BindingsFor(id));

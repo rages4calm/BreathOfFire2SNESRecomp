@@ -533,6 +533,7 @@ public static partial class NativeConfig
     {
         try
         {
+            gameFolder = RecompLauncherHome.Shipped(gameFolder);
             var folder = Path.Combine(gameFolder, "assets", "shaders");
             return Path.IsPathFullyQualified(gameFolder) && Directory.Exists(folder)
                 ? Directory.GetFiles(folder, "*.glslp").Concat(File.Exists(Path.Combine(gameFolder, "librashader.dll")) ? Directory.GetFiles(folder, "*.slangp") : Array.Empty<string>()).Select(Path.GetFileName).OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
@@ -686,7 +687,7 @@ public static partial class NativeConfig
     /// </summary>
     public static byte[] StartingConfig(string gameFolder)
     {
-        var shipped = Path.Combine(gameFolder, DefaultConfigFile);
+        var shipped = Path.Combine(RecompLauncherHome.Shipped(gameFolder), DefaultConfigFile);
         if (File.Exists(shipped)) return File.ReadAllBytes(shipped);
         var document = IniDocument.Parse("# Breath of Fire II settings, read by the game when it starts.\n");
         foreach (var field in Fields)

@@ -2,7 +2,7 @@
 
 Every key and button can be changed, in two places. You never need to edit a file.
 
-- **In the game:** press Esc (Select+L on a controller) and open **Controls**. This also works when you start the game from RecompLauncher.
+- **In the game:** press Esc (Select+L on a controller) and open **Controls**.
 - **In the Breath of Fire II Companion:** the Keyboard and Controllers pages, while the game is closed.
 
 ## Changing a key or button in the game

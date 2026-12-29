@@ -27,20 +27,16 @@
   ],
   "start": {
     "program": [
-      "BreathOfFire2SNESRecomp.exe",
+      "Breath of Fire II Companion.exe",
       "BreathOfFire2-Linux-x64.AppImage",
-      "BreathOfFire2SNESRecomp"
+      "Breath of Fire II Companion"
     ],
     "args": [
-      "--no-launcher",
-      "--data-dir",
-      "{data}",
+      "--companion",
       "--rom",
       "{input:game}"
     ],
-    "env": {
-      "SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS": "0"
-    }
+    "opens": "launcher"
   },
   "config": [
     {
@@ -102,111 +98,5 @@
   },
   "exit_codes": {
     "0": "ok"
-  },
-  "settings": [
-    {
-      "id": "window",
-      "label": "Window or fullscreen",
-      "group": "Display",
-      "help": "How the game opens. Alt+Enter switches while you play. Press Esc in the game for all the other options, and for Controls to change keys and buttons.",
-      "choices": [
-        {
-          "label": "Window",
-          "set": {
-            "Graphics/Fullscreen": "0"
-          }
-        },
-        {
-          "label": "Fullscreen",
-          "set": {
-            "Graphics/Fullscreen": "1"
-          }
-        },
-        {
-          "label": "Fullscreen, changing the display mode",
-          "set": {
-            "Graphics/Fullscreen": "2"
-          }
-        }
-      ],
-      "defaults": {
-        "Graphics/Fullscreen": "0"
-      }
-    },
-    {
-      "id": "pacing",
-      "label": "Frame pacing",
-      "group": "Display",
-      "help": "Automatic suits every screen. Pick variable refresh for a G-Sync or FreeSync monitor.",
-      "choices": [
-        {
-          "label": "Automatic",
-          "set": {
-            "Graphics/FramePacing": "auto"
-          }
-        },
-        {
-          "label": "Locked (60 Hz screens)",
-          "set": {
-            "Graphics/FramePacing": "lock"
-          }
-        },
-        {
-          "label": "Variable refresh",
-          "set": {
-            "Graphics/FramePacing": "vrr"
-          }
-        }
-      ],
-      "defaults": {
-        "Graphics/FramePacing": "auto"
-      }
-    },
-    {
-      "id": "resume",
-      "label": "Resume where you left off",
-      "group": "Game",
-      "help": "Quitting keeps the moment in save-state slot 1 and the next start goes on from it.",
-      "choices": [
-        {
-          "label": "Off",
-          "set": {
-            "General/Autosave": "0"
-          }
-        },
-        {
-          "label": "On",
-          "set": {
-            "General/Autosave": "1"
-          }
-        }
-      ],
-      "defaults": {
-        "General/Autosave": "0"
-      }
-    },
-    {
-      "id": "sound",
-      "label": "Sound",
-      "group": "Audio",
-      "help": "Off plays the game silently.",
-      "choices": [
-        {
-          "label": "On",
-          "set": {
-            "Sound/EnableAudio": "1"
-          }
-        },
-        {
-          "label": "Off",
-          "set": {
-            "Sound/EnableAudio": "0"
-          }
-        }
-      ],
-      "defaults": {
-        "Sound/EnableAudio": "1"
-      }
-    }
-  ]
+  }
 }

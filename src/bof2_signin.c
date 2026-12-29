@@ -1,6 +1,6 @@
 /* RetroAchievements sign-in inside the game.
  *
- * A player who starts the game without the Companion (RecompLauncher passes --no-launcher) has no other place to sign
+ * A player who starts the game without the Companion (--no-launcher) has no other place to sign
  * in. The Esc menu's SIGN IN row opens this page: user name and password, typed on the keyboard or picked from an
  * on-screen keyboard with the pad. SnesRa_Login sends the password once, over HTTPS, and stores only the token it gets
  * back (retroachievements.token in the data folder). The password is kept in memory only while this page is open, is

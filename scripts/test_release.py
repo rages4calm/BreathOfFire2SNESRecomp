@@ -5,8 +5,9 @@ that holds Windows and nothing else. Hidden and silent. Checks:
 
   files      check_release.py on the unzipped folder, and the .sha256
   first run  the exe starts, writes its settings beside itself, takes the ROM and reaches the title
-  data       with --data-dir, as RecompLauncher starts it (its own arguments from recomplauncher.json), nothing in the
-             game folder changes: every file is compared
+  data       with --data-dir nothing in the game folder changes: every file is compared
+  recomp     recomplauncher.json opens the Companion on the settings, saves and ROM the player has there, and the game it
+             starts uses them too
   states     a save state made in one process gives the same memory in the next, 100 frames long
   saving     with --statue, a save state in front of a Dragon God statue: the save is on disk while the game still
              runs, survives a killed process, and loads from the file menu. Make the state with tools/playtest/lab.py
@@ -94,6 +95,31 @@ def dotnet(*args, env=None):
     return r.stdout.strip().splitlines()[-1]
 
 
+def recomplauncher(install, manifest, data, rom, top):
+    """The Companion as RecompLauncher starts it: its program, arguments and environment, on a data folder with a save."""
+    program = next(install / p for p in manifest["start"]["program"] if p.endswith(".exe"))
+    args = [w.replace("{data}", str(data)).replace("{input:game}", str(rom)) for w in manifest["start"].get("args", [])]
+    env = dict(environment(), RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA=str(data), RECOMPLAUNCHER_MODE="desktop", **manifest["start"].get("env", {}))
+    if os.environ.get("DOTNET_ROOT"): env["DOTNET_ROOT"] = os.environ["DOTNET_ROOT"]
+    (data / "saves").mkdir(parents=True, exist_ok=True)
+    (data / "saves/save9.sav").write_bytes(b"the player's own")
+    mine = {n: h for n, h in files(data).items() if n.startswith("saves/")}
+    pages = top / "recomplauncher pages"
+    r = subprocess.run([str(program), *args, "--smoke-test", str(pages)], cwd=program.parent, env=env, timeout=120, creationflags=HIDDEN)
+    check(program.name == COMPANION and r.returncode == 0 and len(list(pages.glob("*.png"))) >= 10, "RecompLauncher opens the Companion")
+    # Play without the window (--play), until the game has written its log into the data folder.
+    logs = set((data / "logs").glob("*"))
+    p = subprocess.Popen([str(program), *args, "--play"], cwd=program.parent, env=env, creationflags=HIDDEN)
+    try:
+        end = time.monotonic() + 60
+        started = lambda: any("config parsed" in f.read_text(errors="replace") for f in set((data / "logs").glob("*")) - logs if f.is_file())
+        while p.poll() is None and time.monotonic() < end and not started(): time.sleep(0.2)
+        check(p.poll() is None and started(), "the game it starts uses RecompLauncher's data folder and ROM")
+    finally: subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True, creationflags=HIDDEN)
+    now = files(data)
+    check(all(now.get(n) == h for n, h in mine.items()), "every save there is as it was")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("zip", type=Path)
@@ -131,11 +157,11 @@ def run(a, top):
     check((game / "config.ini").is_file() and (game / "keybinds.ini").is_file(), "starts with Windows alone on PATH and reaches the title")
     check(not (game / "diagnostics").exists() and not list(game.rglob("mark-*")), "the playtest keys do nothing and leave nothing in a player's copy")
 
-    # ---- as RecompLauncher starts it: nothing may change in the game folder
+    # ---- with a data folder, as in RecompLauncher: nothing may change in the game folder
     clean = unzip(top / "Install folder")
     manifest = json.loads((clean / "recomplauncher.json").read_text(encoding="utf-8"))
     data = top / "Player data"
-    args = [w.replace("{data}", str(data)).replace("{input:game}", str(a.rom)) for w in manifest["start"]["args"]]
+    args = ["--no-launcher", "--data-dir", data, "--rom", a.rom]
     before = files(clean)
     for p in clean.rglob("*"):
         if p.is_file(): p.chmod(0o444)
@@ -146,6 +172,8 @@ def run(a, top):
     check(one == two and len(set(one)) > 50, "a save state gives the same memory in a new process")
     check(files(clean) == before, "with --data-dir nothing in the game folder changes")
     check({"config.ini", "saves/save2.sav"} <= set(files(data)), "settings and saves are in the data folder")
+    recomplauncher(clean, manifest, data, a.rom, top)
+    check(files(clean) == before, "and with the Companion opened by RecompLauncher neither")
     checker = a.companion / "scripts/check_recomplauncher.py"
     if checker.is_file():
         for extra in ([str(clean / "recomplauncher.json")], ["--archive", str(a.zip)]):

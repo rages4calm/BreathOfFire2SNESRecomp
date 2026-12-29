@@ -1,8 +1,9 @@
 """make_recomplauncher.py DEFAULT_INI OUT_JSON
 
 Writes recomplauncher.json for the ready-built release. RecompLauncher checks the player's USA ROM by size and CRC32
-(read from rom_identity.txt), then starts the game's exe with it. Everything the game writes goes to RecompLauncher's
-data folder (--data-dir), which an update never replaces. "new" is the game's own first-run config.ini, so a setting
+(read from rom_identity.txt), then opens the Companion with it. The Companion and the game keep everything in RecompLauncher's
+data folder (RECOMPLAUNCHER_DATA, launcher/RecompLauncherHome.cs), which an update never replaces. There are no "settings"
+here: the Companion has them all, and two places would undo each other. "new" is the game's own first-run config.ini, so a setting
 changed before the first start does not leave a partial file. Only {data}/saves is listed as saves: saves can be
 uploaded, and the RetroAchievements sign-in file must never be.
 """
@@ -28,11 +29,6 @@ def main(default_ini, out):
     new = {f"{s}/{k}": " ".join(v.split()) if s in ("KeyMap", "GamepadMap") else v.strip()
            for s in cp.sections() for k, v in cp.items(s)}
 
-    def choice(id_, label, group, key, help_, choices, default):
-        return {"id": id_, "label": label, "group": group, "help": help_,
-                "choices": [{"label": l, "set": {key: v}} for l, v in choices],
-                "defaults": {key: new.get(key, default)}}
-
     manifest = {
         "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
         "format": 1,
@@ -46,27 +42,14 @@ def main(default_ini, out):
             "dumps": [{"name": "USA", "size": ROM_SIZE, "crc32": crc32()}],
         }],
         "start": {
-            "program": ["BreathOfFire2SNESRecomp.exe", "BreathOfFire2-Linux-x64.AppImage", "BreathOfFire2SNESRecomp"],
-            "args": ["--no-launcher", "--data-dir", "{data}", "--rom", "{input:game}"],
-            "env": {"SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS": "0"},
+            "program": ["Breath of Fire II Companion.exe", "BreathOfFire2-Linux-x64.AppImage", "Breath of Fire II Companion"],
+            "args": ["--companion", "--rom", "{input:game}"],
+            "opens": "launcher",
         },
         "config": [{"id": "main", "format": "ini", "file": [{"path": "{data}/config.ini"}], "new": new}],
         "saves": ["{data}/saves"],
         "folders": {"saves": [{"path": "{data}/saves"}]},
         "exit_codes": {"0": "ok"},
-        "settings": [
-            choice("window", "Window or fullscreen", "Display", "Graphics/Fullscreen",
-                   "How the game opens. Alt+Enter switches while you play. Press Esc in the game for all the other options, and for Controls to change keys and buttons.",
-                   [("Window", "0"), ("Fullscreen", "1"), ("Fullscreen, changing the display mode", "2")], "0"),
-            choice("pacing", "Frame pacing", "Display", "Graphics/FramePacing",
-                   "Automatic suits every screen. Pick variable refresh for a G-Sync or FreeSync monitor.",
-                   [("Automatic", "auto"), ("Locked (60 Hz screens)", "lock"), ("Variable refresh", "vrr")], "auto"),
-            choice("resume", "Resume where you left off", "Game", "General/Autosave",
-                   "Quitting keeps the moment in save-state slot 1 and the next start goes on from it.",
-                   [("Off", "0"), ("On", "1")], "0"),
-            choice("sound", "Sound", "Audio", "Sound/EnableAudio", "Off plays the game silently.",
-                   [("On", "1"), ("Off", "0")], "1"),
-        ],
     }
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=2)

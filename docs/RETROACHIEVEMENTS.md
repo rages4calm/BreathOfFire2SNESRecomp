@@ -14,7 +14,7 @@ The game can earn the
 
 **In the Companion:** open the **RetroAchievements** page, type your user name and password, press **Sign in**.
 
-**In the game** (for example when you start it from RecompLauncher): press Esc, choose **SIGN IN**, type your name,
+**In the game:** press Esc, choose **SIGN IN**, type your name,
 press Enter, type your password, press Enter. With a controller, pick the letters on the screen: A types, B erases,
 Start goes on to the password and then signs in.
 

@@ -1,6 +1,6 @@
 /* Controls: every key and controller button, changed inside the game.
  *
- * The Companion has the same rows, but a player who starts the game without it (RecompLauncher passes --no-launcher) never
+ * The Companion has the same rows, but a player who starts the game without it (--no-launcher) never
  * sees them, and the two keep separate settings. The Esc menu's CONTROLS row opens this page. A change counts at once and
  * is saved at once, in the places the engine and the Companion use:
  *

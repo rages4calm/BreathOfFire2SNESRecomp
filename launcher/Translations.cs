@@ -134,13 +134,17 @@ public static class Translations
     private static readonly object Gate = new();
     private static readonly Dictionary<string, Entry?> Known = new(StringComparer.OrdinalIgnoreCase);   // by path, size and time: checking a patch takes a moment
 
-    /// <summary>The translations whose patch is in <paramref name="folder"/>, by code, with the file that provides each.</summary>
+    /// <summary>The translations whose patch is in <paramref name="folder"/>, by code, with the file that provides each. Under
+    /// RecompLauncher the player's folder comes first and then the release's own, as in the game (src/bof2_lang.c).</summary>
     public static IReadOnlyDictionary<string, string> Installed(string folder, string? romPath)
     {
         var found = new Dictionary<string, string>(StringComparer.Ordinal);
-        if (!Directory.Exists(folder) || romPath is null || RomCheck.Check(romPath).Kind != RomCheck.Kind.Usa) return found;
+        if (romPath is null) return found;
+        var shipped = Path.Combine(RecompLauncherHome.Shipped(Path.GetDirectoryName(folder) ?? folder), Folder);
+        var folders = new[] { folder, shipped }.Distinct().Where(Directory.Exists).ToArray();
+        if (folders.Length == 0 || RomCheck.Check(romPath).Kind != RomCheck.Kind.Usa) return found;
         byte[]? rom = null;
-        foreach (var file in new DirectoryInfo(folder).EnumerateFiles().Where(file => IsPatchName(file.Name)).OrderBy(file => file.Name, StringComparer.OrdinalIgnoreCase))
+        foreach (var file in folders.SelectMany(place => new DirectoryInfo(place).EnumerateFiles().Where(file => IsPatchName(file.Name)).OrderBy(file => file.Name, StringComparer.OrdinalIgnoreCase)))
         {
             try
             {

@@ -22,6 +22,7 @@ public static class GameProcess
     {
         if (HostPlatform.Mobile) return HostPlatform.PackageGameRunning?.Invoke() == true;
         if (string.IsNullOrEmpty(gameFolder)) return false;
+        gameFolder = RecompLauncherHome.Shipped(gameFolder);
         if (OperatingSystem.IsLinux()) return HostPlatform.RunsOnLinux(Path.GetFullPath(Path.Combine(gameFolder, ExeName)));
         if (!OperatingSystem.IsWindows()) return false;
         var expected = Path.GetFullPath(Path.Combine(gameFolder, ExeName));

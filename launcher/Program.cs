@@ -10,7 +10,8 @@ internal static class Program
         var rest = new List<string>();
         for (var i = 0; i < args.Length; i++)
             if (args[i] == "--game" && i + 1 < args.Length) game = args[++i];
-            else rest.Add(args[i]);
+            else if (args[i] == "--rom" && i + 1 < args.Length) RecompLauncherHome.Rom = args[++i];
+            else if (args[i] != "--companion") rest.Add(args[i]);   // that one is for packaging/linux/AppRun
         var adapter = new GameAdapter(gameFolder: game);
         ToolWords.Watch(adapter);
         return CompanionApplication.Run(adapter, rest.ToArray());

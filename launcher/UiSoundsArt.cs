@@ -24,6 +24,7 @@ public static class UiSoundsArt
         if (Names.All(name => File.Exists(Path.Combine(folder, name)))) return Files();
         try
         {
+            gameFolder = RecompLauncherHome.Shipped(gameFolder);
             if (!File.Exists(Path.Combine(gameFolder, GameProcess.ExeName)) || RomCheck.Check(rom).Kind != RomCheck.Kind.Usa) return null;
             var failed = Path.Combine(folder, ".failed");
             var stamp = rom + "|" + File.GetLastWriteTimeUtc(rom).Ticks;
