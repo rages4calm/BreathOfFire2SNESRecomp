@@ -35,6 +35,7 @@
 #include "desktop/config.h"
 #include "desktop/sdl_compat.h"
 #include "host_main.h"
+#include "host_paths.h"
 #include "keybinds.h"
 #include "snes_overlay_draw.h"
 #include "snes_overlay_panel.h"
@@ -956,6 +957,19 @@ static int image(const uint32_t **px, int *w, int *h)
     render();
     *px = s_px; *w = kW; *h = kH;
     return 1;
+}
+
+/* The Companion's guided setup of a controller SDL does not know, or knows wrongly: lines in SDL's own format. SDL reads the file
+ * as its gamepads start, so it is named before that; a controller plugged in later is covered too. */
+void Bof2ControlsAfterConfig(void)
+{
+    char path[1100];
+    if (!snesrecomp_exe_dir_path("controller-mappings.txt", path, sizeof path)) return;
+    FILE *f = fopen(path, "rb");
+    if (!f) return;
+    fclose(f);
+    SDL_SetHint("SDL_GAMECONTROLLERCONFIG_FILE", path);
+    fprintf(stderr, "[controls] using controller-mappings.txt\n");
 }
 
 void Bof2ControlsOpen(void)

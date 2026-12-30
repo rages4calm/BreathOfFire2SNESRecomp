@@ -391,6 +391,8 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
 
     public IReadOnlyList<InputActionDefinition> InputActions => Actions;
     public string ControllerConfigurationPath(ProfileDescriptor profile) => Path.Combine(DataRoot, GameId, "controllers.json");
+    /// <summary>The guided setup for a controller SDL does not know, beside config.ini: src/bof2_controls.c hands it to SDL before that starts.</summary>
+    public string? GamepadMappingsPath(ProfileDescriptor profile) => CurrentFolder(profile) is { } folder && Usable(folder) ? Path.Combine(folder, NativeConfig.MappingsFile) : null;
     public IEnumerable<string> Sdl3SearchDirectories => Usable(StartupFolder) ? new[] { RecompLauncherHome.Shipped(StartupFolder) } : Array.Empty<string>();
     /// <summary>The game reads one pad map and one stick deadzone for player 1; nothing per controller, no rumble.</summary>
     public ControllerRuntimeFeatures RuntimeFeatures => new(Vibration: false, StickShaping: true, PerDeviceProfiles: false);

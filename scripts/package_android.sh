@@ -86,7 +86,7 @@ APK="$(ls -t "$APP"/bin/Release/net10.0-android/"$RID"/publish/*-Signed.apk | he
 rm -f "dist/$NAME.apk" "dist/$NAME.apk.sha256"
 
 LIST="$(unzip -l "$APK")"
-if grep -iE '\.(sfc|smc|swc|fig|ips|bps|ups|srm|sav|state|pcm|msu|gba|spc|token|keystore|lua)$|/config\.ini$|keybinds\.ini|rom\.cfg|recomp.ui' <<< "$(grep -v '/licenses/\|assets/game/languages/Breath of Fire 2 Retranslation (v1.2b).ips$' <<< "$LIST")"; then echo "refusing: private files in the APK" >&2; exit 1; fi
+if grep -iE '\.(sfc|smc|swc|fig|ips|bps|ups|srm|sav|state|pcm|msu|gba|spc|token|keystore|lua)$|/config\.ini$|keybinds\.ini|controller-mappings|rom\.cfg|recomp.ui' <<< "$(grep -v '/licenses/\|assets/game/languages/Breath of Fire 2 Retranslation (v1.2b).ips$' <<< "$LIST")"; then echo "refusing: private files in the APK" >&2; exit 1; fi
 for need in "lib/$ABI/libmain.so" assets/game/assets/shaders/crt-soft.glslp assets/game/assets/shaders/u_passes/ assets/game/assets/shaders/u_lut/ assets/game/assets/shaders/u_licenses/ assets/game/config.default.ini assets/game/LICENSE assets/game/licenses/SDL3-LICENSE.txt "assets/game/languages/Breath of Fire 2 Retranslation (v1.2b).ips" assets/game/languages/Readme.txt META-INF/androidx.core_core.version kotlin/kotlin.kotlin_builtins; do
   grep -qF "$need" <<< "$LIST" || { echo "refusing: no $need in the APK" >&2; exit 1; }
 done

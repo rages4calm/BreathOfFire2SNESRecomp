@@ -3,7 +3,7 @@
 Every key and button can be changed, in two places. You never need to edit a file.
 
 - **In the game:** press Esc (Select+L on a controller) and open **Controls**.
-- **In the Breath of Fire II Companion:** the Keyboard and Controllers pages, while the game is closed.
+- **In the Breath of Fire II Companion:** the Keyboard and Controller pages, while the game is closed.
 
 ## Changing a key or button in the game
 
@@ -66,7 +66,7 @@ another one in the Companion or under Controls in the game, or have Start do it 
 
 ### More buttons of your own
 
-The Companion's **Controllers** page and the game's **Controls** page have more shortcuts. They have no button until you pick one, and come on top of the pairs above. Each can
+The Companion's **Controller** page and the game's **Controls** page have more shortcuts. They have no button until you pick one, and come on top of the pairs above. Each can
 be one button or two held together: hold the first (Select, a shoulder button or a trigger), then press the second.
 
 | Shortcut | What it does |
@@ -80,7 +80,7 @@ Saving and loading say on the screen how it went. For those two, two buttons hel
 
 ### Back buttons on Android handhelds
 
-Many handhelds send their two back buttons as extra buttons, which Android calls C and Z. On the **Controllers** page, pick what you want, then
+Many handhelds send their two back buttons as extra buttons, which Android calls C and Z. On the **Controller** page, pick what you want, then
 press the back button. Each can do one thing: a game button, **Change party**, or one of the shortcuts above. The **Field Guide** has its own row on
 its page, where C is the first left paddle and Z the first right one. They are shown as C and Z because which one is on the left differs between
 handhelds; an AYN Odin 3 shows M1 and M2. If nothing happens, your handheld sends something else: let the back button act as L3 or R3 in the
@@ -90,6 +90,14 @@ On a computer, back buttons (paddles) work for **Change party** and the **Field 
 controller's own settings.
 
 Xbox, PlayStation, Switch and most other PC pads work, and you can plug one in while the game is open.
+
+### A joystick that is not recognised, or whose buttons are mixed up
+
+Some cheap or old USB joysticks do not tell the computer which button is which. In the Companion, open **Controller**, choose the joystick and press
+**Set up this controller** (or **Buttons mixed up? Set it up**). It asks for one button or direction at a time, D-pad and sticks included; skip what your
+joystick does not have. The game uses the setup from its next start. If you had already changed buttons to work around the mix-up, press **Restore default
+controls** once, then save. **Remove its setup** goes back to how it was. The setup is kept in `controller-mappings.txt` beside `config.ini`, and updates
+keep it. It is for Windows and Linux; Android has its own way of reading controllers.
 
 **Handhelds (ROG Ally, Legion Go):** the built-in buttons are a controller only in the handheld's gamepad mode. In
 desktop mode they act as a mouse and keyboard, and no game sees a controller.

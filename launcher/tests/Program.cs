@@ -234,6 +234,7 @@ try
     Check(padIni.Get("GamepadMap", "Controls")!.Replace(" ", "") == "DpadUp,DpadDown,DpadLeft,DpadRight,Back,Start,A,B,Y,X,Lb,Rb", "A and B swapped in Controls: " + padIni.Get("GamepadMap", "Controls"));
     Check(padIni.Get("Controller", "DeadzoneP1") == "25" && padIni.Get("Mystery", "Keep") == "me", "deadzone written; the rest kept");
     Check(Math.Abs(adapter.ImportExisting(profile)!.DefaultProfile.LeftStick.InnerDeadzone - 0.25) < 1e-9, "deadzone read back");
+    Check(((IControllerAwareGame)adapter).GamepadMappingsPath(profile) == Path.Combine(game, "controller-mappings.txt"), "the guided setup of a controller SDL does not know is kept beside config.ini, where the game reads it");
 
     // ---- started by an AppImage: its variables stay out of the game, and the saves 0.4.0 left beside it come along (issue 6)
     {
@@ -572,7 +573,7 @@ try
         var parent = Path.Combine(root, "Games", "Breath of Fire II");
         var old = Path.Combine(parent, "v0.1.0");
         Directory.CreateDirectory(Path.Combine(old, "saves"));
-        foreach (var (name, text) in new[] { ("config.ini", "mine"), ("keybinds.ini", "keys"), ("rom.cfg", "path"), ("retroachievements.token", "made up"), (GameProcess.ExeName, "old game"), ("Breath of Fire II Companion.exe", "old launcher") })
+        foreach (var (name, text) in new[] { ("config.ini", "mine"), ("keybinds.ini", "keys"), ("rom.cfg", "path"), ("retroachievements.token", "made up"), (NativeConfig.MappingsFile, "a pad"), (GameProcess.ExeName, "old game"), ("Breath of Fire II Companion.exe", "old launcher") })
             File.WriteAllText(Path.Combine(old, name), text);
         File.WriteAllBytes(Path.Combine(old, "saves", "save.srm"), new byte[] { 1, 2, 3 });
         Directory.CreateDirectory(Path.Combine(old, "languages"));
@@ -586,7 +587,7 @@ try
         Directory.CreateDirectory(work);
         var next = UpdateInstaller.Install(new InstallAt(adapter, old, "0.1.0", Path.Combine(root, "updates")), release, zip, work, new UpdateInstallOptions { ShortcutDirectories = Array.Empty<string>() }).NewDirectory;
         Check(File.ReadAllText(Path.Combine(next, GameProcess.ExeName)) == "new game" && Directory.Exists(old), "the update installs beside the old version");
-        Check(new[] { "config.ini", "keybinds.ini", "rom.cfg", "retroachievements.token" }.All(name => File.Exists(Path.Combine(next, name))) && new FileInfo(Path.Combine(next, "saves", "save.srm")).Length == 3
+        Check(new[] { "config.ini", "keybinds.ini", "rom.cfg", "retroachievements.token", NativeConfig.MappingsFile }.All(name => File.Exists(Path.Combine(next, name))) && new FileInfo(Path.Combine(next, "saves", "save.srm")).Length == 3
             && File.Exists(Path.Combine(next, "languages", "mine.ips")), "settings, sign-in, saves and translation patches come along");
     }
 

@@ -24,7 +24,7 @@ public sealed record FileEdit(string Path, byte[]? Original, string Revision, by
 /// </summary>
 public static partial class NativeConfig
 {
-    public const string ConfigFile = "config.ini", DefaultConfigFile = "config.default.ini", KeybindsFile = "keybinds.ini";
+    public const string ConfigFile = "config.ini", DefaultConfigFile = "config.default.ini", KeybindsFile = "keybinds.ini", MappingsFile = "controller-mappings.txt";
     public const string RetroAchievementsId = "retroachievements.enabled", WindowSizeId = "video.window_size", ShaderId = "video.shader", PadId = "input.pad", LanguageId = "language", PalettePackId = "video.palette_pack";
     public const string GbaPage = "GBA version", GbaRomId = "gba.rom", PatchId = "gba.patch", PortraitsId = "gba.portraits", BattleUiId = "gba.battle";
 

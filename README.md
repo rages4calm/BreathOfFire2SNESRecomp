@@ -167,7 +167,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 | **New games** | [Randomizer](#randomizer-and-archipelago) · Archipelago multiworld |
 | **Sound** | [MSU-1 music packs](#sound-and-reading) · jukebox with all 47 songs · text read aloud · captions |
 | **Languages** | [Ryusui's new English](#how-to-play-in-ryusuis-english-translation), installed already · the whole [Definitive Edition](#how-to-play-the-definitive-edition), Spanish, French, Brazilian Portuguese and German, from your own download |
-| **Services** | [RetroAchievements](#services) · controllers of every kind · one-button updates · save backups |
+| **Services** | [RetroAchievements](#services) · controllers of every kind, with a guided setup for old joysticks · one-button updates · save backups |
 
 ### Picture
 
@@ -256,7 +256,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 Press **M** or **R3** while you walk. It fills in as you play.
 
 - **Map** of where you have been, with chests, exits and your own notes, and the **world map** you have seen.
-- **Monsters** you have fought: strength, weak spots, drops and where they live.
+- **Monsters** you have fought: strength, weak spots, drops and where they live. The ones you beat before you turned the guide on are filled in from your save.
 - **Shamans:** every union for your party, with what it changes. **Township:** who can move in and what they do.
 - A short **notice** when someone could still move to your town ([docs/FIELD_GUIDE.md](docs/FIELD_GUIDE.md)).
 
@@ -531,6 +531,9 @@ new key or button.
 
 **No controller is listed in the Companion.** `SDL3.dll` must be beside the game; unzip the whole download again. On a
 handheld, switch the controls to gamepad mode.
+
+**My joystick is not recognised, or its buttons are mixed up.** In the Companion, open **Controller**, choose it and press **Set up this controller**. It
+asks for one button at a time ([docs/CONTROLS.md](docs/CONTROLS.md#a-joystick-that-is-not-recognised-or-whose-buttons-are-mixed-up)).
 
 **E or L3 does not change the party.** Switch on **Change party** (page Definitive). The party screen needs five members and a home in
 Township, and some story moments keep it shut. A message says why.

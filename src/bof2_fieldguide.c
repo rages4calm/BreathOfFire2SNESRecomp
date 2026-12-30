@@ -122,8 +122,12 @@ int FgBounds(int map, int box[4])
 
 int FgEntered(int map) { return map >= 0 && map < GD_MAPS && Bit(s_live.entered, map); }
 const uint8 *FgLook(int map) { return map >= 0 && map < GD_MAPS ? s_live.look[map] : NULL; }
-int FgMet(int e) { return e >= 0 && e < GD_ENEMIES && Bit(s_live.met, e); }
-int FgBeaten(int e) { return e >= 0 && e < GD_ENEMIES && Bit(s_live.beaten, e); }
+/* The game keeps a flag for every enemy beaten, saved with the rest: it shows an enemy's HP only once that is set ($C2:308B reads
+ * it, $C2:3097 sets it). So a save from before the guide was on, or from another copy of the game, has its monsters too; how many of
+ * each is not kept there. Read from where it is, like the chests, so save states and rewind need nothing more. */
+static int GameBeaten(int e) { return Bit(g_ram + 0x5600, e); }
+int FgBeaten(int e) { return e >= 0 && e < GD_ENEMIES && (Bit(s_live.beaten, e) || GameBeaten(e)); }
+int FgMet(int e) { return FgBeaten(e) || (e >= 0 && e < GD_ENEMIES && Bit(s_live.met, e)); }
 int FgKills(int e) { return e >= 0 && e < GD_ENEMIES ? s_live.kills[e] : 0; }
 int FgLastArea(void) { return s_live.last_area; }
 

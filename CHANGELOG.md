@@ -1,5 +1,17 @@
 # Changes
 
+## 0.5.16
+
+For Windows. Android stays on 0.5.12, Linux on 0.5.6.
+
+- **New: a guided setup for joysticks that are not recognised or whose buttons are mixed up.** In the Companion, on the **Controller** page, choose the joystick
+  and press **Set up this controller**. It asks for one button or direction at a time, and the game then plays by that ([guide](docs/CONTROLS.md#a-joystick-that-is-not-recognised-or-whose-buttons-are-mixed-up)).
+  Requested by atomicfuthum.
+- **The Field Guide fills in the monsters you beat before you turned it on**, also in a save from another copy of the game. The game remembers which enemies you
+  have beaten, and the guide now reads that. It does not remember how many, so those have no number. Suggested by beefchief7.
+- **Companion:** a new version now shows on a button beside Play until you install or skip it, and the check for updates tries again if the first one fails.
+  A tool that takes long has a Stop button, and importing music can no longer close the Companion.
+
 ## 0.5.15
 
 For Windows. Android stays on 0.5.12, Linux on 0.5.6.
@@ -218,7 +230,7 @@ Every fix here is by [g8x0](https://github.com/g8x0). Thank you!
   no thanks, and the picture shook everywhere. If your game is stuck like that, load it (outside that last cave) and the story goes on by itself. (Issue 8)
 - **New cheat: Max stats,** on the Gameplay page. Everyone in the party has the highest attack, defence, agility, wisdom and luck. HP and AP stay as they
   are. Off gives your own stats back, with every level gained meanwhile. (Issue 7)
-- **Back buttons of Android handhelds can be used.** On the **Controllers** page, pick what you want and press the back button: a game button,
+- **Back buttons of Android handhelds can be used.** On the **Controller** page, pick what you want and press the back button: a game button,
   Change party, or one of the new shortcuts. They are shown as C and Z, on an AYN Odin 3 as M1 and M2. Not tried on a real handheld yet, so please
   say how it goes.
 - **More controller shortcuts, on every system:** fast-forward, rewind, the in-game settings, the save-state list, and saving and loading slot 1 can

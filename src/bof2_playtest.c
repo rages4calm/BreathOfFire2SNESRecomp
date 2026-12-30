@@ -342,6 +342,7 @@ static void SessionHeader(void) {
     if (s_start_srm >= 0) fprintf(s_log, "# start SRAM: start-%lld.srm (%ld bytes, saves/save.srm at launch)\n", s_session, s_start_srm);
     else fprintf(s_log, "# start SRAM: none (no saves/save.srm at launch)\n");
     HeaderFile("config.ini");
+    HeaderFile("controller-mappings.txt");
 #if BOF2_TEST_TOOLS
     static const char *const kSetups[] = {"BOF2_OPTIONS", "BOF2_WS", "BOF2_LANG", "BOF2_RANDO"};   /* the robot's settings come this way */
     for (int i = 0; i < 4; i++) if (getenv(kSetups[i])) fprintf(s_log, "# setup: %s=%s\n", kSetups[i], getenv(kSetups[i]));

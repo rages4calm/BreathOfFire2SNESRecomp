@@ -10,7 +10,7 @@ import argparse, hashlib, shutil, subprocess, sys, zipfile
 from pathlib import Path, PurePosixPath
 
 GAME, COMPANION, LIST = "BreathOfFire2SNESRecomp.exe", "Breath of Fire II Companion.exe", "diagnostics/files-of-the-release.txt"
-MINE = {"config.ini", "keybinds.ini", "input.ini", "rom.cfg", "retroachievements.token"}
+MINE = {"config.ini", "keybinds.ini", "input.ini", "controller-mappings.txt", "rom.cfg", "retroachievements.token"}
 
 
 def main():

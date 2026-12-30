@@ -26,7 +26,8 @@ mouse works too: click a page or a line, drag the map, turn the wheel to zoom.
   not taken, blue ones you have. Chests are open or closed. A lists the places you have been to.
 - **World.** The world map you have seen, with its places. A place gets its name when you have been there.
 - **Monsters.** Strength, EXP, zenny, weak spots, what it drops and how often, and where you can meet it. "World map,
-  near ..." names the nearest place you know. Bosses count as story battles.
+  near ..." names the nearest place you know. Bosses count as story battles. The green number is how many you beat while the
+  guide was on. Enemies you beat before that, or in another copy of the game, are filled in from your save, without a number.
 - **Shamans.** For each of your fighters, what your shamans would change: looks and six stats, worked out from the
   stats now. The game fixes a bonus when you unite, so uniting again at a higher level can give more; the page says so.
   It also says when a shaman would leave somebody else, and that the luck bonus is lost unless "Shamans change luck"
@@ -61,7 +62,8 @@ The guide works in the original and in every supported translation. Its own name
   (blocks, groups, cells, tiles, palettes) and the menu's font and window. No name, number or picture is in this
   repository. The colours follow the window colour chosen in the game.
 - `src/bof2_fieldguide.c` keeps the record. It looks once per real frame, at the field (`$0C99` map, `$0E53`/`$0E55`
-  camera) and at the six enemy blocks of a battle (`$1400`). An enemy counts as beaten when its HP reach 0. Three hooks,
+  camera) and at the six enemy blocks of a battle (`$1400`). An enemy counts as beaten when its HP reach 0, or when the game's own flag for it is set
+  (`$7E:5600`, a bit per enemy, lowest first; the game sets it at `$C2:3097` and shows an enemy's HP only with it, `$C2:308B`). Three hooks,
   armed only while it is on, note that a slot was loaded (`$C0:38CA`), saved (`$C0:38F0`) or that a new game began
   (`$C0:0286`). Nothing is written to the game's memory.
 - `src/bof2_guide_town.c` has the flags of the town's people, from their own scripts: 50-55 for the houses, 58-72 for
@@ -75,4 +77,5 @@ and the rare one when its low two bits are 0; shaman bonuses at `$C3:E40D`, a sh
 
 With the Lua build and `luaroute.py`: `check_guide.lua` from a late state. `check_guide_save.lua` from the 6_menu state
 with `BOF2_OPTIONS=FieldGuide=1` and an empty data folder, then `8_load.lua check_guide_load.lua` in the same folder.
+`check_guide_beaten.lua` with somebody's save in an empty data folder: the enemies from before the guide was on.
 `game.command("guide", "panel 512 RR out.ppm")` draws the panel after pressing buttons.

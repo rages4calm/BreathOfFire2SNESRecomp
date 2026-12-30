@@ -62,6 +62,7 @@ opt("FieldGuide=1") frames(2)
 savestate.loadslot(9) emu.frameadvance()
 opt("FieldGuide=1") frames(2)
 guide("clear")
+for i = 0, 31 do mainmemory.write_u8(0x5600 + i, 0) end   -- the game's own list of enemies beaten counts too
 for i = 0, 3 do                                        -- strong enough to win anything
   local a = 0x1000 + 0xA0 * i
   if rd8(a) > 0 then for o, v in pairs{ [0x62] = 999, [0x64] = 999, [0x48] = 900, [0x4A] = 900 } do mainmemory.write_u16_le(a + o, v) end end

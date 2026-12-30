@@ -179,6 +179,7 @@ static void Bof2AfterConfig(void)
     Bof2WideAfterConfig();
     Bof2PartyAfterConfig();
     Bof2GuideAfterConfig();
+    Bof2ControlsAfterConfig();
 }
 
 static void Bof2OnStateLoaded(int source)
