@@ -45,6 +45,7 @@ void Bof2Window(int x, int y, int w, int h);
 /* The features: each draws itself if its option is on and its screen is up. */
 int Bof2MenuInfoWanted(void);
 void Bof2MenuInfoDraw(void);
+int Bof2MenuInfoShop(void);
 void Bof2MenuInfoTest(int member, unsigned item, char *out, size_t cap);
 int Bof2GbaUiWanted(void);
 const char *Bof2GbaUiSeen(void);

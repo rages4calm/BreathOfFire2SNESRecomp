@@ -4,9 +4,9 @@
  * thing is for (attack for a weapon, defense for the rest) and, on top, of vigor when its weight costs some; E is
  * "wears it now". From 16:9 up a window beside the picture names every member who has joined, with every change.
  *
- * Shop screen: $0D96 = $263, $1CBC = $8F with $1CBB = 4 in a gear shop's list and 7 in another shop's, item $1CC3.
- * The second kind may sell gear too, beside the portraits; and item shops sell accessories, which have no portraits there
- * but still get the window beside the picture.
+ * Shop screen: $0D96 = $263, $1CBC = $8F (the light on a list of goods, to buy or to swap), item $1CC3. $1CBB beside it is
+ * the last line, so how many goods there are less one ($C3:DA41, $C3:EBBC), and says nothing about the kind of shop.
+ * Item shops have the bag's panel instead of portraits; their accessories still get the window beside the picture.
  *
  * Equip page: the original puts the new numbers beside the old ones, but nothing at all for a thing that changes none,
  * such as a fishing rod. Then each stat says "same".
@@ -115,9 +115,9 @@ static int BagPanel(void)
 
 static int Shop(void)   /* 1 a list beside the portraits, 2 beside the bag's panel */
 {
-    enum { SCREEN = 0x0D96, STEP = 0x1CBB, PAGE = 0x1CBC };
+    enum { SCREEN = 0x0D96, PAGE = 0x1CBC };
     if (W(SCREEN) != 0x263 || g_ram[PAGE] != 0x8F) return 0;
-    return g_ram[STEP] == 4 ? 1 : g_ram[STEP] != 7 ? 0 : BagPanel() ? 2 : 1;
+    return BagPanel() ? 2 : 1;
 }
 
 /* The equip page's list is up with a thing highlighted, and the original shows no new number. Read from the tilemap it
@@ -273,6 +273,9 @@ void Bof2MenuInfoDraw(void)
         Bof2ThinText(text, 0, 240 - 8 * (int)strlen(text), 201);
     }
 }
+
+/* Tests: 0 no notes on the picture now, 1 beside the portraits, 2 beside the bag's panel. */
+int Bof2MenuInfoShop(void) { return Bof2MenuInfoWanted() && g_ram[0x1CC3] ? Shop() : 0; }
 
 /* Tests: the five stats of record `i` by this copy, and with item `id` put on. */
 void Bof2MenuInfoTest(int i, unsigned id, char *out, size_t cap)

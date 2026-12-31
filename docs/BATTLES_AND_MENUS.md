@@ -39,7 +39,7 @@ united shamans, so a united member is compared in the united form. The equip pag
 original compare already. The equip page shows nothing for a thing that changes no number (fishing rods, charms), so there
 the option writes "same" beside each stat.
 
-Shops come in two kinds of list (`$1CBB` 4 and 7). Both can sell gear beside the portraits. Item shops show the bag's free
+A shop can have one to eight things for sale (`$1CBB` is the last line). Item shops show the bag's free
 places instead of portraits; for the accessories they sell, the window beside the picture has the changes (16:9 and up).
 Next-level experience is on the original's menu page too.
 

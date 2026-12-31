@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.19
+
+For Windows. Android stays on 0.5.18, Linux on 0.5.6.
+
+- **Fixed: Compare gear in shops and Show what you own in shops did nothing in some shops**, among them the ones in Township (Hekkeller, Lemington, Beretta and others).
+  They only worked where exactly five or eight things were for sale. Now they work however long the list is. Reported by blacjokr
+  ([issue 43](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues/43)).
+
 ## 0.5.18
 
 For Android. Windows stays on 0.5.16, Linux on 0.5.6.

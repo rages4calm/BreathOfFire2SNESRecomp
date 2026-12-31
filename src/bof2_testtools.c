@@ -209,6 +209,7 @@ static int GameCommand(const char *name, const char *args, char *result, size_t 
     if (!strcmp(name, "lifetime")) { Bof2StatsPanelShow(); return 1; }   /* the page; SNESRECOMP_PANEL_SCRIPT drives it */
     if (!strcmp(name, "timer")) { Bof2TimerTest(result, cap); return 1; }
     if (!strcmp(name, "wide")) { Bof2WideReport(result, cap); return 1; }
+    if (!strcmp(name, "shopnotes")) { snprintf(result, cap, "%d", Bof2MenuInfoShop()); return 1; }
     if (!strcmp(name, "shopstats")) {   /* "2 94": the shop notes' numbers for the third record, now and with item $94 */
         unsigned item = 0; int member = 0;
         sscanf(args, "%d %x", &member, &item);
