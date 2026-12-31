@@ -52,6 +52,16 @@ public sealed partial class GameAdapter
             AddEmulatorSaveAsync, RequiresCleanDraft: false),
     };
 
+    /// <summary>Android only: the app's folders in the system's Files app, which many devices leave out of the app list.</summary>
+    private static IEnumerable<LauncherTool> FileTools => HostPlatform.ShowFiles is not { } show ? Array.Empty<LauncherTool>() : new[]
+    {
+        new LauncherTool("files.open", "Open the saves folder",
+            "Opens Android's Files app on this app's own folders: saves, backups, music, palette packs and logs. Copy them out or put files in, but close the game first. In the Files app they are in the side menu under Breath of Fire II.",
+            _ => Task.FromResult(show("saves") ? LauncherToolResult.Success("The folder is open in the Files app.")
+                : LauncherToolResult.Failure("This device has no Files app that can show it. On the Saves page you can still save a copy elsewhere and add a backup from a file.")),
+            RequiresCleanDraft: false),
+    };
+
     private async Task<LauncherToolResult> AddEmulatorSaveAsync(LauncherToolContext context)
     {
         var folder = CurrentFolder(context.Profile);

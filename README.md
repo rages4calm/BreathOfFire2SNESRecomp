@@ -89,7 +89,7 @@ get one when something there needs fixing.
 `breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-0.5.17-android-arm64.apk` from [**0.5.17**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.17) (64-bit ARM, Android 8 or newer). It has
+**Android:** install `breathoffire2-0.5.18-android-arm64.apk` from [**0.5.18**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.18) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run
 it on an AYANEO Pocket Micro 2; we have no Android device to test on ourselves, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
@@ -668,7 +668,7 @@ packs below only Ryusui's translation is included, with its readme, as the readm
   framework this port is built on (this project uses [a fork](https://github.com/rages4calm/snesrecomp)).
 - **snesrev** ([zelda3](https://github.com/snesrev/zelda3), [smw](https://github.com/snesrev/smw)) and **elzo_d** (LakeSnes),
   whose SNES hardware code the framework builds on.
-- [Triforge](https://github.com/Lejiww/Triforge) (MIT): its second screen, by **Ficus117** and **Krystovirus**, showed how to find and use one on Android.
+- [Triforge](https://github.com/Lejiww/Triforge) (MIT): its second screen, by **Ficus117** and **Krystovirus**, showed how to find and use one on Android, and its Files folder, by **Lejiww**, how to show the saves there.
 - [SDL](https://github.com/libsdl-org/SDL): window, input and sound. [curl](https://curl.se): the Archipelago connection.
 - [**BreathOfFire2-Disassembly**](https://github.com/rages4calm/BreathOfFire2-Disassembly), the project author's own complete disassembly of
   the USA version. It was the map for this port: where the game keeps its enemies, items, spells, shops, chests, maps and script.

@@ -1,5 +1,12 @@
 # Changes
 
+## 0.5.18
+
+For Android. Windows stays on 0.5.16, Linux on 0.5.6.
+
+- **New: your saves in Android's own Files app.** In the Companion, on the **Tools** page, press **Open the saves folder**. Saves, backups, music, palette packs and logs are there,
+  to copy out or put in, also where the device hides the Files app ([guide](docs/ANDROID.md#saves-and-updates)). Not tried on a real device yet. Requested by beefchief7, after Triforge's by Lejiww.
+
 ## 0.5.17
 
 For Android. Windows stays on 0.5.16, Linux on 0.5.6.

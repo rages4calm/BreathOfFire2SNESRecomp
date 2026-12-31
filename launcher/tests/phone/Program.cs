@@ -121,6 +121,10 @@ internal static class Program
             }
             ProblemReport.Write(game, new InvalidOperationException("made up for the test"));
             view.Navigate("tools"); Pump();
+            string shown = "";
+            HostPlatform.ShowFiles = id => { shown = id; return true; };
+            Check(new GameAdapter(Path.Combine(root, "files"), game).Tools.Single(tool => tool.Id == "files.open").RunAsync(null!) is Task<LauncherToolResult> { Result.Succeeded: true } && shown == "saves", "the button opens the saves in the Files app");
+            HostPlatform.ShowFiles = null;
             Press("tool-run:report");
             Check(shared.Contains("made up for the test") && shared.Contains("a test phone"), "the problem report holds the last error");
             // The Updates page as an older app shows it, with a release that has no .apk on top (issue 31).

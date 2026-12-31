@@ -31,6 +31,8 @@ public static class HostPlatform
     /// <summary>Set by the Android host: gives the text to the system's share menu, where the player picks who gets it. The
     /// logs are in the app's private storage, which nobody can open otherwise.</summary>
     public static Func<string, bool>? ShareReport { get; set; }
+    /// <summary>Set by the Android host: opens Android's Files app on one of the folders of <see cref="SharedFiles"/>.</summary>
+    public static Func<string, bool>? ShowFiles { get; set; }
     /// <summary>Set by the Android host: the device, and how the last runs ended according to Android.</summary>
     public static Func<string>? DescribeDevice { get; set; }
 

@@ -54,8 +54,18 @@ The game saves when you leave the app, so a call or an empty battery costs nothi
 a backup from a file…* brings them back.
 
 **A save from an emulator** (`.srm` or `.sav`): on the **Tools** page, press **Add a save from an emulator**. First choose the language the save was made in:
-a save from Ryusui's translation only works in Ryusui's translation. The saves you have are backed up first. Android gives nobody access to the app's own
-folder, so this and the two buttons above are the way in and out.
+a save from Ryusui's translation only works in Ryusui's translation. The saves you have are backed up first.
+
+**The app's folders in Android's Files app:** on the **Tools** page, press **Open the saves folder**. Many devices hide that app from the app list; the button
+opens it anyway. In its side menu the place is called **Breath of Fire II**, and other apps' file pickers show it too. It has five folders: **Saves**,
+**Save backups**, **Music**, **Palette packs** and **Logs**. You can copy, add, rename and delete there. Settings, your ROM and the RetroAchievements
+sign-in are not shown. It is new and has not been tried on a real device yet.
+
+- **Close the game first.** While it runs, the saves can only be copied out, because the game writes its own save when it closes.
+- The original game's save is `Saves/save.srm`. A translation has a folder of its own, `Saves/en-ryusui` for Ryusui's. `save.srm.fieldguide` beside it is
+  the [Field Guide](FIELD_GUIDE.md)'s record of that save, so copy the two together.
+- A file with a name that is taken gets a number, such as `save (2).srm`. To replace a save, rename or delete the old one first.
+- A backup from a PC can go straight into **Save backups**, zip and all. It is then in the list on the **Saves** page.
 
 The Companion says when there is a new version for Android. Open **Updates**, press **Download in the browser**, and open the file when it is there. Android
 installs it over the app, and saves and settings stay. Do not remove the app first. Most releases are for Windows only; the page shows the ones that have an

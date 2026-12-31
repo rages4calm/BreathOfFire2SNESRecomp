@@ -707,6 +707,34 @@ try
     Check(phoneValues.Count == allValues.Count && phoneValues.All(pair => pair.Value.GetRawText() == allValues[pair.Key].GetRawText()), "hidden rows are still read from the files");
     Check(string.Join(" ", sideAdapter.Tools.Where(tool => HostPlatform.Offers(tool, mobile: true)).Select(tool => tool.Id)) == "language.original language.ryusui language.definitive language.together ap-test saves.add music.by-title gba-check" && HostPlatform.Offers(new LauncherTool(TranslationFinder.AddId, "", "", _ => Task.CompletedTask), mobile: true), "a phone's tools");
 
+    // ---- what Android's Files app may see of the app's own folder
+    {
+        var phone = Path.Combine(root, "phone files");
+        var phoneGame = Path.Combine(phone, "game");
+        Directory.CreateDirectory(Path.Combine(phoneGame, "saves", "en-ryusui"));
+        File.WriteAllText(Path.Combine(phoneGame, "retroachievements.token"), "secret");
+        File.WriteAllText(Path.Combine(phoneGame, "saves", "save.srm"), "old");
+        var busy = false;
+        var shared = new SharedFiles(phoneGame, Path.Combine(phone, "backups"), () => busy);
+        string Refused(Action work) { try { work(); return ""; } catch (IOException error) { return error.Message; } }
+        Check(string.Join("|", shared.List(SharedFiles.Top).Select(entry => entry.Name)) == "Saves|Save backups|Music|Palette packs|Logs" && shared.List(SharedFiles.Top).All(entry => entry is { Folder: true, Fixed: true }), "the Files app shows five folders, also when some are new");
+        Check(string.Join("|", shared.List("saves").Select(entry => entry.Id)) == "saves/en-ryusui|saves/save.srm" && shared.Get("saves/save.srm") is { Size: 3, Folder: false, Fixed: false, ReadOnly: false }, "what is in them");
+        foreach (var bad in new[] { "game", "", null, "saves/", "saves/..", "saves/../retroachievements.token", "saves/en-ryusui/../save.srm", "saves/./save.srm", "saves//save.srm", @"saves/..\retroachievements.token", "/saves", "top/saves", "saves/none" })
+            Check(Refused(() => shared.Get(bad)) != "" && Refused(() => shared.Open(bad, write: true)) != "" && Refused(() => shared.List(bad)) != "" && Refused(() => shared.Delete(bad)) != "", "not to be seen: " + bad);
+        Check(shared.Create("saves", "save.srm", folder: false) == "saves/save (2).srm" && File.ReadAllText(shared.Open("saves/save.srm", write: false)) == "old", "a second save does not replace the first");
+        Check(shared.Create("saves", "../../x", folder: false) == "saves/.._.._x" && !File.Exists(Path.Combine(phone, "x")) && shared.Create("music", " .. ", folder: true) == "music/file", "a new name cannot lead elsewhere");
+        Check(Refused(() => shared.Create(SharedFiles.Top, "a", false)) != "" && Refused(() => shared.Delete("saves")) != "" && Refused(() => shared.Rename("saves", "a")) != "" && Refused(() => shared.Delete(SharedFiles.Top)) != "" && Refused(() => shared.Rename("saves/save (2).srm", "save.srm")) != "", "the five folders stay, and renaming replaces nothing");
+        Check(shared.Rename("saves/save.srm", "old.srm") == "saves/old.srm" && shared.Rename("saves/save (2).srm", "save.srm") == "saves/save.srm" && File.ReadAllText(Path.Combine(phoneGame, "saves", "old.srm")) == "old", "the way to swap a save");
+        busy = true;
+        Check(shared.Get("saves/save.srm").ReadOnly && !shared.Get("music").ReadOnly && Refused(() => shared.Open("saves/save.srm", write: true)).Contains("Close the game") && Refused(() => shared.Delete("saves/old.srm")) != ""
+            && Refused(() => shared.Create("saves", "a", false)) != "" && Refused(() => shared.Rename("saves/old.srm", "b")) != "" && File.Exists(shared.Open("saves/old.srm", write: false)), "while the game runs its saves can only be copied out");
+        busy = false;
+        shared.Delete("saves/en-ryusui"); shared.Delete("saves/old.srm");
+        Check(string.Join("|", shared.List("saves").Select(entry => entry.Name)) == ".._.._x|save.srm", "deleting");
+        Check(string.Join("|", SharedFiles.Way(null, "saves/ap/room")) == "top|saves|saves/ap|saves/ap/room" && string.Join("|", SharedFiles.Way("saves", "saves/ap")) == "saves|saves/ap" && SharedFiles.Way(null, "top").Single() == "top"
+            && Refused(() => SharedFiles.Way("saves/a", "saves/ab")) != "" && !SharedFiles.Inside("saves/a", "saves/ab") && SharedFiles.Inside("saves/a", "saves/a/b"), "the way to a folder");
+    }
+
     // ---- a .7z, as the Definitive Edition is packed (this one was made by libarchive)
     var seven = Convert.FromBase64String("N3q8ryccAANoP/b4qQAAAAAAAAAbAAAAAAAAAMpZfB7gAUIAJV0AKBBGzYyDtf59/1wIvTMvN00DvuH7BI8tJpD1kbgu/H/IMkZYAADgAMkAdF0AAIEzB64P0NNtfJ8/R0EEBDJ7AfX9W9EwctJncvbGNr+k9I3k34DUaABk3q/aExrdzEgJk/A6rOuSC+TVI8CH7qfSu7zfYmH1DR5/2lo8tXgB99rVPMbg62FNx7jz6tqXCo2T1qWtmyVffGWFXhUqsVAAAAAAFwYtAQl8AAcLAQABISEBFgyAygoBFTdmygAA");
     var unpacked = SevenZip.Read(seven).Where(item => item.Data.Length > 0).ToDictionary(item => item.Name, item => Encoding.ASCII.GetString(item.Data));

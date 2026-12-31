@@ -318,7 +318,7 @@ public sealed partial class GameAdapter : JsonGameAdapterBase, IRetroAchievement
     public string MusicDirectory(ProfileDescriptor profile) => Path.Combine(CurrentFolder(profile), "music");
     public string TrackFileName(int number) => $"bof2_msu-{number}.pcm";
     public IReadOnlyList<KnownMusicPack> KnownPacks => MusicTracks.Packs;
-    public IReadOnlyList<LauncherTool> Tools => LanguageTools.Concat(ApTools).Concat(SaveTools).Concat(new[] { MusicTracks.ByTitleTool(this), CheckGbaTool() }).Concat(ReportTools).Where(HostPlatform.Offers).ToArray();
+    public IReadOnlyList<LauncherTool> Tools => LanguageTools.Concat(ApTools).Concat(SaveTools).Concat(FileTools).Concat(new[] { MusicTracks.ByTitleTool(this), CheckGbaTool() }).Concat(ReportTools).Where(HostPlatform.Offers).ToArray();
 
     // ---------------------------------------------------------------- jukebox (src/bof2_jukebox.c, docs/JUKEBOX.md)
     // The game's own --jukebox stdin mode: `rate`, `play`, PCM on stdout, loop/ended JSON on stderr, exit 2 = refusal.

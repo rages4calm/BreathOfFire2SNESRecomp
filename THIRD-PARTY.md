@@ -24,7 +24,7 @@ Thank you to everyone below. The full texts are in the `licenses` folder of the 
 | [slang-shaders](https://github.com/libretro/slang-shaders): CRT-Royale, crt-guest-advanced, crt-geom, crt-easymode, ScaleFX, Blargg NTSC | shaders, shipped as source | GPL 2 or later, MIT and others; stated in each file |
 | HQx and xBRZ shaders | shaders, shipped as source | LGPL 2.1; GPL 3 |
 | Companion Launcher | the launcher's shared code | MIT |
-| Triforge, (c) 2026 Lejiww: its second screen, by Ficus117 and Krystovirus | the pattern for finding and using a second screen on Android (`SecondScreen.java`) | MIT |
+| Triforge, (c) 2026 Lejiww: its second screen, by Ficus117 and Krystovirus | the pattern for finding and using a second screen on Android (`SecondScreen.java`), and for showing folders in the Files app (`FilesProvider.cs`), by Lejiww | MIT |
 
 **Archipelago** is not in the download. The world file `archipelago/bof2.apworld` is ours; the multiworld itself is made by
 the [Archipelago](https://github.com/ArchipelagoMW/Archipelago) team.
