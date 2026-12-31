@@ -10,6 +10,9 @@
  * once a frame, published as one atomic word: $0C80 is 2 on the field, 4 with a text box, 6 in the menu, 8 in battle
  * (as src/bof2_mouse.c uses it), and map $26C is the title. Anything else is kUnknown: the overlay shows every button.
  *
+ * The second screen of a device that has two: SecondScreen.java shows the Field Guide's picture there and sends the fingers
+ * (FgScreen... in src/bof2_fieldguide_ui.c). What it should show is the player's option, read here by Java.
+ *
  * Android may kill the app at any time after it leaves the screen, without another word. The save RAM is therefore
  * written when the app goes to the background (SDL_EVENT_WILL_ENTER_BACKGROUND), as at a normal exit. */
 #ifdef __ANDROID__
@@ -181,6 +184,41 @@ JAVA(jint, nativeState)(JNIEnv *env, jclass cls)
     if (!(s & kReady)) return (jint)s;
     const int panel = snes_savestate_menu_is_open() ? kStates : snes_settings_menu_is_open() || snes_rewind_is_open() || Bof2SignInIsOpen() || Bof2ControlsIsOpen() ? kPanel : FgUiIsOpen() ? kGuide : 0;
     return (jint)(panel ? (s & ~(uint32_t)kStateMask) | (uint32_t)panel : s);
+}
+
+/* What the second screen shows (OPT_SECOND): 0 nothing, 1 the guide, 2 the game; -1 while the settings are not read yet. */
+JAVA(jint, nativeSecond)(JNIEnv *env, jclass cls)
+{
+    (void)env; (void)cls;
+    return atomic_load(&s_state) & kReady ? g_bof2_opt[OPT_SECOND] : -1;
+}
+
+JAVA(void, nativeSecondWant)(JNIEnv *env, jclass cls, jint option)
+{
+    (void)env; (void)cls;
+    if (option >= 0 && option <= 2) FgScreenWant(option);
+}
+
+JAVA(void, nativeGuideSize)(JNIEnv *env, jclass cls, jint w, jint h) { (void)env; (void)cls; FgScreenSize(w, h); }
+JAVA(void, nativeGuideFinger)(JNIEnv *env, jclass cls, jint step, jfloat x, jfloat y) { (void)env; (void)cls; FgScreenFinger(step, x, y); }
+
+/* The guide's picture into a buffer of FG_SCREEN_MAX_W * FG_SCREEN_H * 4 bytes: its width, 0 = the one before still stands. */
+JAVA(jint, nativeGuidePicture)(JNIEnv *env, jclass cls, jobject buffer)
+{
+    (void)cls;
+    void *p = (*env)->GetDirectBufferAddress(env, buffer);
+    if (!p || (*env)->GetDirectBufferCapacity(env, buffer) < FG_SCREEN_MAX_W * FG_SCREEN_H * 4) return 0;
+    return FgScreenTake((uint32_t *)p);
+}
+
+/* What happened to the second screen, for the log a player sends. */
+JAVA(void, nativeSecondNote)(JNIEnv *env, jclass cls, jstring text)
+{
+    (void)cls;
+    const char *s = text ? (*env)->GetStringUTFChars(env, text, NULL) : NULL;
+    if (!s) return;
+    fprintf(stderr, "[second screen] %s\n", s);
+    (*env)->ReleaseStringUTFChars(env, text, s);
 }
 
 /* The layout editor freezes the game while buttons are being moved. */

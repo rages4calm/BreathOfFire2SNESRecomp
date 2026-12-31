@@ -73,6 +73,16 @@ void TownName(int person, char out[GD_NAME]);
 void FgUiRegister(void);
 void FgUiOpen(void);
 int FgUiIsOpen(void);
+/* The second screen of an Android device (launcher/android/java/SecondScreen.java shows the picture and sends the fingers).
+ * The first four may be called on any thread, FgScreenAfterFrame on the game's. */
+enum { FG_SCREEN_MAX_W = 768, FG_SCREEN_H = 448 };
+void FgScreenSize(int w, int h);                        /* its size in pixels; 0: there is none now */
+void FgScreenFinger(int step, float x, float y);        /* 0 down, 1 moved, 2 lifted; in the picture's own pixels */
+int FgScreenTake(uint32_t *rgba);                       /* a new picture, bytes R G B A: its width; 0: nothing new */
+void FgScreenWant(int option);                          /* the player chose what the second screen shows (OPT_SECOND) */
+void FgScreenAfterFrame(void);
+void FgScreenTest(const char *args, char *out, size_t cap);   /* test builds */
+
 void FgUiTest(const char *args);          /* test builds */
 void FgUiShaman(int member, char *out, size_t cap);
 

@@ -16,6 +16,7 @@ you walk. The game waits while it is open. The rows are on the same two pages:
 | Spoilers | `[Gameplay] GuideSpoilers` | 0 off, 1 on |
 | Missable notices | `[Gameplay] MissableNotices` | 0 off, 1 on |
 | Map window | `[Gameplay] GuideWindow` | 0 off, 1 on |
+| Second screen (Android) | `[Gameplay] SecondScreen` | 0 off, 1 the guide on the second screen, 2 the game there |
 
 ## In the guide
 
@@ -43,6 +44,23 @@ thing in the game's data that is certain to be lost by a choice. It works withou
 
 **Map window** shows the guide beside the game and follows you. In it, Tab turns the page, Y zooms, the arrow keys move
 and Home follows you again.
+
+## On a second screen (Android)
+
+For a device with two screens, such as the AYN Thor, or a screen plugged in. The guide stays on one screen while you play on the other.
+**It is new and has not been tried on a real device yet.** Please [tell us](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues) how it goes.
+
+1. Turn on **Keep the Field Guide** and choose **Second screen: Field Guide on the second** (Companion, page Field Guide, or the same rows in the
+   in-game settings). With a second screen connected, the row is in the **...** panel while you play too.
+2. Wrong way round? **Swap screens** is on the guide itself and in the **...** panel. The picture is gone for a moment while the game moves.
+3. Touch the guide while you play: a page name, a line in a list, or drag the map or a list. The buttons at the bottom zoom, put or take away a
+   flag, and **Follow me** goes back to where you are.
+
+The controller always belongs to the game. The touch buttons go with the game's picture. The guide stands still while the game is paused by the **...**
+panel, save states or rewind. The picture keeps its shape on every screen; wide screens get a wider map. If the second screen is unplugged, the game comes
+back to the first by itself. To type a name or password in the game, swap so that the game is on the first screen: Android's keyboard only comes there.
+
+It is off at first, because a television that mirrors your phone counts as a second screen.
 
 ## Where it is kept
 

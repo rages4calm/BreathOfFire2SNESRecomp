@@ -132,6 +132,7 @@ static void Bof2AfterRunFrame(const SnesDesktopHostFrameStats *stats)
     Bof2FfAudioAfterFrame();
     Bof2TtsAfterFrame();
     Bof2TouchAfterFrame();
+    FgScreenAfterFrame();
 }
 
 /* Always "no picture of my own". Its being here is what counts: the host then leaves the half-pixel (pseudo hi-res)
@@ -219,6 +220,7 @@ static void Bof2OnReset(void) { Bof2StatsOnReset(); }
 static int SettingsMenuPump(void)
 {
     Bof2PlaytestPanelPump("settings menu");
+    FgScreenAfterFrame();
     return Bof2JukeboxMenuAudio();
 }
 

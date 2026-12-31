@@ -1,6 +1,6 @@
 # Every setting
 
-All 145 settings of the Breath of Fire II Companion, page by page, with what they are set to on a fresh install. Nearly all of them are also in
+All 146 settings of the Breath of Fire II Companion, page by page, with what they are set to on a fresh install. Nearly all of them are also in
 the in-game menu (**Esc**, or **Select+L** on a controller), under the same names. You never have to edit a file.
 
 The randomizer and Archipelago have pages of their own: [RANDOMIZER.md](RANDOMIZER.md), [ARCHIPELAGO.md](ARCHIPELAGO.md).
@@ -67,6 +67,7 @@ What a page's features do in detail is in the other documents of this folder.
 | **Spoilers** | Off | Off, On | Also shows what you have not found: chests, hidden items, and who can live in your town and what they do. |
 | **Missable notices** | Off | Off, On | A short line when someone here could move to your town. Each house takes one person for good. Works without the Field Guide too. |
 | **Map window** | Off | Off, On | The guide's map in a second window beside the game. Tab in it turns the page. Needs the Field Guide. |
+| **Second screen** | Off | Off, Field Guide on the second, Game on the second | Android only, for a device with two screens or a screen plugged in. The Field Guide goes on one and the game on the other, and touching the guide works while you play. Swap them here, on the guide itself or in the touch panel. New, and not yet tried on a real device. |
 
 ## Definitive
 

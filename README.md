@@ -89,7 +89,7 @@ get one when something there needs fixing.
 `breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
 tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
 
-**Android:** install `breathoffire2-0.5.12-android-arm64.apk` from [**0.5.12**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.12) (64-bit ARM, Android 8 or newer). It has
+**Android:** install `breathoffire2-0.5.17-android-arm64.apk` from [**0.5.17**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.17) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run
 it on an AYANEO Pocket Micro 2; we have no Android device to test on ourselves, so please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues).
 More in [docs/ANDROID.md](docs/ANDROID.md).
@@ -162,7 +162,7 @@ The menu has nearly everything the launcher has. Choosing files (ROM, patches, m
 | **Play** | [Sprint](#play) · instant text · battle speed to 4x · random battles off to 16x · easier or harder enemies · experience to the maximum · zenny to 16x |
 | **Saving and time** | [Save states with pictures](#saving-and-time) · rewind · fast-forward · resume where you quit · speedrun timer · lifetime stats |
 | **Battles and menus** | [Enemy HP](#battles-and-menus) · cursor memory · shop comparison · clearer descriptions · sorted bag · mouse · GBA look from your own copy |
-| **Field Guide** | [Maps with chests](#field-guide) · world map · monsters · shamans · Township · your notes |
+| **Field Guide** | [Maps with chests](#field-guide) · world map · monsters · shamans · Township · your notes · on a second screen (Android, new) |
 | **Definitive Edition and party** | [22 switches for its rules](#definitive-edition-and-party) · change party while you walk · shared experience · damage to 9999 · play on after the ending |
 | **New games** | [Randomizer](#randomizer-and-archipelago) · Archipelago multiworld |
 | **Sound** | [MSU-1 music packs](#sound-and-reading) · jukebox with all 47 songs · text read aloud · captions |
@@ -668,6 +668,7 @@ packs below only Ryusui's translation is included, with its readme, as the readm
   framework this port is built on (this project uses [a fork](https://github.com/rages4calm/snesrecomp)).
 - **snesrev** ([zelda3](https://github.com/snesrev/zelda3), [smw](https://github.com/snesrev/smw)) and **elzo_d** (LakeSnes),
   whose SNES hardware code the framework builds on.
+- [Triforge](https://github.com/Lejiww/Triforge) (MIT): its second screen, by **Ficus117** and **Krystovirus**, showed how to find and use one on Android.
 - [SDL](https://github.com/libsdl-org/SDL): window, input and sound. [curl](https://curl.se): the Archipelago connection.
 - [**BreathOfFire2-Disassembly**](https://github.com/rages4calm/BreathOfFire2-Disassembly), the project author's own complete disassembly of
   the USA version. It was the map for this port: where the game keeps its enemies, items, spells, shops, chests, maps and script.

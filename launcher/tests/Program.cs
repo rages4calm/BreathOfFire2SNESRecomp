@@ -152,7 +152,7 @@ try
     var freshText = File.ReadAllText(Path.Combine(fresh, "config.ini"));
     Check(freshText.Contains("Controls=DpadUp") && freshText.Contains("NoSpriteLimits=1") && freshText.Contains("WindowBigger=Ctrl+Up") && freshText.Contains("Volume=40"), "a fresh config.ini holds every row");
     var defaults = freshAdapter.Definition.Options.ToDictionary(o => o.Id, o => o.DefaultValue.GetRawText());
-    Check(freshAdapter.ReadSettings(profile).Values.All(v => v.Key is GameAdapter.RomId or "audio.volume" || v.Value.GetRawText() == defaults[v.Key]), "and reads back as the defaults");
+    Check(freshAdapter.ReadSettings(profile).Values.All(v => v.Key is GameAdapter.RomId or "audio.volume" or "guide.second" || v.Value.GetRawText() == defaults[v.Key]), "and reads back as the defaults");
     var shipped = NewGame("shipped");
     File.WriteAllText(Path.Combine(shipped, "config.default.ini"), "# shipped\n[Sound]\nVolume = 90\n");
     Save(Adapter(shipped), (GameAdapter.RomId, missingRom), ("audio.enabled", OptionValue.From(false)));
@@ -695,6 +695,9 @@ try
     var phoneRows = allRows.Where(option => HostPlatform.Offers(option, windows: false, mobile: true)).ToList();
     var hiddenRows = allRows.Except(phoneRows).ToList();
     Check(allRows.All(option => HostPlatform.Offers(option, windows: true, mobile: false)) && sideAdapter.Tools.Count == 11, "Windows shows every row and tool");
+    var secondScreen = allRows.First(option => option.Id == "guide.enabled") with { Id = "guide.second" };
+    Check(allRows.All(option => option.Id != secondScreen.Id) && HostPlatform.Offers(secondScreen, windows: false, mobile: true) && !HostPlatform.Offers(secondScreen, windows: false, mobile: false)
+        && sideRead.ContainsKey(secondScreen.Id), "only a phone has the second screen; elsewhere it is still read");
     Check(HostPlatform.PhoneHides.All(id => hiddenRows.Any(option => option.Id == id)), "every row named as hidden on a phone exists");
     Check(new[] { GameAdapter.RomId, NativeConfig.PalettePackId, GameAdapter.PaletteFileId, GameAdapter.PaletteFolderId, NativeConfig.LanguageId, NativeConfig.GbaRomId, "read.captions", "guide.enabled", "guide.pad",
         "rando.enabled", "ap.enabled", NativeConfig.ApPasswordId, "de.party", "wide.enabled", "video.motion", NativeConfig.ShaderId }.All(id => phoneRows.Any(option => option.Id == id)), "a phone keeps the rest");

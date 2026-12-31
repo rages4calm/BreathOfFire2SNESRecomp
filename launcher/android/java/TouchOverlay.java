@@ -40,7 +40,7 @@ final class TouchOverlay extends View {
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), stroke = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final RectF rect = new RectF();
-    private final float dp;
+    private float dp;
 
     private static final class Finger { int id; TouchLayout.Item item; boolean pad, picture, row; float x, y, startX, startY; int device; }
     private final SparseArray<Finger> fingers = new SparseArray<>();
@@ -83,6 +83,9 @@ final class TouchOverlay extends View {
         setOnApplyWindowInsetsListener((v, insets) -> { readInsets(insets); arrange(); return insets; });
         post(poll);
     }
+
+    /** On another screen now, which has more or fewer pixels to the inch. */
+    void density(float now) { if (now > 0 && now != dp) { dp = now; arrange(); } }
 
     private void readPrefs() {
         floating = prefs.getBoolean("floating", true); fade = prefs.getBoolean("fade", true);
@@ -345,6 +348,9 @@ final class TouchOverlay extends View {
             row("Select button", null, () -> brief(TouchLayout.SNES_SELECT));
             row("Touch controls", null, () -> { options = true; buildPanel(); invalidate(); });
             row("Move buttons", null, this::startEditing);
+            final SecondScreen second = game.second();
+            if (second != null && second.on()) row("Swap screens", null, () -> { closePanel(); GameActivity.nativeSecondWant(second.gameThere() ? 1 : 2); });
+            else if (second != null && second.possible()) row("Second screen", "Off", () -> { closePanel(); GameActivity.nativeSecondWant(1); });
             row(confirmQuit ? "Tap again to quit" : "Quit game", null, () -> {
                 if (confirmQuit) { closePanel(); GameActivity.nativeStop(); } else { confirmQuit = true; buildPanel(); invalidate(); }
             });

@@ -53,6 +53,7 @@ static const char *const kColors[] = { "AS ON THE GBA", "CORRECTED" };
 static const char *const kShare[] = { "OFF", "HALF", "FULL", "EQUAL" };
 static const char *const kParty[] = { "OFF", "BUTTON", "BUTTON AND START" };
 static const char *const kDetails[] = { "ONCE BEATEN", "ONCE MET" };
+static const char *const kSecond[] = { "OFF", "FIELD GUIDE", "GAME" };
 static const char *const kConfirm[] = { "B (NINTENDO)", "A (XBOX)" };
 
 /* Native Pace: a late frame gets the time it needs, uncounted. Only in battle: a shop's Sell list counts on one late
@@ -215,6 +216,8 @@ static const Option kOptions[OPT_COUNT] = {
         "A short line when someone here could move to your town. Each house takes one person for good." },
     [OPT_GUIDE_WINDOW] = { "GuideWindow", "MAP WINDOW", kOnOff, 2, 0, PAGE_GUIDE, NULL,
         "The guide's map in a second window beside the game. Tab in it turns the page." },
+    [OPT_SECOND] = { "SecondScreen", "SECOND SCREEN", kSecond, 3, 0, PAGE_GUIDE, NULL,
+        "For a device with two screens, or a screen plugged in: what the second one shows. The other of the two is on the first." },
 };
 
 uint8 g_bof2_opt[OPT_COUNT];         /* in effect */
@@ -274,8 +277,7 @@ static int Hidden(int i)
 #ifdef __ANDROID__
     return i == OPT_MOUSE || i == OPT_POINTER || i == OPT_GUIDE_KEY || i == OPT_GUIDE_WINDOW;
 #else
-    (void)i;
-    return 0;
+    return i == OPT_SECOND;   /* a computer has the map window */
 #endif
 }
 
@@ -303,6 +305,8 @@ static void OnSet(void *ud, int v)
     snesrecomp_desktop_config_set("Gameplay", kOptions[i].key, text);
     if (kOptions[i].apply) kOptions[i].apply();
 }
+
+void Bof2OptionsSet(int i, int value) { OnSet((void *)(intptr_t)i, value); }
 
 int Bof2OptionsTurnOn(int i)
 {

@@ -200,6 +200,9 @@ public static partial class NativeConfig
             "A short line when someone here could move to your town. Each house takes one person for good. Works without the Field Guide too."),
         Bool("guide.window", "Field Guide", "Map window", "Gameplay", "GuideWindow", false,
             "The guide's map in a second window beside the game. Tab in it turns the page. Needs the Field Guide."),
+        Choice("guide.second", "Field Guide", "Second screen", "Gameplay", "SecondScreen", "0",
+            "Android only, for a device with two screens or a screen plugged in. The Field Guide goes on one and the game on the other, and touching the guide works while you play. Swap them here, on the guide itself or in the touch panel. New, and not yet tried on a real device.",
+            ("0", "Off"), ("1", "Field Guide on the second"), ("2", "Game on the second")),
 
         // ---- Definitive: rules and balance from the Definitive Edition, each its own switch (docs/DEFINITIVE.md)
         Choice("de.party", "Definitive", "Change party", "Gameplay", "PartyChange", "0",

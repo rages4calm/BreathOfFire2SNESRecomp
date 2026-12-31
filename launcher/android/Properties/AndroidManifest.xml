@@ -10,6 +10,6 @@
       android:appCategory="game" android:isGame="true" android:supportsRtl="true" android:hardwareAccelerated="true">
     <activity android:name="org.breathoffire2.companion.GameActivity" android:process=":game" android:exported="false"
         android:theme="@style/GameTheme" android:launchMode="singleTop" android:screenOrientation="fullUser" android:resizeableActivity="true"
-        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|density" />
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|locale|grammaticalGender|fontScale|fontWeightAdjustment|density|touchscreen|colorMode" />
   </application>
 </manifest>

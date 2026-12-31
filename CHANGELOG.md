@@ -1,5 +1,16 @@
 # Changes
 
+## 0.5.17
+
+For Android. Windows stays on 0.5.16, Linux on 0.5.6.
+
+- **New: the Field Guide on a second screen.** For a device with two screens, or a screen plugged in: the guide stays on one while you play on the other, and you can
+  touch it without stopping the game. **Swap screens** is on the guide itself and in the **...** panel. It is off at first ([guide](docs/FIELD_GUIDE.md#on-a-second-screen-android)).
+  **We have no such device, so it has not been tried on one.** Requested by beefchief7. Finding and using the second screen follows Triforge's, by Ficus117 and Krystovirus.
+- **Also new on Android, from the Windows versions since 0.5.12:** monsters you beat before you turned the guide on, no more getting stuck after running after Habaruku in
+  the Grand Church, no stuck sound when fast-forward or Battle speed switches on, and a new version on a button beside Play.
+- Plugging in a touch screen while playing no longer restarts the app.
+
 ## 0.5.16
 
 For Windows. Android stays on 0.5.12, Linux on 0.5.6.

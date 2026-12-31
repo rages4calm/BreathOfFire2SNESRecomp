@@ -44,6 +44,8 @@ public static class HostPlatform
         "video.shader_warmup", "video.renderer", "input.keyboard", NativeConfig.PadId, "mouse.enabled", "mouse.pointer",
         "guide.key", "guide.window", ArchipelagoTools.KeyItemsId, ArchipelagoTools.ProgressionId,
     };
+    /// <summary>A computer has the map window instead.</summary>
+    private static readonly HashSet<string> MobileOnly = new() { "guide.second" };
     /// <summary>For the tests: the rows a phone hides by name.</summary>
     public static IEnumerable<string> PhoneHides => DesktopOnly.Concat(WindowsVoice);
     private static readonly HashSet<string> KeyboardSections = new() { "Hotkeys", "Keyboard", "Save states" };
@@ -53,7 +55,7 @@ public static class HostPlatform
     public static bool Offers(OptionDefinition option) => Offers(option, OperatingSystem.IsWindows(), Mobile)
         && !(option.Id == GameAdapter.FolderId && RecompLauncherHome.Data is not null);   // RecompLauncher says where
     public static bool Offers(OptionDefinition option, bool windows, bool mobile) =>
-        (windows || !WindowsVoice.Contains(option.Id)) && !(mobile && (DesktopOnly.Contains(option.Id) || KeyboardSections.Contains(option.Section)));
+        (windows || !WindowsVoice.Contains(option.Id)) && (mobile || !MobileOnly.Contains(option.Id)) && !(mobile && (DesktopOnly.Contains(option.Id) || KeyboardSections.Contains(option.Section)));
     public static bool Offers(LauncherTool tool) => Offers(tool, Mobile);
     public static bool Offers(LauncherTool tool, bool mobile) => !(mobile ? DesktopTools.Contains(tool.Id) : tool.Id == TranslationFinder.AddId);
 

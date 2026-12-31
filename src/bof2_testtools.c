@@ -191,6 +191,10 @@ static int GameCommand(const char *name, const char *args, char *result, size_t 
         snprintf(result, cap, "%d %d %d %d %d", s.attack, s.defence, s.agility, s.wisdom, s.luck);
         return 1;
     }
+    if (!strcmp(name, "screen")) {   /* the second screen without a phone: FgScreenTest */
+        FgScreenTest(args, result, cap);
+        return 1;
+    }
     if (!strcmp(name, "touch")) { g_bof2_test_touch = (uint32_t)strtoul(args, NULL, 16); snprintf(result, cap, "%d %d %d", FgUiIsOpen(), g_bof2_opt[OPT_GUIDE], g_bof2_opt[OPT_PARTY]); return 1; }
     if (!strcmp(name, "party")) { Bof2PartyTestPress(); snprintf(result, cap, "%d", Bof2PartyAllowed(g_ram)); return 1; }
     if (!strcmp(name, "pad")) {   /* what a pad's A, B, X and Y press: 6 is SNES A, 7 SNES B, 8 X, 9 Y */

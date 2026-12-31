@@ -1,11 +1,13 @@
 package org.breathoffire2.companion;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -23,8 +25,15 @@ public final class GameActivity extends SDLActivity {
     static native int nativeState();
     static native void nativeStop();
     static native void nativePause(boolean paused);
+    static native int nativeSecond();
+    static native void nativeSecondWant(int option);
+    static native void nativeSecondNote(String text);
+    static native void nativeGuideSize(int w, int h);
+    static native void nativeGuideFinger(int step, float x, float y);
+    static native int nativeGuidePicture(java.nio.ByteBuffer pixels);
 
     private TouchOverlay overlay;
+    private SecondScreen second;
 
     @Override protected String[] getLibraries() { return new String[] {"main"}; }
 
@@ -53,6 +62,26 @@ public final class GameActivity extends SDLActivity {
         if (Build.VERSION.SDK_INT >= 33)
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         immersive();
+        second = new SecondScreen(this);
+    }
+
+    SecondScreen second() { return second; }
+
+    @Override protected void onStart() { super.onStart(); if (second != null) second.front(true); }
+    @Override protected void onStop() { super.onStop(); if (second != null) second.front(false); }
+    @Override protected void onDestroy() { if (second != null) second.close(); super.onDestroy(); }
+    @Override public void onConfigurationChanged(Configuration now) { super.onConfigurationChanged(now); if (second != null) second.moved(); }
+
+    /** The game's picture and its touch buttons go into a window on the other screen, or back here (null). SDL sees its surface
+     *  go and a new one come, as when the player leaves the app and returns. */
+    void moveGame(ViewGroup there, float density) {
+        overlay.releaseAll();
+        SecondScreen.out(overlay); SecondScreen.out(mLayout);
+        final ViewGroup to = there != null ? there : (ViewGroup) findViewById(android.R.id.content);
+        to.addView(mLayout, new ViewGroup.LayoutParams(-1, -1));
+        to.addView(overlay, new ViewGroup.LayoutParams(-1, -1));
+        overlay.density(there != null ? density : getResources().getDisplayMetrics().density);
+        overlay.requestApplyInsets();        // a notch is on one of the two screens only
     }
 
     /** In portrait the picture takes the top and the controls get the rest; in landscape it fills the screen. */
@@ -121,7 +150,17 @@ public final class GameActivity extends SDLActivity {
             return true;
         }
         if (pad && e.getAction() == KeyEvent.ACTION_DOWN && overlay != null) overlay.controllerUsed();
+        // With the game on the other screen nothing in this window listens to the keys. The volume keys stay Android's.
+        final int key = e.getKeyCode();
+        if (second != null && second.gameThere() && key != KeyEvent.KEYCODE_VOLUME_UP && key != KeyEvent.KEYCODE_VOLUME_DOWN && key != KeyEvent.KEYCODE_VOLUME_MUTE)
+            return handleKeyEvent(mSurface, key, e, null);
         return super.dispatchKeyEvent(e);
+    }
+
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent e) {
+        final View.OnGenericMotionListener sticks = getMotionListener();
+        if (second != null && second.gameThere() && e.isFromSource(InputDevice.SOURCE_JOYSTICK)) return sticks.onGenericMotion(mSurface, e);
+        return super.dispatchGenericMotionEvent(e);
     }
 
     @Override public void onWindowFocusChanged(boolean focused) {

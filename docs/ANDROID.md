@@ -27,6 +27,8 @@ The **…** button opens the pause panel: settings, save states, rewind, the **F
 Start and Select buttons, touch options (size, vibration and more) and **Move buttons**, where you drag each button where you want
 it. **Settings** there is the same menu as Esc on a computer. **Field Guide** and **Change party** work while you walk; the first tap switches them on.
 
+**Two screens?** The [Field Guide can stay on the second one](FIELD_GUIDE.md#on-a-second-screen-android) while you play. New, and not tried on a real device yet.
+
 The phone's **Back** button opens the settings and closes them again. So does the Back button of a handheld with built-in controls.
 
 Tap the picture to use the game's own menus: a tap moves the cursor there and chooses. It can be switched off in the
@@ -80,7 +82,7 @@ on the [Issues page](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issue
 Filters page and in the in-game settings. They need OpenGL ES 3; without it the plain picture stays and a message says so.
 They are new and have not been tried on a real phone yet. HQ4x and xBRZ are the heaviest.
 
-Not on Android: keyboard and mouse settings, the Field Guide in a window of its own, reading
+Not on Android: keyboard and mouse settings, the Field Guide in a window of its own (a second screen can show it), reading
 dialogue aloud (large captions are there), the Companion's jukebox (the one in the in-game settings works), and
 installing Breath of Fire II into Archipelago. Joining a room works.
 

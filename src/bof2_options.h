@@ -13,7 +13,7 @@ enum { OPT_TEXT, OPT_RUN, OPT_BATTLES, OPT_CHARMS, OPT_BATTLE_SPEED, OPT_FOE_HP,
        OPT_DE_ENEMIES, OPT_DE_ITEMS, OPT_DE_SPELLS, OPT_DE_LEARN, OPT_DE_START, OPT_DE_LEVELS, OPT_DE_DROPS, OPT_DE_SHOPS,
        OPT_DE_WISDOM, OPT_DE_STATUS, OPT_DE_ELEMENTS, OPT_DE_GEAR, OPT_DE_SKILLS, OPT_DE_FUSION,
        OPT_DE_SMOKE, OPT_DE_WARP, OPT_DE_BOOMBADA, OPT_DE_HOUSES, OPT_DE_NAMES, OPT_DE_ENDING,
-       OPT_GUIDE, OPT_GUIDE_KEY, OPT_GUIDE_BESTIARY, OPT_GUIDE_SPOIL, OPT_GUIDE_MISSABLE, OPT_GUIDE_WINDOW,
+       OPT_GUIDE, OPT_GUIDE_KEY, OPT_GUIDE_BESTIARY, OPT_GUIDE_SPOIL, OPT_GUIDE_MISSABLE, OPT_GUIDE_WINDOW, OPT_SECOND,
        OPT_COUNT };
 enum { PAGE_GAMEPLAY, PAGE_COMFORT, PAGE_FIXES, PAGE_BATTLES, PAGE_GBA, PAGE_DEFINITIVE,
        PAGE_STATS, PAGE_MOUSE, PAGE_PICTURE, PAGE_GUIDE, PAGE_COUNT };
@@ -33,6 +33,8 @@ struct SnesSettingItem;
 void Bof2OptionsExtraRow(const struct SnesSettingItem *item);   /* adds it and complains when the menu is full */
 
 int Bof2OptionsTurnOn(int i);           /* the player asked for this one by name: switches it on and keeps it. 0 = it cannot be on here, and they are told */
+
+void Bof2OptionsSet(int i, int value);  /* as choosing it in the Esc menu: kept in config.ini */
 
 int Bof2OptionsTest(const char *args);  /* test builds: "Run=1" or "Run"; the value, or -1 */
 

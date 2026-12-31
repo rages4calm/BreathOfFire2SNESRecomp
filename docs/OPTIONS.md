@@ -26,7 +26,7 @@ settings menu gives an `ERROR` line instead of losing rows silently.
 | `ConfirmButton` | 0 right button (Nintendo), 1 bottom button (Xbox) | 0 |
 | `ReduceFlashing` | 0, 1 | 0 |
 | `WaveEffects` | 0 hold still, 1 on | 1 |
-| `FieldGuide`, `GuideKey`, `GuideMonsters`, `GuideSpoilers`, `MissableNotices`, `GuideWindow` | docs/FIELD_GUIDE.md | 0 |
+| `FieldGuide`, `GuideKey`, `GuideMonsters`, `GuideSpoilers`, `MissableNotices`, `GuideWindow`, `SecondScreen` | docs/FIELD_GUIDE.md | 0 |
 | `Stats`, `Timer`, `TimerStart`, `TimerSplits`, `TimerCorner` | docs/STATS.md | 0 |
 | `Mouse`, `MousePointer` | docs/MOUSE.md | 0 |
 | `SmoothMotion` | docs/SMOOTH_MOTION.md | 0 |

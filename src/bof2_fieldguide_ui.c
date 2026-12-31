@@ -8,6 +8,7 @@
 #include "bof2_lang.h"
 
 #include <stdarg.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -139,7 +140,8 @@ static void NoteIcon(int x, int y) { Icon(x - 1, y - 9, kFlagArt, 10, 0xFFE84040
 /* ================================================================================ Map and World */
 
 static const int kSize[4] = { 16, 8, 4, 2 };   /* pixels a tile; the world has 2 as its widest, places 4 */
-static struct { int x, y, w, h, cx, cy, size; } s_box;   /* the picture's place, the tile in its middle */
+typedef struct Box { int x, y, w, h, cx, cy, size; } Box;
+static Box s_box;   /* the picture's place, the tile in its middle */
 
 static int Areas(uint16 *out, int max)   /* the maps the player has been to, in the order of their names' numbers */
 {
@@ -536,7 +538,7 @@ static void DrawMonsters(void)
         Text(x + 96, y, GdInk(GD_WHITE), "%s", name); y += kRow;
     }
     if (e->story) { Text(x + 96, y, GdInk(GD_WHITE), "Story battle"); y += kRow; }
-    if (more && y < kBottom - 24) Text(x + 96, y, GdInk(GD_GREY), "and elsewhere");
+    if (more && y < kBottom - 24) Text(x + 96, y, GdInk(GD_GREY), "%s", n || e->world || e->story ? "and elsewhere" : "where you have not been");
 }
 
 /* ================================================================================ Shamans */
@@ -804,6 +806,8 @@ static void DrawTown(void)
     Wrap(x, y, w, GdInk(GD_WHITE), line);
 }
 
+static int s_bar;   /* drawing for the second screen: buttons to touch in place of the line that names the keys */
+
 /* ================================================================================ Notes */
 
 static void DrawNotes(void)
@@ -814,8 +818,9 @@ static void DrawNotes(void)
     GdWindow(&C, 0, kTop, C.w, kBottom - kTop, 0);
     if (!count) {
         GdText(&C, 20, 48, "No notes yet", GdInk(GD_GREY), 2);
-        Wrap(20, 90, C.w - 40, GdInk(GD_WHITE), "Press X on the Map or World page to put a flag where you stand, or under the cross after you move the map. "
-             "It stays on the map until you take it away.");
+        Wrap(20, 90, C.w - 40, GdInk(GD_WHITE), s_bar
+            ? "Touch Note on the Map or World page to put a flag where you stand, or under the cross after you move the map. It stays on the map until you take it away."
+            : "Press X on the Map or World page to put a flag where you stand, or under the cross after you move the map. It stays on the map until you take it away.");
         return;
     }
     for (int r = 0; r < rows && V->top[kNotes] + r < count; r++) {
@@ -847,6 +852,8 @@ static const char *Hint(void)
     }
 }
 
+static void ScreenBar(void);
+
 static void Draw(void)
 {
     s_ms = SDL_GetTicks();
@@ -872,6 +879,7 @@ static void Draw(void)
     default: DrawNotes(); break;
     }
     GdWindow(&C, 0, kBottom, C.w, kH - kBottom, 0);
+    if (s_bar) { ScreenBar(); return; }
     const char *hint = Hint();
     Text((C.w - 8 * (int)strlen(hint)) / 2, kBottom + 8, GdInk(GD_WHITE), "%s", hint);
 }
@@ -982,6 +990,7 @@ static void Close(void) { s_open = 0; s_request = 0; }
 static int Image(const uint32_t **px, int *w, int *h)
 {
     Bof2PlaytestPanelPump("field guide");
+    FgScreenAfterFrame();
     V = &s_view;
     C = (GdCanvas){ s_px, s_width, kH };
     Draw();
@@ -1118,6 +1127,220 @@ int Bof2GuideSecondaryView(const uint8_t *field, int width, int height, unsigned
     return 1;
 }
 
+/* ================================================================================ the second screen */
+
+/* The guide on the other screen of an Android device: the map window's view, wider on a wide screen, with buttons for the
+ * finger. It is drawn on the game's thread, since it reads the game's memory, and only while there is such a screen. */
+enum { kActNone, kActZoom, kActNote, kActFollow, kActBefore, kActAfter, kActShow, kActDelete, kActSwap, kActGuideOn };
+static struct { int act, x, w; } s_button[6];
+static int s_buttons;
+static uint32 s_scr_px[kMaxW * kH], s_scr_out[kMaxW * kH];
+static int s_scr_w, s_scr_dirty, s_scr_out_w, s_scr_new;   /* the last two and s_scr_out: whoever holds s_scr_busy */
+static atomic_flag s_scr_busy = ATOMIC_FLAG_INIT;
+static Box s_scr_box;
+static int s_scr_tab_x[kPages], s_scr_tab_w[kPages];
+static _Atomic uint32_t s_scr_size;    /* width << 16 | height */
+static _Atomic int s_scr_want;         /* the option's value + 1 */
+static struct { int step; float x, y; } s_fingers[64];
+static _Atomic uint32_t s_finger_in, s_finger_out;
+
+void FgScreenSize(int w, int h) { atomic_store(&s_scr_size, w > 0 && h > 0 && w < 32768 && h < 32768 ? (uint32_t)w << 16 | (uint32_t)h : 0); }
+void FgScreenWant(int option) { atomic_store(&s_scr_want, option + 1); }
+
+void FgScreenFinger(int step, float x, float y)
+{
+    const uint32_t in = atomic_load(&s_finger_in);
+    if (in - atomic_load(&s_finger_out) >= 64) return;
+    s_fingers[in % 64].step = step; s_fingers[in % 64].x = x; s_fingers[in % 64].y = y;
+    atomic_store(&s_finger_in, in + 1);
+}
+
+int FgScreenTake(uint32_t *rgba)
+{
+    int w = 0;
+    if (atomic_flag_test_and_set(&s_scr_busy)) return 0;   /* the next look gets it */
+    if (s_scr_new) {
+        s_scr_new = 0;
+        w = s_scr_out_w;
+        for (int i = 0; i < w * kH; i++) {
+            const uint32 c = s_scr_out[i];
+            rgba[i] = 0xFF000000u | (c & 0xFF) << 16 | (c & 0xFF00) | (c >> 16 & 0xFF);
+        }
+    }
+    atomic_flag_clear(&s_scr_busy);
+    return w;
+}
+
+static void Button(int act, const char *label, int *x, int left)   /* left: 1 from the left edge on, 0 from the right one back */
+{
+    const int w = 8 * (int)strlen(label) + 24;
+    if (!left) *x -= w;
+    GdBlend(&C, *x + 3, kBottom + 5, w - 6, kH - kBottom - 10, 0x50FFFFFFu);
+    Text(*x + 12, kBottom + 8, GdInk(act == kActFollow && s_win_follow ? GD_GOLD : GD_WHITE), "%s", label);
+    s_button[s_buttons].act = act; s_button[s_buttons].x = *x; s_button[s_buttons++].w = w;
+    if (left) *x += w;
+}
+
+static void ScreenBar(void)
+{
+    int x = 8, right = C.w - 8;
+    s_buttons = 0;
+    Button(kActSwap, "Swap screens", &right, 0);
+    switch (V->page) {
+    case kMap: case kWorld:
+        Button(kActZoom, "Zoom", &x, 1); Button(kActNote, "Note", &x, 1); Button(kActFollow, "Follow me", &x, 1);
+        break;
+    case kShamans: Button(kActBefore, "< Who", &x, 1); Button(kActAfter, "Who >", &x, 1); break;
+    case kNotes:
+        if (!FgNoteCount()) break;
+        Button(kActShow, "Show", &x, 1); Button(kActBefore, "<", &x, 1); Button(kActAfter, ">", &x, 1);
+        Button(kActDelete, V->sure ? "Yes, delete" : "Delete", &x, 1);
+        break;
+    default: break;
+    }
+}
+
+static void ScreenOff(void)   /* the guide is not switched on */
+{
+    int x = 20, right = C.w - 8;
+    GdFill(&C, 0, 0, C.w, kH, 0xFF0A0612u);
+    GdWindow(&C, 0, 0, C.w, kBottom, 0);
+    GdWindow(&C, 0, kBottom, C.w, kH - kBottom, 0);
+    GdText(&C, 20, 40, "Field Guide", GdInk(GD_GOLD), 2);
+    Wrap(20, 90, C.w - 40, GdInk(GD_WHITE), "Maps, monsters and more, filled in as you play. It is switched off. It records from the moment you switch it on, "
+         "and changes nothing in the game.");
+    s_buttons = 0;
+    Button(kActSwap, "Swap screens", &right, 0);
+    x = 8;
+    Button(kActGuideOn, "Switch it on", &x, 1);
+    memset(&s_box, 0, sizeof s_box);
+    memset(s_tab_w, 0, sizeof s_tab_w);
+}
+
+static void ScreenAct(int act)
+{
+    switch (act) {
+    case kActZoom: Zoom(0); break;
+    case kActNote: s_box = s_scr_box; Mark(); break;
+    case kActFollow: ShowHere(V); s_win_follow = 1; break;
+    case kActBefore: Move(-1, 0); break;
+    case kActAfter: Move(1, 0); break;
+    case kActShow: Confirm(); s_win_follow = 0; break;
+    case kActDelete: Mark(); break;
+    case kActSwap: Bof2OptionsSet(OPT_SECOND, g_bof2_opt[OPT_SECOND] == 2 ? 1 : 2); break;
+    case kActGuideOn: Bof2OptionsTurnOn(OPT_GUIDE); break;
+    default: break;
+    }
+}
+
+static void ScreenPage(int page)
+{
+    Page(page - V->page);
+    s_win_follow = 0;
+    if (page > kWorld) return;
+    ShowHere(V);
+    s_win_follow = V->page == page;   /* the page of where the party is goes on following it */
+    V->page = page;
+}
+
+static void ScreenTouch(int step, int x, int y)
+{
+    enum { kNothing, kBarPart, kMapPart, kListPart };
+    static const int kFirst[kPages] = { 212, 146, 60, 110, 44, 50 };
+    static int part, act, from_x, from_y, rows, moved;
+    const Box *b = &s_scr_box;
+    int *sel = &V->sel[V->page], *top = &V->top[V->page];
+    if (step == 0) {
+        part = kNothing; from_x = x; from_y = y; rows = moved = 0;
+        if (y >= kBottom - 6) {
+            part = kBarPart; act = kActNone;
+            for (int i = 0; i < s_buttons; i++) if (x >= s_button[i].x && x < s_button[i].x + s_button[i].w) act = s_button[i].act;
+        } else if (!g_bof2_opt[OPT_GUIDE]) return;
+        else if (y < kTop) {
+            for (int p = 0; p < kPages; p++) if (x >= s_scr_tab_x[p] && x < s_scr_tab_x[p] + s_scr_tab_w[p]) { ScreenPage(p); break; }
+        } else if (V->page <= kWorld && x >= b->x && x < b->x + b->w && y >= b->y && y < b->y + b->h) part = kMapPart;
+        else if (y >= kFirst[V->page] && (V->page <= kWorld ? x >= s_scr_w - kSide : V->page == kNotes || x < 208)) part = kListPart;
+        return;
+    }
+    if (part == kMapPart && b->size) {
+        const int dx = (from_x - x) / b->size, dy = (from_y - y) / b->size;
+        V->pan_x += dx; V->pan_y += dy;
+        from_x -= dx * b->size; from_y -= dy * b->size;
+    } else if (part == kListPart) {
+        const int now = (from_y - y) / kRow;
+        if (now != rows) {   /* the list goes with the finger; what is chosen stays in sight */
+            const int shown = V->page == kMap ? 11 : V->page == kWorld || V->page == kShamans ? 15 : 20;
+            if (V->page <= kWorld && !V->list) { V->list = 1; V->pan_x = V->pan_y = 0; }
+            *top += now - rows;
+            if (*top < 0) *top = 0;
+            if (*sel < *top) *sel = *top;
+            if (*sel >= *top + shown) *sel = *top + shown - 1;
+            rows = now; moved = 1; V->sure = 0;
+        }
+        if (step == 2 && !moved) {
+            if (V->page <= kWorld) { V->list = 1; V->pan_x = V->pan_y = 0; s_win_follow = 0; }
+            *sel = *top + (y - kFirst[V->page]) / kRow;
+            if (*sel < 0) *sel = 0;
+            V->sure = 0;
+        }
+    } else if (part == kBarPart && step == 2) {
+        for (int i = 0; i < s_buttons; i++)
+            if (act && s_button[i].act == act && x >= s_button[i].x && x < s_button[i].x + s_button[i].w && y >= kBottom - 20) { ScreenAct(act); break; }
+    }
+    if (step == 2) part = kNothing;
+}
+
+static uint32 s_scr_drawn;
+
+void FgScreenAfterFrame(void)
+{
+    const int want = atomic_exchange(&s_scr_want, 0);
+    if (want && g_bof2_opt[OPT_SECOND] != want - 1) Bof2OptionsSet(OPT_SECOND, want - 1);
+    const uint32_t size = atomic_load(&s_scr_size), in = atomic_load(&s_finger_in);
+    uint32_t out = atomic_load(&s_finger_out);
+    if (!size) { atomic_store(&s_finger_out, in); s_scr_w = 0; return; }
+
+    int w = (int)(kH * (size >> 16) / (size & 0xFFFF)) & ~15;
+    w = w < 512 ? 512 : w > kMaxW ? kMaxW : w;
+    if (w != s_scr_w) { s_scr_w = w; s_scr_dirty = 1; atomic_store(&s_finger_out, in); out = in; }
+
+    /* The panel shares these with the second screen, and may be the one that is open. */
+    const GdCanvas canvas = C;
+    const Box box = s_box;
+    View *const view = V;
+    int tab_x[kPages], tab_w[kPages];
+    memcpy(tab_x, s_tab_x, sizeof tab_x); memcpy(tab_w, s_tab_w, sizeof tab_w);
+    V = &s_win;
+    C = (GdCanvas){ s_scr_px, w, kH };
+    for (; out != in; out++, s_scr_dirty = 1) ScreenTouch(s_fingers[out % 64].step, (int)s_fingers[out % 64].x, (int)s_fingers[out % 64].y);
+    atomic_store(&s_finger_out, out);
+
+    const uint32 now = SDL_GetTicks();
+    if (now - s_scr_drawn >= (s_scr_dirty ? 33u : 160u)) {
+        s_scr_drawn = now;
+        if (g_bof2_opt[OPT_GUIDE]) {
+            int map, x, y;
+            if (s_win_follow && !V->list && FgHere(&map, &x, &y)) { V->page = map ? kMap : kWorld; if (map) V->area = map; }
+            s_bar = 1;
+            Draw();
+            s_bar = 0;
+        } else ScreenOff();
+        s_scr_dirty = 0;
+        s_scr_box = s_box;
+        memcpy(s_scr_tab_x, s_tab_x, sizeof s_tab_x); memcpy(s_scr_tab_w, s_tab_w, sizeof s_tab_w);
+        if (atomic_flag_test_and_set(&s_scr_busy)) s_scr_dirty = 1;   /* it is being taken: once more in a moment */
+        else {
+            if (s_scr_out_w != w || memcmp(s_scr_out, s_scr_px, (size_t)w * kH * 4)) {
+                memcpy(s_scr_out, s_scr_px, (size_t)w * kH * 4);
+                s_scr_out_w = w; s_scr_new = 1;
+            }
+            atomic_flag_clear(&s_scr_busy);
+        }
+    }
+    V = view; C = canvas; s_box = box;
+    memcpy(s_tab_x, tab_x, sizeof tab_x); memcpy(s_tab_w, tab_w, sizeof tab_w);
+}
+
 #if BOF2_TEST_TOOLS
 /* What the page says the present union of party record i gives, for comparing with the game's own sum. */
 void FgUiShaman(int i, char *out, size_t cap)
@@ -1132,6 +1355,35 @@ void FgUiShaman(int i, char *out, size_t cap)
             ShamanStat(Member(i), s_pair[k].form, stat, &base, &up);
             snprintf(out + strlen(out), cap - strlen(out), " %d", up);
         }
+}
+
+/* "size W H", "down X Y", "move X Y", "up X Y", "want N", "shot PATH" (the newest picture as a PPM, colours as Android gets
+ * them); always answers with the page, what is chosen, the place, the zoom, the picture's width, the option and follow. */
+void FgScreenTest(const char *args, char *out, size_t cap)
+{
+    static uint32 rgba[kMaxW * kH];
+    static int have;
+    char what[16] = "";
+    int a = 0, b = 0;
+    const int w = FgScreenTake(rgba);
+    s_scr_drawn = 0;   /* a test runs faster than the clock: drawn with the next frame, after every step */
+    if (w) have = w;
+    sscanf(args, "%15s %d %d", what, &a, &b);
+    if (!strcmp(what, "size")) FgScreenSize(a, b);
+    else if (!strcmp(what, "want")) FgScreenWant(a);
+    else if (!strcmp(what, "down")) FgScreenFinger(0, (float)a, (float)b);
+    else if (!strcmp(what, "move")) FgScreenFinger(1, (float)a, (float)b);
+    else if (!strcmp(what, "up")) FgScreenFinger(2, (float)a, (float)b);
+    else if (!strcmp(what, "shot") && have) {
+        FILE *f = fopen(args + 5, "wb");
+        if (f) {
+            fprintf(f, "P6\n%d %d\n255\n", have, kH);
+            for (int i = 0; i < have * kH; i++) fwrite(&rgba[i], 1, 3, f);
+            fclose(f);
+        }
+    }
+    snprintf(out, cap, "page=%d sel=%d top=%d area=%d zoom=%d pan=%d,%d list=%d w=%d option=%d follow=%d notes=%d", s_win.page, s_win.sel[s_win.page], s_win.top[s_win.page],
+             s_win.area, s_win.page <= kWorld ? s_win.zoom[s_win.page] : -1, s_win.pan_x, s_win.pan_y, s_win.list, have, g_bof2_opt[OPT_SECOND], s_win_follow, FgNoteCount());
 }
 
 /* "WIDTH BUTTONS PATH": opens the panel on paper, presses the buttons (u d l r L R A B X Y, . for nothing) and writes
