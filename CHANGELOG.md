@@ -1,5 +1,13 @@
 # Changes
 
+## 0.5.20
+
+For Windows and Linux. Android stays on 0.5.18.
+
+- **New: Compare gear in shops and Show what you own in shops work in the Definitive Edition**, with the hack's own numbers, and in Ryusui's English, Portuguese and German.
+  Requested by telmotrooper ([issue 44](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues/44)).
+- **Linux also gets everything since 0.5.6**, such as the shop fix of 0.5.19.
+
 ## 0.5.19
 
 For Windows. Android stays on 0.5.18, Linux on 0.5.6.

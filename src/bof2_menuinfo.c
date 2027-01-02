@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bof2_lang.h"
 #include "bof2_options.h"
 #include "common_rtl.h"
 #include "snes/ppu.h"
@@ -34,30 +35,39 @@ enum { OFF, DEF, VIG, WIS, LUCK, STATS };
 enum { GREEN = 0x23E8, RED = 0x211F, WHITE = 0x7FFF, GREY = 0x4210, SOFT = 0x6318, YELLOW = 0x23FF, INK = 0, WOOD = 0x10C7 };
 
 static uint16 W(uint32 a) { return (uint16)(g_ram[a] | g_ram[a + 1] << 8); }
-static const uint8 *Item(unsigned id) { return g_snes->cart->rom + ITEMS + 16 * id; }
+static const uint8 *Item(unsigned id) { return g_snes->cart->rom + ITEMS + 16 * id; }   /* who wears it, and where */
+/* Strength (+14) and weight (+15). Ryusui's program and what is built on it, the Definitive Edition too, take these from a
+ * second table with long names; the hack's two tables differ. The address is the one in the game's own stat routine. */
+static const uint8 *Gear(unsigned id)
+{
+    const uint8 *rom = g_snes->cart->rom, *at = rom + 0x3B436;
+    const uint32 table = (at[0] | at[1] << 8 | (at[2] & 0x3F) << 16) - 14;
+    return table == ITEMS || table + 32 * 256 > g_snes->cart->romSize ? Item(id) : rom + table + 32 * id;
+}
 static int Cap(int v, int most) { return v > most ? most : v; }
 
 static void Work(const uint8 *m, const uint8 worn[6], int out[STATS])
 {
-    const int top = g_bof2_opt[OPT_UNCAP_STATS] ? 999 : 511;
-    const uint8 *rom = g_snes->cart->rom, *united = g_ram + UNITED + (m[6] == 8 ? 0 : 16 * m[6]);
+    const int hack = Bof2LangDefinitive(), top = hack || g_bof2_opt[OPT_UNCAP_STATS] ? 999 : 511;
+    const uint8 *rom = g_snes->cart->rom, *united = g_ram + UNITED + 16 * (m[6] != 8 ? m[6] : hack ? 11 : 0);
     const int plus[STATS] = { united[0] | united[1] << 8, united[2] | united[3] << 8, united[4] | united[5] << 8,
                               united[6] | united[7] << 8, united[8] | united[9] << 8 };
     int s[STATS] = { m[0x11], m[0x12], m[0x13] | m[0x14] << 8, m[0x2C], m[0x2D] }, weight = 0;
     for (int b = 0; b < BONUSES; b++) for (int k = 0; k < 6; k++)
         if (worn[k] && worn[k] == rom[BONUS_ID + b])
             for (int i = 0; i < STATS; i++) s[i] = Cap(s[i] + rom[BONUS + 5 * b + i], i < WIS ? top : 255);
-    if (worn[0]) s[OFF] = Cap(s[OFF] + Item(worn[0])[14], top);
-    s[OFF] = Cap(s[OFF] + plus[OFF], top);
+    if (worn[0]) s[OFF] = Cap(s[OFF] + Gear(worn[0])[14], top);
+    /* 16 bits, as in the game: for Bleu the hack adds what lies behind the last member, which can be anything. */
+    s[OFF] = Cap((s[OFF] + plus[OFF]) & 0xFFFF, top);
     for (int k = 1; k < 4; k++) if (worn[k]) {
-        s[DEF] = Cap(s[DEF] + Item(worn[k])[14], top);
-        weight = Cap(weight + (Item(worn[k])[15] & 0x3F), 255);
+        s[DEF] = Cap(s[DEF] + Gear(worn[k])[14], top);
+        weight = Cap(weight + (Gear(worn[k])[15] & 0x3F), 255);
     }
-    s[DEF] = Cap(s[DEF] + plus[DEF], top);
-    s[VIG] = Cap(s[VIG] + plus[VIG], top) - weight;
+    s[DEF] = Cap((s[DEF] + plus[DEF]) & 0xFFFF, top);
+    s[VIG] = Cap((s[VIG] + plus[VIG]) & 0xFFFF, top) - weight;
     if (s[VIG] < 0) s[VIG] = 0;
-    s[WIS] = Cap(s[WIS] + plus[WIS], 255);
-    if (g_bof2_opt[OPT_SHAMAN_LUCK]) s[LUCK] = Cap(s[LUCK] + plus[LUCK], 255);
+    s[WIS] = Cap((s[WIS] + plus[WIS]) & 0xFFFF, 255);
+    if (hack || g_bof2_opt[OPT_SHAMAN_LUCK]) s[LUCK] = Cap(s[LUCK] + plus[LUCK], 255);
     memcpy(out, s, sizeof s);
 }
 
@@ -124,6 +134,7 @@ static int Shop(void)   /* 1 a list beside the portraits, 2 beside the bag's pan
  * drew: stats in rows 8 to 17, a new number in columns 15 to 18, the frame in 19, the list from 21, highlighted in palette 1. */
 static int EquipSame(void)
 {
+    if (!Bof2StockCode()) return 0;   /* other windows there */
     if (W(0x0D96) != 0x263 || g_ram[0x1CBC] != 0xC8 || g_ppu->bgXsc[2] != 0x5C) return 0;
     const uint16 *map = g_ppu->vram + PPU_bgTilemapAdr(g_ppu, 2);
     const uint16 blank = map[8 * 32 + 2];
@@ -164,10 +175,13 @@ static int MainStat(unsigned id, const int now[STATS], const int then[STATS])
 
 static void Portraits(unsigned id)
 {
+    /* The German screen has them further left; Ryusui's, the Portuguese one and the Definitive Edition closer together too. */
+    const int own = !Bof2StockCode(), close = own && strcmp(Bof2LangCode(), "de");
+    const int left = close ? 6 : own ? 8 : 16, top = close ? 117 : 120, step = close ? 36 : 40;
     for (int i = 0; i < 4; i++) {
         const uint8 *m = g_ram + PARTY + 64 * i;
         int now[STATS], then[STATS];
-        const int x = 16 + 40 * (i & 1), y = 120 + 40 * (i >> 1);
+        const int x = left + step * (i & 1), y = top + step * (i >> 1);
         if (g_ram[0x5054 + i] == 0xFF || !Joined(m)) continue;
         const int can = Compare(m, id, now, then);
         if (!can) continue;
@@ -259,7 +273,12 @@ void Bof2MenuInfoDraw(void)
     int bag, store, worn;
     char text[24];
     Count(id, &bag, &store, &worn);
-    if (shop == 2) {
+    if (shop == 2 && !Bof2StockCode()) {   /* their panel says how many the bag has */
+        if (!store) return;
+        Bof2Window(0, 197, 10, 3);
+        snprintf(text, sizeof text, "Stored%2d", store);
+        Bof2ThinText(text, 0, 8, 201);
+    } else if (shop == 2) {
         /* The original writes the name and the number in the bag here, or nothing when the bag has none. */
         if (!bag) Bof2ThinText("Own", 0, 16, 128);
         if (bag && store) Bof2Window(8, 197, 11, 3);

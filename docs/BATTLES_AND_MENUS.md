@@ -43,6 +43,9 @@ A shop can have one to eight things for sale (`$1CBB` is the last line). Item sh
 places instead of portraits; for the accessories they sell, the window beside the picture has the changes (16:9 and up).
 Next-level experience is on the original's menu page too.
 
+It works in every translation and in the Definitive Edition. Strength and weight come from the table the program in use reads
+(the hack has one of its own), with the hack's limit of 999. The "same" on the equip page is only in the original, Spanish and French.
+
 ## Show what you own in shops
 
 Bag and storage together, and how many are worn. An item shop already shows how many

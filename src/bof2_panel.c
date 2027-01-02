@@ -21,8 +21,8 @@ Bof2Line g_bof2_line[224];
 static uint8 s_gain[224];   /* line brightness times "Reduce flashing", 0-255 */
 static int s_left, s_width;
 
-/* The enemies are where the original has them in every translation. The other two read the original's menus and tables. */
-int Bof2PanelsWanted(void) { return Bof2EnemyHpWanted() || (Bof2StockCode() && (Bof2MenuInfoWanted() || Bof2GbaUiWanted())); }
+/* The enemies are where the original has them in every translation, and so are the shops. The last reads the original's menus. */
+int Bof2PanelsWanted(void) { return Bof2EnemyHpWanted() || Bof2MenuInfoWanted() || (Bof2StockCode() && Bof2GbaUiWanted()); }
 
 void Bof2PanelRecord(const Ppu *ppu, unsigned line, void *context)
 {
@@ -182,6 +182,6 @@ void Bof2PanelsDraw(void)
     Bof2MotionBeforePanels();
     if (Bof2EnemyHpWanted()) Bof2EnemyHpDraw();
     if (Bof2MenuInfoWanted()) Bof2MenuInfoDraw();
-    if (Bof2GbaUiWanted()) Bof2GbaUiDraw();
+    if (Bof2StockCode() && Bof2GbaUiWanted()) Bof2GbaUiDraw();
     Bof2MotionAfterPanels();
 }

@@ -3,8 +3,8 @@
 The same game and the same Companion. You need your own **Breath of Fire II (USA)** SNES ROM, as on Windows. Nothing of
 the game is included.
 
-**It is new.** It starts on Debian, Ubuntu, Fedora, Arch and openSUSE in our tests (launcher, game program and an OpenGL window), but nobody has played it on a real
-Linux PC or a Steam Deck yet. Please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues), good or bad.
+**It is new.** It starts on Debian, Ubuntu, Fedora, Arch and openSUSE in our tests (launcher, game program and an OpenGL window), and people play it, but we
+have no Linux PC or Steam Deck ourselves. Please [say what you find](https://github.com/rages4calm/BreathOfFire2SNESRecomp/issues), good or bad.
 
 Either file works on a 64-bit PC with a distribution from about 2020 or newer and OpenGL:
 

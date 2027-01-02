@@ -54,7 +54,8 @@ Pick **one** of the columns to play. Each has its own saves, and you can switch 
 | Field Guide, enemy HP, battle speed, stats and timer, smooth motion | ✅ | ✅ | ✅ | ✅ |
 | The switches of the Definitive page, such as **Fusion lasts** | ✅ | ✅ | ✅ | already in it |
 | Randomizer | ✅ | ✅ | ✅ | ❌ |
-| Archipelago, shop comparison, mouse in menus, GBA look, palette packs | ✅ | ✅ | ❌ | ❌ |
+| Shop comparison, what you own | ✅ | ✅ | ✅ | ✅ |
+| Archipelago, mouse in menus, GBA look, palette packs | ✅ | ✅ | ❌ | ❌ |
 | Run | ✅ | ✅ | their own: hold B | its own: hold B |
 | RetroAchievements, reading aloud, Definitive names | ✅ | ❌ | ❌ | ❌ ² |
 
@@ -85,9 +86,9 @@ missing. The game itself does not need it: `BreathOfFire2SNESRecomp.exe` asks fo
 Updates come from the Companion's **Updates** page and keep your saves and settings. New versions come out for Windows first; Linux and Android
 get one when something there needs fixing.
 
-**Linux and Steam Deck:** open `BreathOfFire2-0.5.6-Linux-x64.AppImage` from [**0.5.6**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.6), or unzip
-`breathoffire2-0.5.6-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
-tests, but has not been played on a real Linux PC or a Steam Deck yet. More in [docs/LINUX.md](docs/LINUX.md).
+**Linux and Steam Deck:** open `BreathOfFire2-0.5.20-Linux-x64.AppImage` from [**0.5.20**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.20), or unzip
+`breathoffire2-0.5.20-linux-x64.zip`. Nothing else has to be installed. It is new: it starts on five distributions in our
+tests, and people play it, but we have no Linux PC or Steam Deck ourselves. More in [docs/LINUX.md](docs/LINUX.md).
 
 **Android:** install `breathoffire2-0.5.18-android-arm64.apk` from [**0.5.18**](https://github.com/rages4calm/BreathOfFire2SNESRecomp/releases/tag/v0.5.18) (64-bit ARM, Android 8 or newer). It has
 touch controls that change with what you are doing, and nearly every feature of the Windows version. It is new. A player has run

@@ -101,7 +101,8 @@ data waits until that check is over (`Bof2LangCheckingRom`): it stops for good a
 | Smooth battles | yes |
 | Randomizer | yes. Not in the Definitive Edition, which has shops and treasure of its own |
 | Archipelago | no: off there, with a message. In a text-only translation (Spanish, French) it is allowed |
-| Shop comparison, what you own, clearer descriptions, mouse in menus, palette packs, GBA portraits and battle screen | no: they need the original's menus and pictures |
+| Shop comparison, what you own | yes, with the numbers of the translation or the hack. The word "same" on the equip page is the original's only |
+| Clearer descriptions, mouse in menus, palette packs, GBA portraits and battle screen | no: they need the original's menus and pictures |
 | Options newer than this table | off and dimmed until they are checked there |
 
 ## How it works (`src/bof2_lang.c`)
